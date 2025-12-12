@@ -1,0 +1,1103 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1">
+  <POU Name="Drive" Id="{27b3d53d-debc-49cb-801b-ec06af96566f}" SpecialFunc="None">
+    <Declaration><![CDATA[(* 
+## short summary
+
+This is a exemplary device driver for a drive/axis/servo.  
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2025 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+
+*)
+
+FUNCTION_BLOCK Drive EXTENDS CNM_OpModeHandler.AbstractCyclicNode IMPLEMENTS IDrive
+VAR
+	(* MC2 function blocks for the nc axis*)
+	axis :Tc2_MC2.AXIS_REF;
+	axisPower :Tc2_MC2.MC_Power;
+	axisMoveAbs :Tc2_MC2.MC_MoveAbsolute;
+	axisMoveRel :Tc2_MC2.MC_MoveRelative;
+	axisStop :Tc2_MC2.MC_Stop;
+	axisReference :Tc2_MC2.MC_SetPosition;
+	axisJog	:Tc2_MC2.MC_Jog;
+	axisReset :Tc2_MC2.MC_Reset;
+	(* the position where the simultaion should move to *)
+	AO_TargetPosition AT%Q* :REAL;
+	(* the current position of the axis in the simulation *)
+	AI_CurrentPositionCupcake AT%I* :REAL;
+	
+	(* drive configuration parameters *)
+	settings :DriveSettings;
+	
+	(* the command handler for the commands *)
+	driveCommands :DriveCommandProvider;
+	
+	(* used movement parameters *)
+	currentVelocity :CNM_RecipeHandling.Velocity;
+	currentAcceleration :CNM_RecipeHandling.MetricParameter;
+	currentDeceleration :CNM_RecipeHandling.MetricParameter;
+	currentJerk :CNM_RecipeHandling.MetricParameter;
+	
+	(* drive errors*)
+	outOfRangeError :CNM_ConcreteMessages.TcError(event := Global.TC_EVENTS.DriveEvents.TargetOutOfRange, injectedService := THIS^.messageService);
+	internalErrorDrive :CNM_ConcreteMessages.TcError(event := Global.TC_EVENTS.DriveEvents.InternalError, injectedService := THIS^.messageService);
+	
+	injectedMonitor :IDriveMonitoring;
+	
+	hmiControl :DriveHmiStruct;
+END_VAR
+VAR CONSTANT
+	SELECT_CMD :DINT := 1;
+	RUN_CMD :DINT := 2;
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[]]></ST>
+    </Implementation>
+    <Folder Name="private" Id="{a43c05fd-8ce0-4451-86e9-0c246d40b19e}" />
+    <Property Name="axisInPos" Id="{e1f96fd2-ebbb-4d0d-afff-a0d6325699fe}">
+      <Declaration><![CDATA[(* 
+## short summary
+
+This property is helper that indicates that both, the nc axis and the simulated unity axis are in target position.
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2025 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+
+*)
+
+PROPERTY PRIVATE axisInPos : BOOL
+]]></Declaration>
+      <Get Name="Get" Id="{38668581-005a-4e12-8a4f-db9f29e595de}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[axisInPos := THIS^.axis.Status.InPositionArea 
+			AND_THEN IsInPosition(target := THIS^.axis.NcToPlc.ActPos, current := THIS^.AI_CurrentPositionCupcake, tolerance := THIS^.settings.inPositionWindow);
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Method Name="checkTargetOutOfRange" Id="{ba3d2c4d-c44c-4f67-b02e-baa9db212064}" FolderPath="private\">
+      <Declaration><![CDATA[(* 
+## short summary
+
+This method is just to check if a given position is within the positioning limits of this axis. 
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2025 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+
+*)
+
+METHOD PRIVATE checkTargetOutOfRange : BOOL
+VAR_INPUT
+	targetPos :LREAL;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[checkTargetOutOfRange := (targetPos > THIS^.settings.upperPositioningLimit.value) 
+						OR (targetPos < THIS^.settings.lowerPositioningLimit.value);
+]]></ST>
+      </Implementation>
+    </Method>
+    <Property Name="className" Id="{cfeaf540-4f76-4b8a-b7b5-14edb8b2a1a8}">
+      <Declaration><![CDATA[(*
+
+## short summary
+
+This abstract property returns the class name of the concrete object, 
+which is useful for logging/debugging purpose or to check the class name
+for ``__DELETE`` in factories (sometimes it's necessary to do more 
+than just to free the memory).
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2022 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+
+*)
+PROPERTY className : CNM_OpModeHandler.CNM_AbstractObject.ClassName
+]]></Declaration>
+      <Get Name="Get" Id="{b11974c3-2c0b-48d1-8f1c-1b777cc74eb0}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[className := 'DemoDevices.Drive';]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Property Name="commands" Id="{99b1f3bc-d978-4461-b8bd-9687dee6b1fc}">
+      <Declaration><![CDATA[(* 
+## short summary
+
+This property returns the avaliable commands as a fluent interface.
+
+### example usage
+
+- call it directly:
+´´´
+myDrive.commands.moveAbsoulte(myTargetPosition).executeCommand(execute := true);
+´´´
+
+- using the cycleManager:
+´´´
+cycleManager.executeCommand(myDrive.commands.moveAbsoulte(myTargetPosition)); 
+´´´
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2025 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+
+*)
+
+PROPERTY commands :IDriveCommands
+
+]]></Declaration>
+      <Get Name="Get" Id="{e46c0bd2-ef13-44f4-ae55-ffa198f9031d}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[commands := THIS^.driveCommands;]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Property Name="currentPosition" Id="{2598b6dc-4d96-4550-9b29-616abe8d1642}">
+      <Declaration><![CDATA[(* 
+## short summary
+
+This property returns the current position if the drive.
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2025 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+
+*)
+
+PROPERTY currentPosition :LREAL
+]]></Declaration>
+      <Get Name="Get" Id="{32319227-0ed2-4557-809a-f62d89f2080d}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[currentPosition := THIS^.AI_CurrentPositionCupcake;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Method Name="disable" Id="{99be451a-c32d-42ff-905f-62e22c9a4577}">
+      <Declaration><![CDATA[(* 
+## short summary
+
+This method disables a node (E.g. axes should be disabled). It can take mutliple cycles. It has to be implemented for every node/device.
+The execute input needs a rising edge to execute the method.
+If there is nothing to disable, just return a 'SUCCESS' state.
+
+This method is called automatically by the operation mode handler.
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2024 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+
+*)
+METHOD disable :CNM_ReturnTypes.SingleExecutionState
+VAR_INPUT
+	execute	:BOOL;
+END_VAR
+VAR_INST
+	cycleManager :CNM_CycleManager.SimpleCycleManager;
+END_VAR
+VAR CONSTANT
+	STOP_AXIS :DINT := CNM_ReturnTypes.DefaultSteps.STEP.INIT + 1;
+	DISABLE_AXIS :DINT := STOP_AXIS + 1;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[cycleManager(execute := TRUE);
+CASE cycleManager.step.current OF
+CNM_ReturnTypes.DefaultSteps.STEP.INIT:
+	IF THIS^.axis.Status.StandStill THEN
+		cycleManager.proceedWith( DISABLE_AXIS );
+	ELSE
+		cycleManager.proceed();
+	END_IF
+STOP_AXIS:
+	cycleManager.evaluate( THIS^.stopImmediate( execute := cycleManager.executeStep ));
+DISABLE_AXIS:
+	THIS^.axisPower.Enable := FALSE;
+	IF (NOT THIS^.axisPower.Status) THEN
+		cycleManager.proceedWith(step := CNM_ReturnTypes.DefaultSteps.STEP.SUCCESS);
+	END_IF
+END_CASE
+THIS^.run();
+disable := cycleManager.state;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="enable" Id="{d202bc41-6f68-4047-babf-035fb40453cd}">
+      <Declaration><![CDATA[(* 
+## short summary
+
+This method enables a node. It can take mutliple cycles. It has to be implemented for every node/device.
+The intention is to enable devices here, e.g. axes, laser, dispenser etc.
+The execute input needs a rising edge to execute the method.
+If there is nothing to enable, just return a 'SUCCESS' state.
+
+This method is called automatically by the operation mode handler.
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2024 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+
+*)
+METHOD enable :CNM_ReturnTypes.SingleExecutionState
+VAR_INPUT
+	execute	:BOOL;
+END_VAR
+VAR_INST
+	cycleManager :CNM_CycleManager.SimpleCycleManager;
+END_VAR
+VAR CONSTANT
+	ENABLE_DRIVE :DINT := CNM_ReturnTypes.DefaultSteps.STEP.INIT + 1;
+	SET_POSITION :DINT := ENABLE_DRIVE + 1; 
+	LOAD_SETTINGS :DINT := SET_POSITION + 1;
+END_VAR]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[cycleManager(execute := execute);
+CASE cycleManager.step.current OF
+CNM_ReturnTypes.DefaultSteps.STEP.INIT:
+	THIS^.axisMoveAbs.Execute :=
+	THIS^.axisMoveRel.Execute := 
+	THIS^.axisPower.Enable := 
+	THIS^.axisPower.Enable_Negative :=
+	THIS^.axisPower.Enable_Positive :=
+	THIS^.axisStop.Execute := FALSE;
+	cycleManager.proceed();
+ENABLE_DRIVE:
+	THIS^.axisPower.Enable := 
+	THIS^.axisPower.Enable_Negative :=
+	THIS^.axisPower.Enable_Positive := TRUE;
+	IF THIS^.axisPower.Status AND NOT THIS^.axisPower.Error THEN
+		cycleManager.proceed();
+	END_IF	
+SET_POSITION:
+	THIS^.axisReference.Execute := TRUE;
+	THIS^.axisReference.Position := THIS^.currentPosition;
+	THIS^.axisReference.Mode := FALSE;
+	THIS^.axisReference.Options.ClearPositionLag := TRUE;
+	IF THIS^.axisReference.Done AND NOT THIS^.axisReference.Error THEN
+		THIS^.axisReference.Execute := FALSE;
+		cycleManager.proceed();
+	END_IF
+LOAD_SETTINGS:
+	THIS^.setVelocity(THIS^.settings.velocity);
+	THIS^.setAcceleration(THIS^.settings.accelleration);
+	THIS^.setDeceleration(THIS^.settings.deccelleration);
+	THIS^.setJerk(THIS^.settings.jerk);
+	cycleManager.proceedWith(step := CNM_ReturnTypes.DefaultSteps.STEP.SUCCESS);
+END_CASE
+THIS^.run();
+enable := cycleManager.state;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="FB_init" Id="{ae7322a4-22a5-4c5c-b975-c390e110a956}">
+      <Declaration><![CDATA[(*
+
+short summary
+=================
+The constructor ``FB_init`` is needed to create an unique hash code.
+The hash code is a pseudo random number create with a xorshift_ algorithm.
+It can be overwritten on derivations, because it will be called implicit, ``SUPER^.FB_init()`` is not required.
+For more information check: `Behavoir with derived function blocks`_
+
+.. _Behavoir with derived function blocks: https://infosys.beckhoff.com/content/1033/tc3_plc_intro/5482088715.html?id=6983869892358031022
+.. _xorshift: https://en.wikipedia.org/wiki/Xorshift
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2022 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+
+parameters
+=================
+
+*)
+METHOD FB_init : BOOL
+VAR_INPUT
+	(* if TRUE, the retain variables are initialized (warm start / cold start)*)
+	bInitRetains	:BOOL;
+	(* if TRUE, the instance afterwards gets moved into the copy code (online change) *)
+	bInCopyCode	:BOOL;
+	parentNode :CNM_OpModeHandler.INodeInitialization;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[THIS^.hmiInfo.template := 'Drive';
+THIS^.driveCommands.setParentDrive(THIS^);
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="initialize" Id="{1be29fbe-596e-4305-9e0c-2b927dddb981}">
+      <Declaration><![CDATA[(* 
+## short summary
+
+This method contains instructions and sequences for the init mode. 
+This mode is intended for initializing a machine, e.g. loading product type data from recipes, establish a connection to global production systems (MES).
+If the node should do nothing, return a 'SUCCESS'.
+It should run until all initializations are done or the mode is stopped immedtiately or a stop request is raised (THIS^.modeControl.stopRequest). 
+This method is called automatically by the operation mode handler.
+
+.. attention: If this method returns the state 'ERROR', the operation mode handler automatically disables the whole machine! 
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2024 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+
+*)
+METHOD initialize :CNM_ReturnTypes.SingleExecutionState
+VAR_INPUT
+	execute	:BOOL;
+END_VAR
+VAR_INST
+	cycleManager :CNM_CycleManager.SimpleCycleManager;
+END_VAR
+VAR CONSTANT
+	LOAD_SETTINGS :DINT := CNM_ReturnTypes.DefaultSteps.STEP.INIT + 1;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[cycleManager(execute := execute);
+CASE cycleManager.step.current OF
+CNM_ReturnTypes.DefaultSteps.STEP.INIT:
+	cycleManager.proceed();
+LOAD_SETTINGS:
+	THIS^.setVelocity(THIS^.settings.velocity);
+	THIS^.setAcceleration(THIS^.settings.accelleration);
+	THIS^.setDeceleration(THIS^.settings.deccelleration);
+	THIS^.setJerk(THIS^.settings.jerk);
+	cycleManager.proceedWith(step := CNM_ReturnTypes.DefaultSteps.STEP.SUCCESS);
+END_CASE
+THIS^.run();
+initialize := cycleManager.state;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Property Name="monitoring" Id="{9b6ccc37-1595-4153-a9ca-2f51365acc65}">
+      <Declaration><![CDATA[(* 
+## short summary
+
+This property can be used to inject a custam drive monitoring. The monitoring checks e.g. if a drive is in base position. 
+If no custom monitoring is set, a default monitoring will be used.
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2025 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+
+*)
+
+PROPERTY monitoring : IDriveMonitoring
+]]></Declaration>
+      <Get Name="Get" Id="{86961249-a0bc-4446-9e5a-2cbc801f4d48}">
+        <Declaration><![CDATA[PROTECTED 
+VAR_STAT
+	defaultMonitor :DefaultDriveMonitor;
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[IF THIS^.isObjectValid(THIS^.injectedMonitor) THEN
+	monitoring := THIS^.injectedMonitor;
+ELSE
+	monitoring := defaultMonitor;
+END_IF 
+
+]]></ST>
+        </Implementation>
+      </Get>
+      <Set Name="Set" Id="{0276d09d-db7e-4aec-9f1a-9214671c57c9}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[THIS^.injectedMonitor := monitoring;
+]]></ST>
+        </Implementation>
+      </Set>
+    </Property>
+    <Method Name="moveRelative" Id="{65880be3-e056-4b19-814c-fe6b55202bde}">
+      <Declaration><![CDATA[(* 
+## short summary
+
+This method move the drive relative from its current position for a given distance. The directions is defined by the sign of the distance.
+
+### example usage
+
+- stand alone usage:
+´´´
+INITIALIZE_MOVEMENT:
+	moveDistance.value := 10.0;
+	moveDistance.prefix := CNM_RecipeHandling.MetricPrefixes.MILLI;
+	moveDistance.unit := CNM_RecipeHandling.LengthUnit.METER;
+	myDrive.moveRelative(execute := FALSE, distance := moveDistance);
+	step := WAIT_MOVE_SUCCESS;
+WAIT_MOVE_SUCCESS:
+  	IF (myDrive.moveRelative(execute := FALSE, distance := moveDistance) = CNM_ReturnTypes.SingleExecutionState.SUCCESS) THEN
+		step := MOVE_DONE;
+	END_IF
+´´´
+
+- usage with cycleManager:
+´´´
+MOVE_RELATIVE:
+	moveDistance.value := 10.0;
+	moveDistance.prefix := CNM_RecipeHandling.MetricPrefixes.MILLI;
+	moveDistance.unit := CNM_RecipeHandling.LengthUnit.METER;
+	cycleManager.evalueate(
+		myDrive.moveRelative( execute := cycleManager.executeStep, distance := moveDistance)
+	);
+´´´
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2025 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+
+*)
+
+METHOD moveRelative :CNM_ReturnTypes.SingleExecutionState
+VAR_INPUT
+	execute :BOOL;
+	distance :CNM_RecipeHandling.Length;
+END_VAR
+
+VAR_INST
+	cycleManager :CNM_CycleManager.SimpleCycleManager;
+	normalizedDistance :CNM_RecipeHandling.Length;
+END_VAR
+VAR CONSTANT
+	START_MOVEMENT :DINT := CNM_ReturnTypes.DefaultSteps.STEP.INIT + 1;
+	WAIT_MOVEMENT_DONE :DINT := START_MOVEMENT + 1;
+	HANDLE_OUT_OF_RANGE :DINT := WAIT_MOVEMENT_DONE + 1; 
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[cycleManager(execute := execute);
+CASE cycleManager.step.current OF
+CNM_ReturnTypes.DefaultSteps.STEP.INIT:
+	THIS^.axisMoveRel.Execute := FALSE;
+	normalizedDistance := CNM_RecipeHandling.ConvertLength(
+		lengthToConvert := distance
+	);
+	IF THIS^.checkTargetOutOfRange(THIS^.currentPosition + normalizedDistance.value) THEN
+		cycleManager.evaluate(state := CNM_ReturnTypes.SingleExecutionState.ERROR, errorStep := HANDLE_OUT_OF_RANGE);
+	ELSE
+		cycleManager.proceed();
+	END_IF
+	
+START_MOVEMENT:
+	THIS^.axisMoveRel.Execute := TRUE;
+	THIS^.axisMoveRel.Distance := normalizedDistance.value;
+	THIS^.setInternalValuesToMc();
+	IF THIS^.axisMoveRel.Busy THEN
+		cycleManager.proceed();
+	END_IF
+WAIT_MOVEMENT_DONE:
+	IF THIS^.axisMoveRel.Done AND NOT THIS^.axisMoveRel.Error THEN
+		THIS^.axisMoveRel.Execute := FALSE;
+		cycleManager.proceedWith(CNM_ReturnTypes.DefaultSteps.STEP.SUCCESS);
+	END_IF
+HANDLE_OUT_OF_RANGE:
+	cycleManager.handle(THIS^.outOfRangeError);
+END_CASE
+
+moveRelative := cycleManager.state;
+
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="moveToAbsolute" Id="{0cce1f12-e068-470c-9fee-12fe23f070b5}">
+      <Declaration><![CDATA[(* 
+## short summary
+
+This method move the drive relative from its current position for a given distance. The directions is defined by the sign of the distance.
+
+### example usage
+
+- stand alone usage:
+´´´
+INITIALIZE_MOVEMENT:
+	moveTarget.value := 10.0;
+	moveTarget.prefix := CNM_RecipeHandling.MetricPrefixes.MILLI;
+	moveTarget.unit := CNM_RecipeHandling.LengthUnit.METER;
+	myDrive.moveToAbsolute(execute := FALSE, position := moveTarget);
+	step := WAIT_MOVE_SUCCESS;
+WAIT_MOVE_SUCCESS:
+  	IF (myDrive.moveToAbsolute(execute := FALSE, position := moveTarget) = CNM_ReturnTypes.SingleExecutionState.SUCCESS) THEN
+		step := MOVE_DONE;
+	END_IF
+´´´
+
+- usage with cycleManager:
+´´´
+MOVE_RELATIVE:
+	moveTarget.value := 10.0;
+	moveTarget.prefix := CNM_RecipeHandling.MetricPrefixes.MILLI;
+	moveTarget.unit := CNM_RecipeHandling.LengthUnit.METER;
+	cycleManager.evalueate(
+		myDrive.moveToAbsolute( execute := cycleManager.executeStep, position := moveTarget)
+	);
+´´´
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2025 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+
+*)
+
+METHOD moveToAbsolute :CNM_ReturnTypes.SingleExecutionState
+VAR_INPUT
+	execute :BOOL;
+	position :CNM_RecipeHandling.Length;
+END_VAR
+VAR_INST
+	cycleManager :CNM_CycleManager.SimpleCycleManager;
+	normalizedPosition :CNM_RecipeHandling.Length;
+END_VAR
+VAR CONSTANT
+	START_MOVEMENT :DINT := CNM_ReturnTypes.DefaultSteps.STEP.INIT + 1;
+	WAIT_MOVEMENT_DONE :DINT := START_MOVEMENT + 1;
+	HANDLE_OUT_OF_RANGE :DINT := WAIT_MOVEMENT_DONE + 1; 
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[cycleManager(execute := execute);
+CASE cycleManager.step.current OF
+CNM_ReturnTypes.DefaultSteps.STEP.INIT:
+	THIS^.axisMoveAbs.Execute := FALSE;
+	normalizedPosition := CNM_RecipeHandling.ConvertLength(
+		lengthToConvert := position
+	);
+	IF THIS^.checkTargetOutOfRange(normalizedPosition.value) THEN
+		cycleManager.evaluate(state := CNM_ReturnTypes.SingleExecutionState.ERROR, errorStep := HANDLE_OUT_OF_RANGE);
+	ELSIF NOT THIS^.internalErrorDrive.isPending THEN
+		cycleManager.proceed();
+	END_IF
+START_MOVEMENT:
+	IF THIS^.internalErrorDrive.isPending THEN
+		cycleManager.proceedWith(CNM_ReturnTypes.DefaultSteps.STEP.INIT);
+	ELSE
+		THIS^.axisMoveAbs.Execute := TRUE;
+		THIS^.axisMoveAbs.Position := normalizedPosition.value;
+		THIS^.setInternalValuesToMc();
+		IF THIS^.axisMoveAbs.Busy THEN
+			cycleManager.proceed();
+		END_IF	
+	END_IF
+
+WAIT_MOVEMENT_DONE:
+	IF THIS^.axisMoveAbs.Done AND NOT THIS^.axisMoveRel.Error THEN
+		THIS^.axisMoveAbs.Execute := FALSE;
+		cycleManager.proceedWith(CNM_ReturnTypes.DefaultSteps.STEP.SUCCESS);
+	END_IF
+HANDLE_OUT_OF_RANGE:
+	cycleManager.handle(THIS^.outOfRangeError);
+END_CASE
+
+
+moveToAbsolute := cycleManager.state;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Property Name="parameters" Id="{7edaad0e-6fe8-468c-8acc-05428adc03f8}">
+      <Declaration><![CDATA[
+(* 
+## short summary
+
+The drive parameter struct. Returns a reference to ensure access to the members of the internal parameter struct.
+ 
+### example
+
+´´´
+myDrive.moveToAbsoulute(execute := TRUE, position := myDrive.parameters.homePosition;
+myDrive.setVelocity(myDrive.parameters.velocity);
+myDrive.parameters.velocity.value := 1000.0;
+´´´
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2025 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+
+*)
+
+PROPERTY parameters :REFERENCE TO DriveSettings
+]]></Declaration>
+      <Get Name="Get" Id="{0d3f8c1b-aa02-4b3b-97a6-ba4ece77651c}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[parameters REF= THIS^.settings;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Method Name="run" Id="{4b1d237f-0fd6-42a2-8361-d5fae7da491a}">
+      <Declaration><![CDATA[(* 
+## short summary
+
+This method will be called in every cycle for a node. It can be used to implement hardware drivers/measurements/monitoring.
+The returned state defines the overall state of the node. It should return BUSY when the node executes a command, otherwise SUCCESS( or IDLE if there is nothing to do). 
+(Simple monitoring is not a command an should return SUCCESS).  
+
+
+..attention: the returned SingleExecutionState will be evaluated cyclically wihtin the node tree. 
+In case a node returns an ERROR state, the whole machine will be disabled. 
+Return ERROR only for fatal or critical errors and handle other errors within the node.
+ 
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2025 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+	
+*)
+METHOD run : CNM_ReturnTypes.SingleExecutionState
+VAR_INST
+	step :DINT := 1;
+	command :CNM_CommandInterfaces.ICommand;
+	errorResetTrigger :Tc2_Standard.F_TRIG;
+END_VAR
+VAR
+	inHome, inAllowedRange :BOOL;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[THIS^.axis.ReadStatus();
+THIS^.axisPower(Axis := THIS^.axis, Override := THIS^.nodeControl.override);
+THIS^.axisStop(Axis := THIS^.axis, Deceleration := THIS^.settings.stopDecelleration.value, Jerk := THIS^.settings.stopJerk.value);
+THIS^.axisMoveAbs(Axis := THIS^.axis);
+THIS^.axisMoveRel(Axis := THIS^.axis);
+THIS^.axisReference(Axis := THIS^.axis);
+THIS^.axisJog(	
+	Axis := THIS^.axis,
+	Mode := Tc2_MC2.E_JogMode.MC_JOGMODE_CONTINOUS,
+	Velocity := THIS^.currentVelocity.value,
+	Acceleration := THIS^.currentAcceleration.value,
+	Deceleration := THIS^.currentDeceleration.value,
+	Jerk := THIS^.currentJerk.value
+);
+
+THIS^.AO_TargetPosition := TO_REAL(THIS^.axis.NcToPlc.ActPos);
+
+errorResetTrigger(CLK := THIS^.internalErrorDrive.isPending);
+THIS^.axisReset(Axis := THIS^.axis, Execute := errorResetTrigger.Q);
+
+IF (THIS^.axis.Status.Error > 0) AND_THEN (THIS^.internalErrorDrive.state <> CNM_MessageInterfaces.MessageConfirmationState.WaitForConfirmation) THEN
+	THIS^.internalErrorDrive.arguments.AddUDInt(THIS^.axis.Status.ErrorID);
+	THIS^.internalErrorDrive.throw();
+END_IF
+
+THIS^.updateHmi(step);
+
+IF THIS^.manualCmdsEnabled THEN
+	CASE step OF
+	SELECT_CMD:
+		IF ((command := THIS^.selectManualCommand()) <> 0) THEN
+			command.executeCommand(execute := FALSE);
+			step := RUN_CMD;
+		END_IF		
+	RUN_CMD:
+		IF ((run := command.executeCommand(execute := TRUE)) <> CNM_ReturnTypes.SingleExecutionState.BUSY) THEN
+			command := 0;
+			THIS^.hmiControl.manualCommand := DriveCmds.NO_CMD;
+			step := SELECT_CMD;
+		END_IF;
+	END_CASE
+	
+	THIS^.axisJog.JogForward := THIS^.hmiControl.jogPositive AND THIS^.hmiControl.jogEnabled AND (command = 0);
+	THIS^.axisJog.JogBackwards := THIS^.hmiControl.jogNegative AND THIS^.hmiControl.jogEnabled AND (command = 0);
+ELSE
+	THIS^.axisJog.JogForward := 
+	THIS^.axisJog.JogBackwards := FALSE;
+END_IF
+
+THIS^.monitoring.monitor(THIS^, inHomePos => inHome, inPermittdRange => inAllowedRange);
+THIS^.isInHome := inHome;
+run := SEL(inAllowedRange,CNM_ReturnTypes.SingleExecutionState.ERROR, CNM_ReturnTypes.SingleExecutionState.SUCCESS);
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="selectManualCommand" Id="{387c117b-5180-46de-b87b-dc8483a1f6c9}" FolderPath="private\">
+      <Declaration><![CDATA[(*
+
+## Short Summary
+This helper method maps the selected hmi command from the enum to the concrete ICommand interface.
+
+
+.. <legal notes>
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2025 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+.. </legal notes>
+*)
+
+METHOD PRIVATE selectManualCommand :CNM_CommandInterfaces.ICommand
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[CASE THIS^.hmiControl.manualCommand OF
+	DriveCmds.MOVE_ABS:
+		selectManualCommand := THIS^.commands.moveAbsolute(position := THIS^.hmiControl.moveAbsolutePosition);
+	DriveCmds.MOVE_REL:
+		selectManualCommand := THIS^.commands.moveRelative(distance := THIS^.hmiControl.moveRelativePosition); 
+	ELSE
+		selectManualCommand := 0;
+END_CASE
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="setAcceleration" Id="{ed667cc3-55d9-4806-8c37-458681aef5d0}">
+      <Declaration><![CDATA[(* 
+## short summary
+
+This method sets the used acceleration for the Drive.   
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2025 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+
+*)
+
+METHOD setAcceleration
+VAR_INPUT
+	acceleration :CNM_RecipeHandling.MetricParameter;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[THIS^.currentAcceleration.value := acceleration.value * CNM_RecipeHandling.FastPow10(acceleration.prefix);
+
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="setDeceleration" Id="{16ac52f1-c286-493b-b1fe-3482b3f5954b}">
+      <Declaration><![CDATA[(* 
+## short summary
+
+This method sets the deceleration for the Drive.
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2025 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+
+*)
+
+METHOD setDeceleration
+VAR_INPUT
+	deceleration :CNM_RecipeHandling.MetricParameter;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[THIS^.currentDeceleration.value := deceleration.value * CNM_RecipeHandling.FastPow10( deceleration.prefix );
+
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="setInternalValuesToMc" Id="{96c99af8-9a62-42fc-89b5-566b8b34ef2e}" FolderPath="private\">
+      <Declaration><![CDATA[METHOD PRIVATE setInternalValuesToMc
+VAR_INPUT
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[THIS^.axisMoveRel.Velocity := THIS^.currentVelocity.value;
+THIS^.axisMoveRel.Acceleration := THIS^.currentAcceleration.value;
+THIS^.axisMoveRel.Deceleration := THIS^.currentDeceleration.value;
+THIS^.axisMoveRel.Jerk := THIS^.currentJerk.value;
+
+THIS^.axisMoveAbs.Velocity := THIS^.currentVelocity.value;
+THIS^.axisMoveAbs.Acceleration := THIS^.currentAcceleration.value;
+THIS^.axisMoveAbs.Deceleration := THIS^.currentDeceleration.value;
+THIS^.axisMoveAbs.Jerk := THIS^.currentJerk.value;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="setJerk" Id="{9263d2fa-a575-4fd7-b96f-841d0382d0dc}">
+      <Declaration><![CDATA[(* 
+## short summary
+
+This method sets the jerk for the Drive.
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2025 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+
+*)
+
+METHOD setJerk
+VAR_INPUT
+	jerk :CNM_RecipeHandling.MetricParameter;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[THIS^.currentJerk.value := jerk.value * CNM_RecipeHandling.FastPow10( jerk.prefix );
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="setVelocity" Id="{c6a56303-8133-4e27-93dc-68ca2ac95f4f}">
+      <Declaration><![CDATA[(* 
+## short summary
+
+This method sets the velocity for the Drive.   
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2025 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+
+*)
+
+METHOD setVelocity
+VAR_INPUT
+	velocity :CNM_RecipeHandling.Velocity;
+END_VAR
+
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[THIS^.currentVelocity := CNM_RecipeHandling.ConvertVelocity( velocityToConvert := velocity );
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="stopImmediate" Id="{539a9cf7-05ee-4ddb-becd-3eb6c8cd51ed}">
+      <Declaration><![CDATA[(* 
+short summary
+=================
+This method executes stops all movements of a node. It has to be overwritten for every node. 
+E.g. axes should perform a quickstop, cylinders should be turned off, etc.
+If the node should do nothing, return a 'SUCCESS'.
+It should stop axes/cylinders/process (e.g. laser welding, dispensing) endless until the manual mode is stopped via stop request or immediate stop.
+This method is called automatically by the operation mode handler before disabling the machine or if the operator selects an immediate stop.
+
+.. attention: If this method returns the state 'ERROR', the operation mode handler automatically disables the whole machine! 
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2024 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+
+*)
+
+METHOD stopImmediate : CNM_ReturnTypes.SingleExecutionState
+VAR_INPUT
+	execute	: BOOL;
+END_VAR
+VAR_INST
+	cycleManager :CNM_CycleManager.SimpleCycleManager;
+END_VAR
+VAR CONSTANT
+	ACTIVATE_STOP :DINT := CNM_ReturnTypes.DefaultSteps.STEP.INIT + 1;
+	WAIT_AXIS_STOPPED :DINT := ACTIVATE_STOP + 1;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[cycleManager(execute := execute);
+CASE cycleManager.step.current OF
+CNM_ReturnTypes.DefaultSteps.STEP.INIT:
+	THIS^.axisStop.Execute := FALSE;
+	THIS^.axisMoveAbs.Execute := FALSE;
+	THIS^.axisMoveRel.Execute := FALSE;
+	cycleManager.proceed();
+ACTIVATE_STOP:
+	THIS^.axisStop.Execute := TRUE;
+	cycleManager.proceed();
+WAIT_AXIS_STOPPED:
+	IF THIS^.axisStop.Done AND NOT THIS^.axisStop.Error THEN
+		THIS^.axisStop.Execute := FALSE;
+		cycleManager.proceedWith(step := CNM_ReturnTypes.DefaultSteps.STEP.SUCCESS);
+	END_IF
+END_CASE
+THIS^.run();
+stopImmediate := cycleManager.state;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="updateHmi" Id="{da27cd53-97bf-4b31-b210-0e1e8e704c57}" FolderPath="private\">
+      <Declaration><![CDATA[METHOD PRIVATE updateHmi
+VAR_INPUT
+	currentStep :DINT;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[THIS^.hmiControl.moveAbsoluteEnabled:= THIS^.manualCmdsEnabled AND THIS^.axisPower.Status AND (currentStep <> RUN_CMD);
+THIS^.hmiControl.moveRelativeEnabled := THIS^.manualCmdsEnabled AND THIS^.axisPower.Status AND (currentStep <> RUN_CMD);
+THIS^.hmiControl.jogEnabled := THIS^.manualCmdsEnabled AND THIS^.axisPower.Status AND (currentStep <> RUN_CMD);
+
+THIS^.hmiControl.currentPosition := THIS^.AI_CurrentPositionCupcake;
+
+
+]]></ST>
+      </Implementation>
+    </Method>
+  </POU>
+</TcPlcObject>

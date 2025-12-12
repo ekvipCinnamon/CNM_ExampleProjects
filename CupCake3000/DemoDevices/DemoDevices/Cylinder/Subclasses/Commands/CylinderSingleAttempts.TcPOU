@@ -1,0 +1,73 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1">
+  <POU Name="CylinderSingleAttempts" Id="{eeb199b6-32a5-4f62-afee-02b3189d20d7}" SpecialFunc="None">
+    <Declaration><![CDATA[FUNCTION_BLOCK INTERNAL CylinderSingleAttempts EXTENDS CNM_AbstractObject.Object IMPLEMENTS ICylinderSingleAttempts
+VAR
+	switchOffCmd :CylinderSwitchOffAttempt; 
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[]]></ST>
+    </Implementation>
+    <Property Name="className" Id="{da87002f-013d-433d-90f6-fb2a865a6d8c}">
+      <Declaration><![CDATA[(*
+
+short summary
+=================
+This abstract property returns the class name of the concrete object, 
+which is useful for debugging purpose or to check the class name for 
+``__DELETE`` in factories (sometimes it's necessary to do more 
+than just to free the memory).
+
+.. attention:: 
+	For derivations: **It is necessary that this property is overridden by the concrete class**
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2022 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+
+*)
+PROPERTY className :CNM_AbstractObject.ClassName
+]]></Declaration>
+      <Get Name="Get" Id="{89faabd0-20ba-48f1-bc1e-287a83aa4b00}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[className := 'CylinderSingleAttempts';]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Method Name="setCylinder" Id="{f1eb6254-7d98-422a-8374-342dde8217ad}">
+      <Declaration><![CDATA[METHOD setCylinder
+VAR_INPUT
+	cylinder :ICylinder;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[THIS^.switchOffCmd.setCylinder(cylinder);]]></ST>
+      </Implementation>
+    </Method>
+    <Property Name="switchOff" Id="{fe07691a-e2a8-409d-aa4f-87ea2b367c50}">
+      <Declaration><![CDATA[PROPERTY switchOff : CNM_CommandInterfaces.ISingleAttempt
+]]></Declaration>
+      <Get Name="Get" Id="{6fb46448-2d5a-4433-8713-4381f31918c1}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[switchOff := THIS^.switchOffCmd;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+  </POU>
+</TcPlcObject>

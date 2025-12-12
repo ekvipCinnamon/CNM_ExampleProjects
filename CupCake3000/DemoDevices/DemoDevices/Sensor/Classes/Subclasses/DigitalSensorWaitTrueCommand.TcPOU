@@ -1,0 +1,89 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1">
+  <POU Name="DigitalSensorWaitTrueCommand" Id="{a070403f-7bd3-42d1-bfb1-e21bf7e79ca2}" SpecialFunc="None">
+    <Declaration><![CDATA[FUNCTION_BLOCK INTERNAL DigitalSensorWaitTrueCommand EXTENDS CNM_AbstractObject.Object IMPLEMENTS CNM_CommandInterfaces.ICommand
+VAR
+	sensor :IDigitalSensor;
+	maxTime :TIME;
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[]]></ST>
+    </Implementation>
+    <Property Name="className" Id="{6af573e3-98df-40a6-8e36-2a9bd2677ee6}">
+      <Declaration><![CDATA[PROPERTY className :CNM_AbstractObject.ClassName]]></Declaration>
+      <Get Name="Get" Id="{90e7a0e1-3dfe-467b-b0fe-fc11cee401cc}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[className := 'DigitalSensorWaitTrueCommand';
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Method Name="executeCommand" Id="{42655bf0-ca48-4c4c-b9b4-09e9f0a9ffd1}">
+      <Declaration><![CDATA[(*
+
+short summary
+=================
+Executes the action associated with this command.
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2024 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+
+parameters
+=================
+
+*)
+METHOD executeCommand : CNM_CommandInterfaces.CNM_ReturnTypes.SingleExecutionState
+VAR_INPUT
+	(*control bit to start or abort the command*)
+	execute	: BOOL;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[IF (THIS^.sensor <> 0) THEN
+	executeCommand := THIS^.sensor.waitSensorOccupied(
+		execute := execute,
+		maxWaitTime := THIS^.maxTime
+	);
+ELSE
+	executeCommand := CNM_ReturnTypes.SingleExecutionState.ERROR;
+END_IF
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="setMaxTime" Id="{2d6229d9-7fe3-41c2-b621-de04a8e1b6a1}">
+      <Declaration><![CDATA[METHOD setMaxTime
+VAR_INPUT
+	maximumTime :TIME;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[THIS^.maxTime := maximumTime;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="setSensor" Id="{fa930306-b32c-474b-b509-a7bbe52b47af}">
+      <Declaration><![CDATA[METHOD INTERNAL setSensor
+VAR_INPUT
+	sensor :IDigitalSensor;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[THIS^.sensor := sensor;
+]]></ST>
+      </Implementation>
+    </Method>
+  </POU>
+</TcPlcObject>

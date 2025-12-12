@@ -1,0 +1,26 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1">
+  <DUT Name="DigitalSensorHmiStruct" Id="{564f536e-1f55-4a51-90e2-dec39da46785}">
+    <Declaration><![CDATA[(*
+## Short Summary
+
+The structure contains the interface definition betwwen PLC and HMI for digital sensors. 
+
+.. <legal notes>
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2025 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+.. </legal notes>
+*)
+TYPE DigitalSensorHmiStruct :
+STRUCT
+	rawInput :BOOL;
+	debouncedInput :BOOL;
+END_STRUCT
+END_TYPE
+]]></Declaration>
+  </DUT>
+</TcPlcObject>

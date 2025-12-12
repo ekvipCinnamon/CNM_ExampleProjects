@@ -1,0 +1,617 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1">
+  <POU Name="DistributionUnit" Id="{54095fe7-09f8-400a-976c-a6214c1143d8}" SpecialFunc="None">
+    <Declaration><![CDATA[(* 
+
+## Short Summary
+
+The distribution unit scans the type of a cupcake with a camera and distributes it to the corresponding feeding unit.
+
+### Description
+
+When a cupcake arrives it is first analysed via a camera image. The camera decides 
+what flavor the current cupcake is and depending on that, it is sent eiter to croco1, croco2 or to the catapult by using the branching units.
+For both crocodiles, the tablets are going to be recycled, which means the empty tablet returns from the branching unit back to the main conveyor.
+The catapult throws the tablet together with the cupcake, so the tablet won't return. 
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2024 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+
+*)
+
+FUNCTION_BLOCK DistributionUnit EXTENDS CNM_OpModeHandling.AbstractModeNode
+VAR
+	conveyor :CNM_CupcakeDevices.SimpleMotor(THIS^);
+	entrySensor :CNM_CupcakeDevices.DigitalSensor(THIS^);
+	cameraStopper :CNM_CupcakeDevices.Cylinder(THIS^);
+	cameraSensor :CNM_CupcakeDevices.DigitalSensor(THIS^);
+	croco1 :BranchingUnit(THIS^);
+	croco2 :BranchingUnit(THIS^);
+	catapult :BranchingUnit(THIS^);
+	exitSensor :CNM_CupcakeDevices.DigitalSensor(THIS^);
+	
+	// create measurements for the cupcake types for the database
+	cameraMeasurement :CNM_ProductionMetrics.MeasurementRecorder(THIS^);
+	
+	AI_CameraImage AT %I* :ARRAY[0..999] OF BYTE;
+	AI_CameraImageSize AT %I* :DINT;
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[]]></ST>
+    </Implementation>
+    <Property Name="className" Id="{e0cf18a9-605b-49d4-a8cc-7859f861a85f}">
+      <Declaration><![CDATA[(*
+
+## Short Summary
+
+This abstract property returns the class name of the concrete object, 
+which is useful for logging/debugging purpose.
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2022 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+
+*)
+PROPERTY className :CNM_AbstractObject.ClassName
+]]></Declaration>
+      <Get Name="Get" Id="{10cdffd1-093a-4169-8daf-23ced0171037}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[className := 'DistributionUnit';]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Method Name="disable" Id="{c8fa51ee-fb9a-4d2e-aa3b-29b1dcad75f7}">
+      <Declaration><![CDATA[(* 
+## Short Summary
+
+This method disables a node (E.g. axes should be disabled). It can take mutliple cycles. It has to be implemented for every node/device.
+The execute input needs a rising edge to execute the method.
+If there is nothing to disable, just return a 'SUCCESS' state.
+
+This method is called automatically by the operation mode handler.
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2024 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+
+*)
+METHOD disable : CNM_ReturnTypes.SingleExecutionState
+VAR_INPUT
+	execute	: BOOL;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[disable := CNM_ReturnTypes.SingleExecutionState.SUCCESS;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="enable" Id="{46d4ef93-396c-4828-9800-448a7821573e}">
+      <Declaration><![CDATA[(* 
+## Short Summary
+
+This method enables a node. It can take mutliple cycles. It has to be implemented for every node/device.
+The intention is to enable devices here, e.g. axes, laser, dispenser etc.
+The execute input needs a rising edge to execute the method.
+If there is nothing to enable, just return a 'SUCCESS' state.
+
+This method is called automatically by the operation mode handler.
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2024 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+
+*)
+METHOD enable : CNM_ReturnTypes.SingleExecutionState
+VAR_INPUT
+	execute	: BOOL;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[enable := CNM_ReturnTypes.SingleExecutionState.SUCCESS;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Property Name="entryPosFree" Id="{fd18b065-384c-4ff6-a25e-5dac9b0e2641}">
+      <Declaration><![CDATA[(* 
+
+## Short Summary
+
+This property only has a getter. It is true when the camera position is free. It reflects the state of the entry sensor.
+
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2024 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+
+*)
+
+PROPERTY entryPosFree : BOOL
+]]></Declaration>
+      <Get Name="Get" Id="{cedd88fe-2a89-4812-80d3-8eedf806318c}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[entryPosFree := THIS^.entrySensor.free;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Method Name="FB_init" Id="{f2ff2faf-2aa8-4885-a176-845c94c12660}">
+      <Declaration><![CDATA[(*
+
+## Short Summary
+
+The constructor ``FB_init`` is needed to create an unique hash code.
+The hash code is a pseudo random number create with a xorshift_ algorithm.
+It can be overwritten on derivations, because it will be called implicit, ``SUPER^.FB_init()`` is not required.
+For more information check: `Behavoir with derived function blocks`_
+
+.. _Behavoir with derived function blocks: https://infosys.beckhoff.com/content/1033/tc3_plc_intro/5482088715.html?id=6983869892358031022
+.. _xorshift: https://en.wikipedia.org/wiki/Xorshift
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2022 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+
+parameters
+=================
+
+*)
+METHOD FB_init : BOOL
+VAR_INPUT
+	(* if TRUE, the retain variables are initialized (warm start / cold start)*)
+	bInitRetains	: BOOL;
+	(* if TRUE, the instance afterwards gets moved into the copy code (online change) *)
+	bInCopyCode	: BOOL;
+	parentNode :CNM_OpModeHandling.INodeInitialization;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[THIS^.conveyor.hmiInfo.nodeName := 'Conveyor';
+THIS^.entrySensor.hmiInfo.nodeName := 'Entry Sensor';
+THIS^.cameraSensor.hmiInfo.nodeName := 'Camera Sensor';
+THIS^.cameraStopper.hmiInfo.nodeName := 'Camera Stopper';
+THIS^.exitSensor.hmiInfo.nodeName := 'Exit Sensor';
+THIS^.croco1.hmiInfo.nodeName := 'Croco 1';
+THIS^.croco2.hmiInfo.nodeName := 'Croco 2';
+THIS^.catapult.hmiInfo.nodeName := 'Catapult';
+
+
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="getCupcakeType" Id="{39e9a554-c4ce-4929-b9ca-2cecf22c6bbe}">
+      <Declaration><![CDATA[(* 
+
+## Short Summary
+
+Determines the cupcake type for the currently acquired camera image. 
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2024 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+
+*)
+
+METHOD PROTECTED getCupcakeType :CupcakeType
+VAR
+	i :UINT;
+	checksum :UDINT;
+END_VAR
+VAR CONSTANT
+	(* These values were determined empirically :) *)
+	VANILLA :UDINT := 19176;
+	CHOCOLATE :UDINT := 19238;
+	STRAWBERRY :UDINT := 26900;
+	BURNED :UDINT := 16464;
+	NONE :UDINT := 8698;
+	IMAGE_SIZE :UINT := 999;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[i := 0;
+WHILE (i < THIS^.AI_CameraImageSize) AND (i < IMAGE_SIZE) DO
+	checksum := checksum + THIS^.AI_CameraImage[i];
+	i := i + 1;
+END_WHILE
+
+CASE checksum OF
+VANILLA:
+	getCupcakeType := CupcakeType.VANILLA;
+CHOCOLATE:
+	getCupcakeType := CupcakeType.CHOCOLATE;
+STRAWBERRY:
+	getCupcakeType := CupcakeType.STRAWBERRY;
+BURNED:
+	getCupcakeType := CupcakeType.BURNED;
+NONE:
+	getCupcakeType := CupcakeType.NONE; 
+END_CASE
+
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="initialize" Id="{ee62f0b9-a53a-43f6-9a84-74ef1312881f}">
+      <Declaration><![CDATA[(* 
+## Short Summary
+
+This method contains instructions and sequences for the init mode. 
+This mode is intended for initializing a machine, e.g. loading product type data from recipes, establish a connection to global production systems (MES).
+If the node should do nothing, return a 'SUCCESS'.
+It should run until all initializations are done or the mode is stopped immedtiately or a stop request is raised (THIS^.modeControl.stopRequest). 
+This method is called automatically by the operation mode handler.
+
+.. attention: If this method returns the state 'ERROR', the operation mode handler automatically disables the whole machine! 
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2024 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+
+*)
+METHOD initialize : CNM_ReturnTypes.SingleExecutionState
+VAR_INPUT
+	execute	: BOOL;
+END_VAR
+
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[THIS^.croco1.recycleTablet := TRUE;
+THIS^.croco2.recycleTablet := TRUE;
+THIS^.catapult.recycleTablet := FALSE;
+
+THIS^.cameraMeasurement.configuration.process := 'Distribution';
+THIS^.cameraMeasurement.configuration.productType := 'CupCake';
+
+initialize := CNM_ReturnTypes.SingleExecutionState.SUCCESS;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="runAutomatic" Id="{a44d02c8-d3e2-4819-9ef6-6521fd31779f}">
+      <Declaration><![CDATA[(* 
+## Short Summary
+
+This method contains instructions and sequences for the automatic mode. It has to be overwritten for every node. 
+If the node should do nothing, return a 'SUCCESS'.
+It should run in an endless loop until the mode is stopped immedtiately or a stop request is raised (THIS^.modeControl.stopRequest). 
+This method is called automatically by the operation mode handler.
+
+.. attention: If this method returns the state 'ERROR', the operation mode handler automatically disables the whole machine! 
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2024 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+
+*)
+METHOD runAutomatic : CNM_ReturnTypes.SingleExecutionState
+VAR_INPUT
+	execute	: BOOL;
+	pause	: BOOL;
+END_VAR
+VAR
+	currentCupckaeType :CupcakeType;
+END_VAR
+VAR CONSTANT
+	measurementRange :CNM_ProductionMetricInterfaces.MeasurementRangeStruct := (lowerLimit := 0.0, upperLimit := 1.0);
+END_VAR
+
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[CASE THIS^.cycleManager.step.current OF
+CNM_ReturnTypes.DefaultSteps.STEP.INIT:
+	THIS^.cycleManager.configuration.sequence.stepping.enable();
+	THIS^.cycleManager.configuration.sequence.pause.enable();
+	THIS^.isInHome := FALSE;
+	THIS^.cycleManager.executeCommand(THIS^.cameraStopper.commands.Retract);
+	THIS^.conveyor.direction := CNM_CupcakeDevices.SimpleMotorDirection.FORWARD;
+	THIS^.cycleManager.leave(THIS^.conveyor.attempts.start);
+DistributionAutomaticSteps.WAIT_FOR_CUPCAKE:
+	THIS^.cycleManager.configuration.sequence.stopRequest.immediate();
+	IF THIS^.cameraSensor.occupied THEN
+		THIS^.cycleManager.proceed();
+	END_IF
+DistributionAutomaticSteps.CHECK_TYPE:
+	THIS^.cycleManager.configuration.sequence.stopRequest.ignore();
+	currentCupckaeType := THIS^.getCupcakeType();
+	CASE currentCupckaeType OF 
+	CupcakeType.VANILLA:
+		THIS^.cycleManager.proceed();
+	CupcakeType.CHOCOLATE, CupcakeType.STRAWBERRY:
+		THIS^.cycleManager.proceedWith(DistributionAutomaticSteps.SEND_TO_CROCO_TWO);
+	ELSE
+		THIS^.cycleManager.proceedWith(DistributionAutomaticSteps.SEND_TO_CATAPULT);
+	END_CASE
+	
+	// store the camera result to the data base
+	THIS^.cycleManager.leave(
+		THIS^.cameraMeasurement.commands.addMeasurement(
+			partIdentifier := 'MyCupCake',
+			name := 'Camera Check',
+			unit := '',
+			range := measurementRange,
+			value := TO_LREAL(currentCupckaeType)
+		)
+	);
+DistributionAutomaticSteps.SEND_TO_CROCO_ONE:
+	THIS^.cycleManager.step.next := DistributionAutomaticSteps.WAIT_TABLET_GONE;
+	THIS^.cycleManager.evaluate(THIS^.sendCupcake(execute := THIS^.cycleManager.executeStep));
+	THIS^.cycleManager.evaluate(THIS^.croco1.branchToThis(execute := THIS^.cycleManager.executeStep));
+	THIS^.cycleManager.evaluate(THIS^.croco2.letPass(execute := THIS^.cycleManager.executeStep));
+	THIS^.cycleManager.evaluate(THIS^.catapult.letPass(execute := THIS^.cycleManager.executeStep));
+DistributionAutomaticSteps.SEND_TO_CROCO_TWO:
+	THIS^.cycleManager.step.next := DistributionAutomaticSteps.WAIT_TABLET_GONE;
+	THIS^.cycleManager.evaluate(THIS^.sendCupcake(execute := THIS^.cycleManager.executeStep));
+	THIS^.cycleManager.evaluate(THIS^.croco1.letPass(execute := THIS^.cycleManager.executeStep));
+	THIS^.cycleManager.evaluate(THIS^.croco2.branchToThis(execute := THIS^.cycleManager.executeStep));
+	THIS^.cycleManager.evaluate(THIS^.catapult.letPass(execute := THIS^.cycleManager.executeStep));
+DistributionAutomaticSteps.SEND_TO_CATAPULT:
+	THIS^.cycleManager.evaluate(THIS^.sendCupcake(execute := THIS^.cycleManager.executeStep));
+	THIS^.cycleManager.evaluate(THIS^.croco1.letPass(execute := THIS^.cycleManager.executeStep));
+	THIS^.cycleManager.evaluate(THIS^.croco2.letPass(execute := THIS^.cycleManager.executeStep));
+	THIS^.cycleManager.evaluate(THIS^.catapult.branchToThis(execute := THIS^.cycleManager.executeStep));
+	THIS^.cycleManager.step.next := DistributionAutomaticSteps.WAIT_FOR_CUPCAKE;
+DistributionAutomaticSteps.WAIT_TABLET_GONE:
+	THIS^.cycleManager.step.next := DistributionAutomaticSteps.WAIT_FOR_CUPCAKE;
+	THIS^.cycleManager.executeCommand(THIS^.exitSensor.commands.waitTrue(T#10S));
+END_CASE
+
+runAutomatic := THIS^.cycleManager.state;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="runHoming" Id="{3bd5090b-bf1e-4e19-a40e-d933844138c8}">
+      <Declaration><![CDATA[(* 
+## Short Summary
+
+This method contains instructions and sequences for the homing mode. It has to be overwritten for every node. 
+If the node should do nothing, return a 'SUCCESS'.
+It should stop (return 'SUCCESS') if the node is in home state or a stop request is raised (THIS^.modeControl.stopRequest). 
+This method is called automatically by the operation mode handler.
+
+.. attention: If this method returns the state 'ERROR', the operation mode handler automatically disables the whole machine! 
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2024 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+
+*)
+METHOD runHoming : CNM_OpModeHandling.CNM_ReturnTypes.SingleExecutionState
+VAR_INPUT
+	execute	: BOOL;
+	pause	: BOOL;
+END_VAR
+VAR CONSTANT
+	HOME_LTU :DINT := CNM_ReturnTypes.DefaultSteps.STEP.INIT + 1;
+	HOMING_DONE: DINT := HOME_LTU + 1;
+END_VAR]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[CASE THIS^.cycleManager.step.current OF
+CNM_ReturnTypes.DefaultSteps.STEP.INIT:
+	THIS^.cycleManager.configuration.sequence.requireSuccessStep := TRUE;
+	THIS^.cycleManager.proceed();
+HOME_LTU:	
+	THIS^.cycleManager.enter(THIS^.conveyor.attempts.stop);
+	THIS^.cycleManager.evaluate(THIS^.croco1.toHome(execute := THIS^.cycleManager.executeStep));
+	THIS^.cycleManager.evaluate(THIS^.croco2.toHome(execute := THIS^.cycleManager.executeStep));
+	THIS^.cycleManager.evaluate(THIS^.catapult.toHome(execute := THIS^.cycleManager.executeStep));
+HOMING_DONE:	
+	THIS^.cycleManager.executeCommand(THIS^.cameraStopper.commands.Retract);
+	THIS^.cycleManager.proceedWith(CNM_ReturnTypes.DefaultSteps.STEP.SUCCESS);
+CNM_ReturnTypes.DefaultSteps.STEP.SUCCESS:
+	THIS^.isInHome := TRUE;
+END_CASE
+
+runHoming := THIS^.cycleManager.state;
+
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="runManual" Id="{8e276c8e-9802-44ba-82ac-3fc27860ab07}">
+      <Declaration><![CDATA[(* 
+## Short Summary
+
+This method executes manual commands. It has to be overwritten for every node. 
+If the node should do nothing, return a 'SUCCESS'.
+It should run endless until the manual mode is stopped via stop request or immediate stop.
+This method is called automatically by the operation mode handler.
+
+.. attention: If this method returns the state 'ERROR', the operation mode handler automatically disables the whole machine! 
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2024 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+
+*)
+METHOD runManual : CNM_ReturnTypes.SingleExecutionState
+VAR_INPUT
+	execute	: BOOL;
+	pause	: BOOL;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="sendCupcake" Id="{ded19cb3-fadb-438f-bad2-fb5d2c54ee37}">
+      <Declaration><![CDATA[(* 
+
+## Short Summary
+
+Separates and sends a cupcake from the camera position to the main convyeor where it will be branched.
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2024 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+
+*)
+
+METHOD sendCupcake : CNM_ReturnTypes.SingleExecutionState
+VAR_INPUT
+	execute :BOOL;
+END_VAR
+VAR_INST
+	cycleManager :CNM_CycleManager.SimpleCycleManager;
+	waitTimer :Tc2_Standard.TON;
+END_VAR
+VAR CONSTANT
+	WAIT :DINT := CNM_ReturnTypes.DefaultSteps.STEP.INIT + 1;
+	CLOSE_STOPPER :DINT := WAIT + 1;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[cycleManager(execute := execute);
+CASE cycleManager.step.current OF
+CNM_ReturnTypes.DefaultSteps.STEP.INIT:
+	cycleManager.executeCommand(THIS^.cameraStopper.commands.Extend);
+WAIT:
+	waitTimer(IN := cycleManager.executeStep, PT := T#750MS);
+	IF waitTimer.Q THEN
+		cycleManager.proceed();
+	END_IF
+CLOSE_STOPPER:
+	cycleManager.step.next := CNM_ReturnTypes.DefaultSteps.STEP.SUCCESS;
+	cycleManager.executeCommand(THIS^.cameraStopper.commands.Retract);
+END_CASE
+
+sendCupcake := cycleManager.state;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="stopImmediate" Id="{b1734f82-3199-41d2-aebc-cc81b1c89824}">
+      <Declaration><![CDATA[(* 
+## Short Summary
+
+This method executes stops all movements of a node. It has to be overwritten for every node. 
+E.g. axes should perform a quickstop, cylinders should be turned off, etc.
+If the node should do nothing, return a 'SUCCESS'.
+It should stop axes/cylinders/process (e.g. laser welding, dispensing) endless until the manual mode is stopped via stop request or immediate stop.
+This method is called automatically by the operation mode handler before disabling the machine or if the operator selects an immediate stop.
+
+.. attention: If this method returns the state 'ERROR', the operation mode handler automatically disables the whole machine! 
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2024 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+
+*)
+METHOD stopImmediate : CNM_ReturnTypes.SingleExecutionState
+VAR_INPUT
+	execute	: BOOL;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[stopImmediate := CNM_ReturnTypes.SingleExecutionState.SUCCESS;
+]]></ST>
+      </Implementation>
+    </Method>
+  </POU>
+</TcPlcObject>

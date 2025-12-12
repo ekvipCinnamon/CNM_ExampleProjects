@@ -1,0 +1,21 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1">
+  <POU Name="MAIN" Id="{16181882-0f9d-4e05-959a-39125b980b51}" SpecialFunc="None">
+    <Declaration><![CDATA[PROGRAM MAIN
+VAR
+	mode :CNM_OpModeHandling.OpMode;
+	myStation :Station(0);
+	safetyHandler :Safety;
+	handler :CNM_OpModeHandling.OpModeHandler(rootNode := myStation, safety := safetyHandler);
+	hmi :CNM_OpModeHandling.BaseHmi(handler, customModeConditions := 0);
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[safetyHandler();
+hmi.run();
+handler.run();
+
+]]></ST>
+    </Implementation>
+  </POU>
+</TcPlcObject>

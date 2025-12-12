@@ -1,0 +1,35 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1">
+  <DUT Name="SupplyUnitSettings" Id="{eab81f28-dc3d-47fa-9433-77c3f94e8645}">
+    <Declaration><![CDATA[(* 
+
+## Short Summary
+
+The settings for the supply unit. Values can be edited via HMI.
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2024 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+
+*)
+
+TYPE SupplyUnitSettings :
+STRUCT
+	(* the teach positions for the supply saucer *)
+	saucerPositions :ARRAY[SupplySaucerPosition.HOME..SupplySaucerPosition.LOADING] OF CNM_RecipeHandling.Length := [
+		(value := 0.0),		//home and unloading
+		(value := 1500.0)	//loading
+	];
+END_STRUCT
+END_TYPE
+]]></Declaration>
+  </DUT>
+</TcPlcObject>

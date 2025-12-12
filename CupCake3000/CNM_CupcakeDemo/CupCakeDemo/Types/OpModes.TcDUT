@@ -1,0 +1,18 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1">
+  <DUT Name="OpModes" Id="{d37a1875-c994-42d2-8251-4863ef5f50ef}">
+    <Declaration><![CDATA[{attribute 'qualified_only'}
+{attribute 'strict'}
+{attribute 'to_string'}
+TYPE OpModes :
+(
+	NO_MODE := 0,
+	(* mandatory modes *)
+	HOME,
+	AUTOMATIC,
+	MANUAL
+)UDINT;
+END_TYPE
+]]></Declaration>
+  </DUT>
+</TcPlcObject>

@@ -1,0 +1,57 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1">
+  <DUT Name="DriveSettings" Id="{665ab318-5ba6-42e5-9955-0949596bbda4}">
+    <Declaration><![CDATA[(*
+## Short Summary
+
+A structure that provides configuration parameters for the drive class.
+
+.. <legal notes>
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2025 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+.. </legal notes>
+*)
+
+TYPE DriveSettings :
+STRUCT
+	jerk :CNM_RecipeHandling.MetricParameter := (prefix := CNM_RecipeHandling.MetricPrefixes.NONE, value := 1000.0);
+	accelleration :CNM_RecipeHandling.MetricParameter := (prefix := CNM_RecipeHandling.MetricPrefixes.NONE, value := 10000.0);
+	deccelleration :CNM_RecipeHandling.MetricParameter := (prefix := CNM_RecipeHandling.MetricPrefixes.NONE, value := 10000.0);
+	velocity :CNM_RecipeHandling.Velocity := (
+		distanceUnit := CNM_RecipeHandling.LengthUnit.METER, 
+		distancePrefix := CNM_RecipeHandling.MetricPrefixes.NONE,
+		timePrefix := CNM_RecipeHandling.MetricPrefixes.NONE,
+		timeUnit := CNM_RecipeHandling.DurationUnit.SECONDS,
+		value := 300.0
+	);
+	upperPositioningLimit: CNM_RecipeHandling.Length := (
+		prefix := CNM_RecipeHandling.MetricPrefixes.NONE, 
+		unit := CNM_RecipeHandling.LengthUnit.METER, 
+		value := 2000.0
+	);
+	lowerPositioningLimit: CNM_RecipeHandling.Length := (
+		prefix := CNM_RecipeHandling.MetricPrefixes.NONE, 
+		unit := CNM_RecipeHandling.LengthUnit.METER, 
+		value := -2000.0
+	);
+	maxVelocity :CNM_RecipeHandling.Velocity := (
+		distancePrefix := CNM_RecipeHandling.MetricPrefixes.NONE, 
+		distanceUnit := CNM_RecipeHandling.LengthUnit.METER,
+		timePrefix := CNM_RecipeHandling.MetricPrefixes.NONE,
+		timeUnit := CNM_RecipeHandling.DurationUnit.SECONDS,
+		value := 100.0
+	);
+	inPositionWindow :LREAL := 0.1;
+	homePosition :CNM_RecipeHandling.Length := (value := 0.0);
+	(* for stopping *)
+	stopDecelleration :CNM_RecipeHandling.MetricParameter := (prefix := CNM_RecipeHandling.MetricPrefixes.NONE, value := 10000);
+	stopJerk :CNM_RecipeHandling.MetricParameter := (prefix := CNM_RecipeHandling.MetricPrefixes.NONE, value := 10000);
+END_STRUCT
+END_TYPE
+]]></Declaration>
+  </DUT>
+</TcPlcObject>

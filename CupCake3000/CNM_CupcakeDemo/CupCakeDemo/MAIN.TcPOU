@@ -1,0 +1,31 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1">
+  <POU Name="MAIN" Id="{291d37f1-04c5-4ade-a778-13c64e825b14}" SpecialFunc="None">
+    <Declaration><![CDATA[PROGRAM MAIN
+VAR
+	station :StationUnit(0);
+	mySafety :Safety;
+	
+	{info 'both the handler and the hmi instances are needed for the composition pattern to work'}
+	{info 'here we use the default classes that the CNM_OpModeHandling lib provides.'} 
+    {info 'you can also extend the ABSTRACT hmi and handler classes from the lib to customize the logic'}
+	(* the handler is initialised by injecting the rootNode and the safety interfaces *)
+	handler :CNM_OpModeHandling.OpModeHandler(rootNode := station, safety := mySafety);
+	(* the hmi is initialised with the handler interfaced. a custom mode condition class can be injected to
+	   to customise mode permissions. By setting it to 0, a default mode condition provider is used
+       (this will allow the automatic only if the whole machine is in home position) 
+	 *)
+	hmi :CNM_OpModeHandling.BaseHmi(modeHandler := handler, customModeConditions := 0);
+	(* this enumeration is currently needed for the hmi to fill the dropdown menu with the possible modes for
+	   this concrete machine *)
+	mode :OpModes;
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[mySafety.run();
+handler.run();
+hmi.run();
+]]></ST>
+    </Implementation>
+  </POU>
+</TcPlcObject>

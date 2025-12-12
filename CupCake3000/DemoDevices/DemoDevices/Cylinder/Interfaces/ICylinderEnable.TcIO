@@ -1,0 +1,78 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1">
+  <Itf Name="ICylinderEnable" Id="{16d65132-af2b-4200-8f6a-d6b8ed23ff8d}">
+    <Declaration><![CDATA[(*
+## Short Summary
+
+This is an example interface for cylinder interlocks. It provides access to the interlocks for extend and retract as boolean properties.
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2025 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+
+*)
+
+INTERFACE ICylinderEnable
+]]></Declaration>
+    <Property Name="extend" Id="{d3df8f9a-8178-47e0-809b-7bcb21117471}">
+      <Declaration><![CDATA[(*
+## Short Summary
+
+This property is used to set and read the external interlock for the extend functionality of a cylinder.
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2025 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+
+*)
+
+PROPERTY extend :BOOL
+]]></Declaration>
+      <Set Name="Set" Id="{ebbe56c6-45d8-4a9b-ab46-35933adafead}">
+        <Declaration><![CDATA[]]></Declaration>
+      </Set>
+    </Property>
+    <Property Name="retract" Id="{b0d5b9ed-d702-4284-988f-03917bab47c9}">
+      <Declaration><![CDATA[(*
+## Short Summary
+
+This property is used to set and read the external interlock for the retract functionality of a cylinder.
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2025 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+
+*)
+
+PROPERTY retract :BOOL
+]]></Declaration>
+      <Set Name="Set" Id="{b83588de-78b3-4fd2-9a48-ecf8f995c802}">
+        <Declaration><![CDATA[]]></Declaration>
+      </Set>
+    </Property>
+  </Itf>
+</TcPlcObject>

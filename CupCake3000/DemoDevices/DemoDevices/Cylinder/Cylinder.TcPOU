@@ -1,0 +1,1018 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1">
+  <POU Name="Cylinder" Id="{e12dd97e-3418-4cad-bf4a-ac8718bc2560}" SpecialFunc="None">
+    <Declaration><![CDATA[(*
+## Short Summary
+
+This is an example example driver class for a pneumativ cylinder. It provides the methods extend and retract as well as the corresponding commands for both, that are accessable through the 'commands' property.
+Additionally it provides properties to check wether the cyclinder is retracted or extended. 
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2024 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+
+*)
+
+FUNCTION_BLOCK Cylinder EXTENDS CNM_OpModeHandler.AbstractCyclicNode IMPLEMENTS ICylinder;
+VAR
+	DO_RetractValve AT %Q* :BOOL;
+	DO_ExtendValve AT %Q* :BOOL;
+	DI_CylinderIsRetracted AT %I* :BOOL;
+	DI_CylinderIsExtended AT %I* :BOOL;
+	debounceTimerRetracted :ExtendedTon(enable0seconds := TRUE);
+	debounceTimerExtended :ExtendedTon(enable0seconds := TRUE);
+	(* the cylinder command and attempt handler *)
+	myCommands :CylinderCommands;
+	myAttempts :CylinderSingleAttempts;
+	
+	(* settings that will automatically read by the cnm hmi *)
+	settings :CylinderSettings;
+	
+	(* enable manager *)
+	externalEnable :CylinderEnable;
+	(* for hmi view *)
+	hmiControl :CylinderHmiStruct;
+END_VAR
+VAR CONSTANT
+	SELECT_CMD :DINT := 1;
+	RUN_CMD :DINT := 2;
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[]]></ST>
+    </Implementation>
+    <Property Name="className" Id="{d77cea63-3746-40a3-9319-081f486c7e0b}">
+      <Declaration><![CDATA[(*
+
+##short summary
+
+This abstract property returns the class name of the concrete object, 
+which is useful for logging/debugging purpose or to check the class name
+for ``__DELETE`` in factories (sometimes it's necessary to do more 
+than just to free the memory).
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2022 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+
+*)
+PROPERTY className :CNM_AbstractObject.ClassName
+]]></Declaration>
+      <Get Name="Get" Id="{788a0186-2c38-4cd7-9fe9-fbc9b40745b4}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[className := 'Cylinder';]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Property Name="commands" Id="{29bf7728-4178-4e90-8248-0df24a62f2af}">
+      <Declaration><![CDATA[(*
+## Short Summary
+
+This property returns an interface for cylinder commands. It is inteded to provide the retract and extend functionalities of the cylinder as ICommand interfaces. 
+They can be used for the 'executeCommand' method of the cyclemanager and are fluently accessable.
+
+## example
+1. run it manually 
+'''
+THIS^.myCylinder.commands.extend.executeCommand(execute := TRUE);
+'''
+
+2. use it with the cycle manager
+'''
+cycleManager.executeCommand(THIS^.myCylinder.commands.Extend);
+'''
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2024 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+
+*)
+
+PROPERTY commands : ICylinderCommands
+]]></Declaration>
+      <Get Name="Get" Id="{32705cbb-3ce4-4841-9ad3-b59528f35595}">
+        <Declaration><![CDATA[
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[commands := THIS^.myCommands;]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Method Name="disable" Id="{c6c3b99d-35de-46e1-8283-95cc032b71a5}">
+      <Declaration><![CDATA[(* 
+## short summary
+
+This method disables a node. It can take mutliple cycles. It has to be implemented for every node/device.
+The intention is to stop all movements here, e.g. axes should perform a quickstop, cylinders should be turned off, etc.
+The execute input needs a rising edge to execute the method.
+If there is nothing to stop, just return a 'SUCCESS' state.
+
+This method is called automatically by the operation mode handler.
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2024 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+
+*)
+METHOD disable : CNM_ReturnTypes.SingleExecutionState
+VAR_INPUT
+	execute	: BOOL;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[IF NOT THIS^.settings.keepOutputsOnDisable THEN
+	THIS^.switchOff();
+END_IF
+disable := CNM_ReturnTypes.SingleExecutionState.SUCCESS;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="enable" Id="{6fe7017e-8a16-4827-93ed-352ded1e78a2}">
+      <Declaration><![CDATA[(* 
+## short summary
+
+This method enables a node. It can take mutliple cycles. It has to be implemented for every node/device.
+The intention is to enable devices here, e.g. axes, laser, dispenser etc.
+The execute input needs a rising edge to execute the method.
+If there is nothing to enable, just return a 'SUCCESS' state.
+
+This method is called automatically by the operation mode handler.
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2024 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+
+*)
+METHOD enable : CNM_ReturnTypes.SingleExecutionState
+VAR_INPUT
+	execute	: BOOL;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[enable := CNM_ReturnTypes.SingleExecutionState.SUCCESS;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Property Name="enableCommands" Id="{c94593ab-56c6-4509-abc7-ccfc984f88fc}">
+      <Declaration><![CDATA[(*
+## Short Summary
+
+This property returns the interface for enabling commands that can be used to interlock the cylinder movement with external conditions. 
+If the commands are not enabled, the extend and retract Methods should return 'ABORTED'.
+
+- `TRUE`: Cylinder is in the allowed to move 
+- `FALSE`: Cylinder is not not allowed to move
+
+### Example Usage
+
+1. check if external conditions are met:
+´´´
+THIS^.myCylinder.enableCommands.extend := (
+		THIS^.indexing.isExtended
+	AND
+		THIS^.partPresentSensor.isOccupied
+	AND 
+		THIS^.partData.state.isOk
+);
+
+.. <legal notes>
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2025 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+.. </legal notes>
+*)
+
+PROPERTY enableCommands :ICylinderEnable
+]]></Declaration>
+      <Get Name="Get" Id="{f9b0072c-9747-4e0f-9ffc-3f0d5e01feda}">
+        <Declaration><![CDATA[
+VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[enableCommands := THIS^.externalEnable;]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Method Name="extend" Id="{599fced2-a8a5-46fa-83f3-fec1ef2de88a}">
+      <Declaration><![CDATA[(*
+
+## Short Summary
+Extends the cylinder to its forward position. This method controls the cylinder's extension movement and monitors the process until completion or timeout.
+
+### Examples
+
+1. Direct execution with edge detection:
+´´´
+IF startButton THEN
+    state := myCylinder.extend(execute := TRUE);
+END_IF
+´´´
+
+2. Use with cycle manager for sequential operations:
+´´´
+cycleManager.executeCommand(THIS^.myCylinder.commands.extend);
+´´´
+
+3. State-based control:
+´´´
+CASE step OF
+    0: 
+        state := myCylinder.extend(execute := TRUE);
+        IF state = CNM_ReturnTypes.SingleExecutionState.BUSY THEN
+            step := 1;
+        END_IF
+    1:
+        state := myCylinder.extend(execute := FALSE);
+        IF state = CNM_ReturnTypes.SingleExecutionState.SUCCESS THEN
+            step := 2; // Continue with next operation
+        ELSIF state = CNM_ReturnTypes.SingleExecutionState.ERROR THEN
+            step := 999; // Error handling
+        END_IF
+END_CASE
+´´´
+
+### Return Value
+Returns `CNM_ReturnTypes.SingleExecutionState` indicating the current state of the extension operation:
+- `IDLE` (1): No execution requested
+- `BUSY` (2): Extension in progress
+- `SUCCESS` (0): Cylinder successfully extended
+- `ERROR` (-1): Extension failed (timeout or fault condition)
+- `ABORTED` (3): Extension was aborted
+- `PAUSED` (4): Extension is paused
+
+
+.. <legal notes>
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2025 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+.. </legal notes>
+*)
+
+METHOD extend :CNM_ReturnTypes.SingleExecutionState
+VAR_INPUT
+	(* Set to TRUE to trigger the extension movement. The method uses edge detection, so a rising edge initiates the action.*)
+	execute :BOOL;
+END_VAR
+VAR_INST
+	cycleManager :CNM_CycleManager.SimpleCycleManager;
+	timeOut :ExtendedTon(enable0seconds := FALSE);
+	errorTimeout :CNM_ConcreteMessages.TcError(event := Global.TC_EVENTS.CylinderErros.timeoutExtend, injectedService := THIS^.messageService);
+END_VAR
+VAR CONSTANT
+	START :DINT := CNM_ReturnTypes.DefaultSteps.STEP.INIT + 1;
+	WAIT_IN_POS :DINT := START + 1;
+	TIMEOUT_ERROR :DINT := WAIT_IN_POS + 1;
+END_VAR
+VAR
+	timeoutDuration :CNM_RecipeHandling.Duration;
+END_VAR]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[timeoutDuration := CNM_RecipeHandling.ConvertDuration(THIS^.settings.timeOutExtend);
+
+cycleManager(execute := execute);
+CASE cycleManager.step.current OF
+CNM_ReturnTypes.DefaultSteps.STEP.INIT:
+	timeOut(IN := FALSE, PT := DINT_TO_TIME(TO_DINT(timeoutDuration.value)*1000));
+	cycleManager.proceed();
+START:
+	THIS^.DO_ExtendValve := TRUE;
+	THIS^.DO_RetractValve := FALSE;
+	timeOut(IN := TRUE, PT := DINT_TO_TIME(TO_DINT(timeoutDuration.value)*1000));
+	cycleManager.proceed();
+WAIT_IN_POS:
+	THIS^.DO_ExtendValve := TRUE;
+	THIS^.DO_RetractValve := FALSE;
+	timeOut(IN := TRUE, PT := DINT_TO_TIME(TO_DINT(timeoutDuration.value)*1000));
+	IF THIS^.isExtended THEN
+		cycleManager.proceedWith(step := CNM_ReturnTypes.DefaultSteps.STEP.SUCCESS);
+	ELSIF timeOut.Q THEN
+		IF THIS^.settings.abortModeOnError THEN
+			cycleManager.proceedWith(step := CNM_ReturnTypes.DefaultSteps.STEP.ERROR);
+		ELSE
+			cycleManager.evaluate(
+				state := CNM_ReturnTypes.SingleExecutionState.ERROR, 
+				errorStep := TIMEOUT_ERROR
+			);
+		END_IF
+	END_IF
+TIMEOUT_ERROR:
+	IF THIS^.settings.switchOffOnError THEN
+		THIS^.DO_ExtendValve := FALSE;
+		THIS^.DO_RetractValve := FALSE;
+	END_IF
+	timeOut(IN := FALSE, PT := DINT_TO_TIME(TO_DINT(timeoutDuration.value)));
+	cycleManager.handle(alarm := errorTimeout);
+END_CASE
+
+extend := cycleManager.state;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="FB_init" Id="{18e161d7-71c2-44e2-a1b1-3a6704320c6a}">
+      <Declaration><![CDATA[(*
+
+## short summary
+
+The constructor ``FB_init`` is needed to create an unique hash code.
+The hash code is a pseudo random number create with a xorshift_ algorithm.
+It can be overwritten on derivations, because it will be called implicit, ``SUPER^.FB_init()`` is not required.
+For more information check: `Behavoir with derived function blocks`_
+
+.. _Behavoir with derived function blocks: https://infosys.beckhoff.com/content/1033/tc3_plc_intro/5482088715.html?id=6983869892358031022
+.. _xorshift: https://en.wikipedia.org/wiki/Xorshift
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2022 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+
+parameters
+=================
+
+*)
+METHOD FB_init : BOOL
+VAR_INPUT
+	(* if TRUE, the retain variables are initialized (warm start / cold start)*)
+	bInitRetains	: BOOL;
+	(* if TRUE, the instance afterwards gets moved into the copy code (online change) *)
+	bInCopyCode	: BOOL;
+	parentNode 	:CNM_OpModeHandler.INodeInitialization; 
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[THIS^.myCommands.setCylinder(THIS^);
+THIS^.hmiInfo.nodeName := 'Cylinder';
+THIS^.hmiInfo.template := 'Cylinder';
+
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="handleHomePos" Id="{35eb5402-764a-4878-9725-bdec4fce9103}">
+      <Declaration><![CDATA[(*
+
+## Short Summary
+This is a helper method to check if the cylinder is in base position depending on the cylinder settings.
+
+.. <legal notes>
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2025 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+.. </legal notes>
+*)
+
+METHOD PROTECTED handleHomePos
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[CASE THIS^.settings.homeCondition OF
+CylinderHomeCondition.ALWAYS_FALSE:
+	THIS^.isInHome := FALSE;
+CylinderHomeCondition.ALWAYS_TRUE:
+	THIS^.isInHome := FALSE;
+CylinderHomeCondition.EXTENDED:
+	THIS^.isInHome := THIS^.isExtended;
+CylinderHomeCondition.RETRACTED:
+	THIS^.isInHome := THIS^.isRetracted;
+CylinderHomeCondition.RETRACTED_OR_EXTENDED:
+	THIS^.isInHome := THIS^.isRetracted OR THIS^.isExtended;
+END_CASE
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="initialize" Id="{1edd82d4-c591-4f6a-bdda-a2cced0adf22}">
+      <Declaration><![CDATA[(* 
+## short summary
+
+This method contains instructions and sequences for the init mode. 
+This mode is intended for initializing a machine, e.g. loading product type data from recipes, establish a connection to global production systems (MES).
+If the node should do nothing, return a 'SUCCESS'.
+It should run until all initializations are done or the mode is stopped immedtiately or a stop request is raised (THIS^.modeControl.stopRequest). 
+This method is called automatically by the operation mode handler.
+
+.. attention: If this method returns the state 'ERROR', the operation mode handler automatically disables the whole machine! 
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2024 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+
+*)
+METHOD initialize : CNM_ReturnTypes.SingleExecutionState
+VAR_INPUT
+	execute	: BOOL;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[initialize := CNM_ReturnTypes.SingleExecutionState.SUCCESS;
+THIS^.externalEnable.extend := TRUE;
+THIS^.externalEnable.retract := TRUE;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Property Name="isExtended" Id="{f0fb497a-04d0-4f7d-9b75-1e23c4249728}">
+      <Declaration><![CDATA[(*
+## Short Summary
+
+Read-only property that indicates whether the cylinder has reached its fully extended position. This property reads the forward end position sensor.
+
+
+### Example Usage
+
+1. Check position before proceeding:
+´´´
+IF myCylinder.isExtended THEN
+    // Cylinder is extended, safe to continue
+    step := nextStep;
+END_IF
+´´´
+
+2. Position monitoring:
+´´´
+IF NOT myCylinder.isExtended AND NOT myCylinder.isRetracted THEN
+    // Cylinder is in intermediate position
+    warningMessage := 'Cylinder position uncertain';
+END_IF
+´´´
+
+3. Condition check in state machine:
+´´´
+CASE step OF
+    10:
+        myCylinder.extend(execute := TRUE);
+        step := 11;
+    11:
+        IF myCylinder.isExtended THEN
+            step := 20; // Continue process
+        END_IF
+END_CASE
+´´´
+
+4. Safety interlock:
+´´´
+IF myCylinder.isExtended AND workpiecePresent THEN
+    enableClampingOperation := TRUE;
+END_IF
+´´´
+
+### Return Value
+Returns `BOOL`:
+- `TRUE`: Cylinder is in the extended position (forward sensor active)
+- `FALSE`: Cylinder is not in the extended position
+
+.. <legal notes>
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2025 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+.. </legal notes>
+*)
+
+PROPERTY isExtended :BOOL]]></Declaration>
+      <Get Name="Get" Id="{d0f427c3-0c20-4b26-a487-e47c3b936dac}">
+        <Declaration><![CDATA[]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[isExtended := THIS^.debounceTimerExtended.Q;]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Property Name="isRetracted" Id="{ccbf0969-0026-48af-8646-e62314ebf908}">
+      <Declaration><![CDATA[(*
+## Short Summary
+Read-only property that indicates whether the cylinder has reached its fully retracted position. This property reads the backward end position sensor.
+
+### Example Usage
+
+1. Check home position before starting cycle:
+´´´
+IF myCylinder.isRetracted THEN
+    // Safe to start new cycle
+    cycleManager.start();
+END_IF
+´´´
+
+2. Position verification:
+´´´
+IF NOT myCylinder.isExtended AND NOT myCylinder.isRetracted THEN
+    // Cylinder stuck in middle - potential fault
+    faultCode := CylinderPositionError;
+END_IF
+´´´
+
+3. Home position requirement:
+´´´
+CASE step OF
+    0:
+        IF NOT myCylinder.isRetracted THEN
+            myCylinder.retract(execute := TRUE);
+        ELSE
+            step := 10; // Ready to start
+        END_IF
+END_CASE
+´´´
+
+4. Safe shutdown condition:
+´´´
+IF shutdownRequested THEN
+    IF myCylinder.isRetracted AND otherCylinder.isRetracted THEN
+        systemState := ReadyForShutdown;
+    END_IF
+END_IF
+´´´
+
+### Return Value
+Returns `BOOL`:
+- `TRUE`: Cylinder is in the retracted position (backward sensor active)
+- `FALSE`: Cylinder is not in the retracted position
+
+
+.. <legal notes>
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2025 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+.. </legal notes>
+*)
+
+PROPERTY isRetracted :BOOL]]></Declaration>
+      <Get Name="Get" Id="{13100b44-23e7-4eaf-959f-93e9475ce66c}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[isRetracted := THIS^.debounceTimerRetracted.Q;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Method Name="retract" Id="{d96e5e61-e39a-48b7-ad01-55e33f64b917}">
+      <Declaration><![CDATA[(*
+## Short Summary
+
+Retracts the cylinder to its backward position. This method controls the cylinder's retraction movement and monitors the process until completion or timeout.
+
+### Examples
+
+1. Direct execution with edge detection:
+´´´
+IF homeButton THEN
+    state := myCylinder.retract(execute := TRUE);
+END_IF
+´´´
+
+2. Use with cycle manager for sequential operations:
+´´´
+cycleManager.executeCommand(THIS^.myCylinder.commands.retract);
+´´´
+
+3. State-based control with error handling:
+´´´
+CASE step OF
+    0: 
+        state := myCylinder.retract(execute := TRUE);
+        IF state = CNM_ReturnTypes.SingleExecutionState.BUSY THEN
+            step := 1;
+        END_IF
+    1:
+        state := myCylinder.retract(execute := FALSE);
+        IF state = CNM_ReturnTypes.SingleExecutionState.SUCCESS THEN
+            step := 2; // Continue with next operation
+        ELSIF state = CNM_ReturnTypes.SingleExecutionState.ERROR THEN
+            alarm := 'Cylinder retraction timeout';
+            step := 999;
+        END_IF
+END_CASE
+´´´
+
+### Return Value
+Returns `CNM_ReturnTypes.SingleExecutionState` indicating the current state of the retraction operation:
+- `IDLE` (1): No execution requested
+- `BUSY` (2): Retraction in progress
+- `SUCCESS` (0): Cylinder successfully retracted
+- `ERROR` (-1): Retraction failed (timeout or fault condition)
+- `ABORTED` (3): Retraction was aborted
+- `PAUSED` (4): Retraction is paused
+
+
+.. <legal notes>
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2025 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+.. </legal notes>
+
+*)
+
+METHOD retract :CNM_ReturnTypes.SingleExecutionState
+VAR_INPUT
+	(* Set to TRUE to trigger the retraction movement. The method uses edge detection, so a rising edge initiates the action. *)
+	execute :BOOL;
+END_VAR
+VAR_INST
+	cycleManager :CNM_CycleManager.SimpleCycleManager;
+	timeOut :ExtendedTon(enable0seconds := FALSE);
+	errorTimeout :CNM_ConcreteMessages.TcError(event := Global.TC_EVENTS.CylinderErros.timeoutRetract, injectedService := THIS^.messageService);
+END_VAR
+VAR CONSTANT
+	START :DINT := CNM_ReturnTypes.DefaultSteps.STEP.INIT + 1;
+	WAIT_IN_POS :DINT := START + 1;
+	TIMEOUT_ERROR :DINT := WAIT_IN_POS + 1;
+END_VAR
+VAR
+	timeoutDuration :CNM_RecipeHandling.Duration;
+END_VAR]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[timeoutDuration := CNM_RecipeHandling.ConvertDuration(THIS^.settings.timeOutRetract);
+
+cycleManager(execute := execute);
+CASE cycleManager.step.current OF
+CNM_ReturnTypes.DefaultSteps.STEP.INIT:
+	timeOut(IN := FALSE, PT := DINT_TO_TIME(TO_DINT(timeoutDuration.value)*1000));
+	cycleManager.proceed();
+START:
+	THIS^.DO_ExtendValve := FALSE;
+	THIS^.DO_RetractValve := TRUE;
+	timeOut(IN := TRUE, PT := DINT_TO_TIME(TO_DINT(timeoutDuration.value)*1000));
+	cycleManager.proceed();
+WAIT_IN_POS:
+	THIS^.DO_ExtendValve := FALSE;
+	THIS^.DO_RetractValve := TRUE;
+	timeOut(IN := TRUE, PT := DINT_TO_TIME(TO_DINT(timeoutDuration.value)*1000));
+	IF THIS^.isRetracted THEN
+		cycleManager.proceedWith(step := CNM_ReturnTypes.DefaultSteps.STEP.SUCCESS);
+	ELSIF timeOut.Q THEN
+		IF THIS^.settings.abortModeOnError THEN
+			cycleManager.proceedWith(step := CNM_ReturnTypes.DefaultSteps.STEP.ERROR);
+		ELSE
+			cycleManager.evaluate(
+				state := CNM_ReturnTypes.SingleExecutionState.ERROR, 
+				errorStep := TIMEOUT_ERROR
+			);
+		END_IF
+	END_IF
+TIMEOUT_ERROR:
+	IF THIS^.settings.switchOffOnError THEN
+		THIS^.DO_ExtendValve := FALSE;
+		THIS^.DO_RetractValve := FALSE;
+	END_IF
+	timeOut(IN := FALSE, PT := DINT_TO_TIME(TO_DINT(timeoutDuration.value)));
+	cycleManager.handle(alarm := errorTimeout);
+END_CASE
+
+retract := cycleManager.state;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="run" Id="{266cc823-27ae-4ab8-94f0-ca21aeb2dc62}">
+      <Declaration><![CDATA[(* 
+## short summary
+
+This method will be called in every cycle for a node. It can be used to implement hardware drivers/measurements/monitoring.
+The returned state defines the overall state of the node. It should return BUSY when the node executes a command, otherwise SUCCESS( or IDLE if there is nothing to do). 
+(Simple monitoring is not a command an should return SUCCESS).  
+
+
+..attention: the returned SingleExecutionState will be evaluated cyclically wihtin the node tree. 
+In case a node returns an ERROR state, the whole machine will be disabled. 
+Return ERROR only for fatal or critical errors and handle other errors within the node.
+ 
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2025 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+	
+*)
+METHOD run : CNM_ReturnTypes.SingleExecutionState
+VAR_INST
+	step :DINT;
+	command :CNM_CommandInterfaces.ICommand;
+END_VAR
+VAR
+	debounceTime :CNM_RecipeHandling.Duration;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[run := CNM_ReturnTypes.SingleExecutionState.SUCCESS;
+debounceTime := CNM_RecipeHandling.ConvertDuration(THIS^.settings.debounceExtend);
+THIS^.debounceTimerExtended(IN := THIS^.DI_CylinderIsExtended, PT := TO_TIME(TO_DINT(debounceTime.value)*1000));
+debounceTime := CNM_RecipeHandling.ConvertDuration(THIS^.settings.debounceExtend);
+THIS^.debounceTimerRetracted(IN := THIS^.DI_CylinderIsRetracted, PT := TO_TIME(TO_DINT(debounceTime.value)*1000));
+
+THIS^.handleHomePos();
+THIS^.updateHmi(step);
+IF (NOT THIS^.manualCmdsEnabled) THEN
+	step := SELECT_CMD;
+	THIS^.hmiControl.manualCommand := CylinderCmds.NO_CMD;
+	RETURN;
+END_IF
+
+CASE step OF
+SELECT_CMD:
+	IF ((command := THIS^.selectManualCommand()) <> 0) THEN
+		command.executeCommand(execute := FALSE);
+		step := RUN_CMD;
+	END_IF		
+RUN_CMD:
+	IF ((run := command.executeCommand(execute := TRUE)) <> CNM_ReturnTypes.SingleExecutionState.BUSY) THEN
+		command := 0;
+		THIS^.hmiControl.manualCommand := CylinderCmds.NO_CMD;
+		step := SELECT_CMD;
+	END_IF;
+END_CASE
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="selectManualCommand" Id="{0119b564-75a4-4db2-b00f-dcba55d9cb16}">
+      <Declaration><![CDATA[(*
+
+## Short Summary
+This helper method maps the selected hmi command from the enum to the concrete ICommand interface.
+
+
+.. <legal notes>
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2025 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+.. </legal notes>
+*)
+
+METHOD PRIVATE selectManualCommand : CNM_CommandInterfaces.ICommand
+
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[CASE THIS^.hmiControl.manualCommand OF
+	CylinderCmds.EXTEND:
+		selectManualCommand := THIS^.commands.Extend;
+	CylinderCmds.RETRACT:
+		selectManualCommand := THIS^.commands.Retract;
+	ELSE
+		selectManualCommand := 0;
+END_CASE
+]]></ST>
+      </Implementation>
+    </Method>
+    <Property Name="singleAttempts" Id="{b86a7868-3e83-4169-9143-db42baa3d094}">
+      <Declaration><![CDATA[(*
+## Short Summary
+
+This property returns an interface for cylinder attempts. It is inteded to provide the switchOff functionality of the cylinder as ISingleAttempt interface. 
+It can be used for the 'enter' and 'leave' methods of the cyclemanager and is fluently accessable.
+
+## example
+1. run it manually 
+'''
+THIS^.myCylinder.singleAttempts.switchOff.invoke();
+'''
+
+2. use it with the cycle manager
+'''
+cycleManager.leave(THIS^.myCylinder.singleAttempts.switchOff);
+'''
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2024 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+
+*)
+
+PROPERTY singleAttempts :ICylinderSingleAttempts
+]]></Declaration>
+      <Get Name="Get" Id="{5817011f-9617-468f-a3d8-40572495a2c5}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[singleAttempts := THIS^.myAttempts;]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Method Name="stopImmediate" Id="{27ca06ff-3748-498a-a4ed-8150828b7445}">
+      <Declaration><![CDATA[(* 
+## short summary
+
+This method executes stops all movements of a node. It has to be overwritten for every node. 
+If the node should do nothing, return a 'SUCCESS'.
+It should stop axes/cylinders/process (e.g. laser welding, dispensing) endless until the manual mode is stopped via stop request or immediate stop.
+This method is called automatically by the operation mode handler before disabling the machine or if the operator selects an immediate stop.
+
+.. attention: If this method returns the state 'ERROR', the operation mode handler automatically disables the whole machine! 
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2024 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+
+*)
+METHOD stopImmediate :CNM_ReturnTypes.SingleExecutionState
+VAR_INPUT
+	execute	:BOOL;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[stopImmediate := SEL(
+	THIS^.switchOff() = CNM_ReturnTypes.SingleExecutionResult.SUCCESS, 
+	CNM_ReturnTypes.SingleExecutionState.BUSY, 
+	CNM_ReturnTypes.SingleExecutionState.SUCCESS
+);
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="switchOff" Id="{b5aa1cdb-3580-491d-adc5-1a8228eb0cbb}">
+      <Declaration><![CDATA[(*
+## Short Summary
+
+Immediately deactivates both extend and retract outputs of the cylinder, bringing it to a neutral state. This method is typically used for emergency stops, safety conditions, or manual intervention modes.
+
+
+### Example Usage
+
+1. Emergency stop scenario:
+´´´
+IF emergencyStop THEN
+    result := myCylinder.switchOff();
+END_IF
+´´´
+
+2. Mode change to manual operation:
+´´´
+IF operatingMode = Manual THEN
+    result := myCylinder.switchOff();
+    // Allow manual valve control
+END_IF
+´´´
+
+3. Safety interlock handling:
+´´´
+IF NOT safetyDoorClosed THEN
+    result := myCylinder.switchOff();
+    IF result = CNM_ReturnTypes.SingleExecutionResult.SUCCESS THEN
+        safetyMessage := 'All actuators disabled - door open';
+    END_IF
+END_IF
+´´´
+
+4. Clean state during initialization:
+´´´
+CASE initStep OF
+    0:
+        result := myCylinder.switchOff();
+        IF result = CNM_ReturnTypes.SingleExecutionResult.SUCCESS THEN
+            initStep := 1;
+        END_IF
+END_CASE
+´´´
+
+### Return Value
+Returns `CNM_ReturnTypes.SingleExecutionResult` indicating the result of the switch-off operation:
+- `SUCCESS` : Cylinder outputs successfully deactivated
+- `ERROR` : Failed to switch off (hardware fault or communication error)
+- 'ABORTED' : action was aborted
+
+.. <legal notes>
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2025 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+.. </legal notes>
+*)
+
+METHOD switchOff :CNM_ReturnTypes.SingleExecutionResult
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[THIS^.DO_ExtendValve := THIS^.DO_RetractValve := FALSE;
+switchOff := CNM_ReturnTypes.SingleExecutionResult.SUCCESS;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="updateHmi" Id="{91dd6cfd-9b3e-4d4c-9535-277b57bd47de}">
+      <Declaration><![CDATA[(*
+## Short Summary
+
+This helper method updates the hmi control structure with actual data.
+
+.. <legal notes>
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2025 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+.. </legal notes>
+*)
+
+METHOD PROTECTED updateHmi
+VAR_INPUT
+	currentStep :DINT;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[THIS^.hmiControl.isExtended := THIS^.isExtended;
+THIS^.hmiControl.isRetracted := THIS^.isRetracted;
+THIS^.hmiControl.valveExtend := THIS^.DO_ExtendValve;
+THIS^.hmiControl.valveRetract := THIS^.DO_RetractValve;
+THIS^.hmiControl.enableExtend := THIS^.manualCmdsEnabled AND NOT THIS^.DI_CylinderIsExtended AND (currentStep <> RUN_CMD) AND THIS^.externalEnable.extend;
+THIS^.hmiControl.enableRetract := THIS^.manualCmdsEnabled AND NOT THIS^.DI_CylinderIsRetracted AND (currentStep <> RUN_CMD) AND THIS^.externalEnable.retract;
+]]></ST>
+      </Implementation>
+    </Method>
+  </POU>
+</TcPlcObject>

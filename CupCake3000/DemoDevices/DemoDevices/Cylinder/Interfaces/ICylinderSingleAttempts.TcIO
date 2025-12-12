@@ -1,0 +1,52 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1">
+  <Itf Name="ICylinderSingleAttempts" Id="{2f1ccfeb-52a8-498e-9f7c-fa19161baabb}">
+    <Declaration><![CDATA[(*
+## Short Summary
+
+This is an example interface for cylinder attempts. It provides the switchOff attempt as property.
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2025 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+
+*)
+
+INTERFACE ICylinderSingleAttempts
+]]></Declaration>
+    <Property Name="switchOff" Id="{96b7480f-4f9a-4e20-bcaf-761024a7d432}">
+      <Declaration><![CDATA[(*
+## Short Summary
+
+This property returns the executable switchOff attempt for a cylinder as ISingleAttempt. 
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2025 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+
+*)
+
+PROPERTY switchOff :CNM_CommandInterfaces.ISingleAttempt
+]]></Declaration>
+      <Get Name="Get" Id="{afa82c73-bd8c-4cf7-b2bc-37c3757a8acb}">
+        <Declaration><![CDATA[]]></Declaration>
+      </Get>
+    </Property>
+  </Itf>
+</TcPlcObject>

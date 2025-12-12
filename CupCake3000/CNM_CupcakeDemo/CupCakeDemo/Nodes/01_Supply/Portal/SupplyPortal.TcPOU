@@ -1,0 +1,361 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1">
+  <POU Name="SupplyPortal" Id="{a9ff8774-3d52-4256-b235-b53e1927a50a}" SpecialFunc="None">
+    <Declaration><![CDATA[(* 
+## Short Summary
+
+The supply portal manages the single gantry axes and the gantry movements.
+ 
+### description
+
+The gantry is a simple xyz kinematic with an additional rotationary axis for the gripper, which rotates around the z axis.
+The `moveToPos` method starts all the axes with their corresponding target positions.    
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2024 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+
+*)
+
+FUNCTION_BLOCK SupplyPortal EXTENDS CNM_OpModeHandling.AbstractCyclicNode
+VAR
+	driveX :CNM_CupcakeDevices.Drive(THIS^);
+	driveY :CNM_CupcakeDevices.Drive(THIS^);
+	driveZ :CNM_CupcakeDevices.Drive(THIS^);
+	driveR :CNM_CupcakeDevices.Drive(THIS^);
+	settings :SupplyPortalSettings;
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[
+]]></ST>
+    </Implementation>
+    <Property Name="className" Id="{eb46eace-c38f-431d-8671-74537772d58e}">
+      <Declaration><![CDATA[(*
+
+## Short Summary
+
+This abstract property returns the class name of the concrete object, 
+which is useful for logging/debugging purpose.
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2022 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+
+*)
+PROPERTY className :CNM_AbstractObject.ClassName
+]]></Declaration>
+      <Get Name="Get" Id="{f1b2c9b1-c4a5-4429-9077-0c07870cc4bc}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[className := 'SupplyPortal';]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Method Name="disable" Id="{7b6c175f-e828-4bb1-8c0f-5d582faa0b72}">
+      <Declaration><![CDATA[(* 
+## Short Summary
+
+This method disables a node (E.g. axes should be disabled). It can take mutliple cycles. It has to be implemented for every node/device.
+The execute input needs a rising edge to execute the method.
+If there is nothing to disable, just return a 'SUCCESS' state.
+
+This method is called automatically by the operation mode handler.
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2024 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+
+*)
+METHOD disable : CNM_ReturnTypes.SingleExecutionState
+VAR_INPUT
+	execute	: BOOL;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[(*as all of the subodes have their own disable, we don't need to do anything here*)
+disable := CNM_ReturnTypes.SingleExecutionState.SUCCESS;]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="enable" Id="{3f8e6fb8-4bf2-4517-b9c8-b5ad6ff69a6d}">
+      <Declaration><![CDATA[(* 
+## Short Summary
+
+This method enables a node. It can take mutliple cycles. It has to be implemented for every node/device.
+The intention is to enable devices here, e.g. axes, laser, dispenser etc.
+The execute input needs a rising edge to execute the method.
+If there is nothing to enable, just return a 'SUCCESS' state.
+
+This method is called automatically by the operation mode handler.
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2024 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+
+*)
+METHOD enable : CNM_ReturnTypes.SingleExecutionState
+VAR_INPUT
+	execute	: BOOL;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[(*as all of the subodes have their own enable, we don't need to do anything here*)
+enable := CNM_ReturnTypes.SingleExecutionState.SUCCESS;]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="FB_init" Id="{9c798720-3ee5-49f0-8691-446206ed9b83}">
+      <Declaration><![CDATA[(*
+
+## Short Summary
+
+The constructor ``FB_init`` is needed to create an unique hash code.
+The hash code is a pseudo random number create with a xorshift_ algorithm.
+It can be overwritten on derivations, because it will be called implicit, ``SUPER^.FB_init()`` is not required.
+For more information check: `Behavoir with derived function blocks`_
+
+.. _Behavoir with derived function blocks: https://infosys.beckhoff.com/content/1033/tc3_plc_intro/5482088715.html?id=6983869892358031022
+.. _xorshift: https://en.wikipedia.org/wiki/Xorshift
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2022 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+
+parameters
+=================
+
+*)
+METHOD FB_init : BOOL
+VAR_INPUT
+	(* if TRUE, the retain variables are initialized (warm start / cold start)*)
+	bInitRetains	: BOOL;
+	(* if TRUE, the instance afterwards gets moved into the copy code (online change) *)
+	bInCopyCode	: BOOL;
+	parentNode :CNM_OpModeHandling.INodeInitialization;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[THIS^.driveX.hmiInfo.nodeName := 'Axis X';
+THIS^.driveY.hmiInfo.nodeName := 'Axis Y';
+THIS^.driveZ.hmiInfo.nodeName := 'Axis Z';
+THIS^.driveR.hmiInfo.nodeName := 'Axis R';
+
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="initialize" Id="{376ceed8-baf1-4ebe-9de9-463648a0bf59}">
+      <Declaration><![CDATA[(* 
+## Short Summary
+
+This method contains instructions and sequences for the init mode. 
+This mode is intended for initializing a machine, e.g. loading product type data from recipes, establish a connection to global production systems (MES).
+If the node should do nothing, return a 'SUCCESS'.
+It should run until all initializations are done or the mode is stopped immedtiately or a stop request is raised (THIS^.modeControl.stopRequest). 
+This method is called automatically by the operation mode handler.
+
+.. attention: If this method returns the state 'ERROR', the operation mode handler automatically disables the whole machine! 
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2024 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+
+*)
+METHOD initialize : CNM_ReturnTypes.SingleExecutionState
+VAR_INPUT
+	execute	: BOOL;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[initialize := CNM_ReturnTypes.SingleExecutionState.SUCCESS;]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="moveToPos" Id="{7bc578b0-b493-45bb-acb9-e5adbb3fae57}">
+      <Declaration><![CDATA[(* 
+## Short Summary
+
+This method passes the target positions to the single axes and executes the movements parallel.
+ 
+### example
+
+```
+MOVE_TO_PICKUP_WAITPOS:
+	cycleManager.evaluate(
+		THIS^.portal.moveToPos( execute := cycleManager.executeStep, position := SupplyPortalPositions.WAIT_PICK)		
+	);
+```
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2024 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+
+*)
+
+METHOD moveToPos : CNM_ReturnTypes.SingleExecutionState
+VAR_INPUT
+	(* a rising edge starts the execution *)
+	execute :BOOL;
+	(* the index of the target xyzr position *)
+	position :SupplyPortalPositions;
+END_VAR
+VAR_INST
+	(* we need to declare an instance of the cycleManager because cyclic nodes don't have a nodeCycleManager (in opposite to the ModeNodes )*)
+	cycleManager :CNM_CycleManager.SimpleCycleManager;
+END_VAR
+VAR CONSTANT
+	MOVE_PORTAL :DINT := CNM_ReturnTypes.DefaultSteps.STEP.INIT + 1;
+END_VAR 
+
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[cycleManager(execute := execute);
+CASE cycleManager.step.current OF
+CNM_ReturnTypes.DefaultSteps.STEP.INIT:
+	cycleManager.configuration.sequence.requireSuccessStep := TRUE;
+	cycleManager.proceed();
+MOVE_PORTAL:
+	cycleManager.step.next := CNM_ReturnTypes.DefaultSteps.STEP.SUCCESS;
+	{info 'here is an example for parallel execution of commands'}
+	(* the cycleManager will stay in this step until all commands returned SUCCESS or at least one command returns ERROR. When all commands are done, it will proceed to the next step automatically. *)
+	cycleManager.executeCommand( THIS^.driveX.commands.moveAbsolute(THIS^.settings.portalPositions[position].X ));
+	cycleManager.executeCommand( THIS^.driveY.commands.moveAbsolute(THIS^.settings.portalPositions[position].Y ));
+	cycleManager.executeCommand( THIS^.driveZ.commands.moveAbsolute(THIS^.settings.portalPositions[position].Z ));
+	cycleManager.executeCommand( THIS^.driveR.commands.moveAbsolute(THIS^.settings.portalPositions[position].Rot ));
+END_CASE
+
+moveToPos := cycleManager.state;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="run" Id="{bc63573d-4e14-4f5f-9f49-6e9e0a16996c}">
+      <Declaration><![CDATA[(* 
+## Short Summary
+
+This method will be called in every cycle for a node. It can be used to implement hardware drivers/measurements/monitoring.
+The returned state defines the overall state of the node. It should return BUSY when the node executes a command, otherwise SUCCESS( or IDLE if there is nothing to do). 
+(Simple monitoring is not a command an should return SUCCESS).  
+
+
+..attention: the returned SingleExecutionState will be evaluated cyclically wihtin the node tree. 
+In case a node returns an ERROR state, the whole machine will be disabled. 
+Return ERROR only for fatal or critical errors and handle other errors within the node.
+ 
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2025 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+	
+*)
+METHOD run : CNM_ReturnTypes.SingleExecutionState
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[(* 
+The home state of the portal itself is depending on the home state of the subnodes, so the combined home state will be only true if the single axes are in home position.
+Every axis monitors itself, so there is no more monitoring needed in this node.
+What could be checked here are features like e.g. interlocks, zone/area management, collision monitoring and prevention etc.  
+*)
+run :=  CNM_ReturnTypes.SingleExecutionState.SUCCESS;
+THIS^.isInHome := TRUE;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="stopImmediate" Id="{3e9034ee-22dd-47b5-b8e9-1b4f79ef5769}">
+      <Declaration><![CDATA[(* 
+## Short Summary
+
+This method executes stops all movements of a node. It has to be overwritten for every node. 
+E.g. axes should perform a quickstop, cylinders should be turned off, etc.
+If the node should do nothing, return a 'SUCCESS'.
+It should stop axes/cylinders/process (e.g. laser welding, dispensing) endless until the manual mode is stopped via stop request or immediate stop.
+This method is called automatically by the operation mode handler before disabling the machine or if the operator selects an immediate stop.
+
+.. attention: If this method returns the state 'ERROR', the operation mode handler automatically disables the whole machine! 
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2024 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+
+*)
+METHOD stopImmediate : CNM_ReturnTypes.SingleExecutionState
+VAR_INPUT
+	execute	: BOOL;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[stopImmediate := CNM_ReturnTypes.SingleExecutionState.SUCCESS;]]></ST>
+      </Implementation>
+    </Method>
+  </POU>
+</TcPlcObject>

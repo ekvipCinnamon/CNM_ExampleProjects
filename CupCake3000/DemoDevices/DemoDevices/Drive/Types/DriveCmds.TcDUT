@@ -1,0 +1,32 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1">
+  <DUT Name="DriveCmds" Id="{fc9abdaf-e9b0-49ea-aedd-6ba37be9d58c}">
+    <Declaration><![CDATA[(*
+## Short Summary
+
+This enumeration is list of possible drive commands. 
+
+.. <legal notes>
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2025 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+.. </legal notes>
+*)
+
+
+{attribute 'qualified_only'}
+{attribute 'strict'}
+{attribute 'to_string'}
+TYPE DriveCmds :
+(
+	NO_CMD := 0,
+	MOVE_ABS,
+	MOVE_REL
+);
+END_TYPE
+]]></Declaration>
+  </DUT>
+</TcPlcObject>

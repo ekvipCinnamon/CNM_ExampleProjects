@@ -1,0 +1,33 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1">
+  <DUT Name="CylinderSettings" Id="{b9dd4057-e999-4f61-b291-1c01d5c79cc7}">
+    <Declaration><![CDATA[(*
+## Short Summary
+
+A structure that provides configuration parameters for the cylinder class.
+
+.. <legal notes>
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2025 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+.. </legal notes>
+*)
+
+TYPE CylinderSettings :
+STRUCT
+	homeCondition :CylinderHomeCondition := CylinderHomeCondition.RETRACTED_OR_EXTENDED;
+	timeOutRetract :CNM_RecipeHandling.Duration := (prefix := CNM_RecipeHandling.MetricPrefixes.NONE, unit := CNM_RecipeHandling.DurationUnit.SECONDS, value := 5.0);
+	timeOutExtend :CNM_RecipeHandling.Duration := (prefix := CNM_RecipeHandling.MetricPrefixes.NONE, unit := CNM_RecipeHandling.DurationUnit.SECONDS, value := 5.0);
+	debounceRetract :CNM_RecipeHandling.Duration := (prefix := CNM_RecipeHandling.MetricPrefixes.MILLI, unit := CNM_RecipeHandling.DurationUnit.SECONDS, value := 100.0);
+	debounceExtend :CNM_RecipeHandling.Duration := (prefix := CNM_RecipeHandling.MetricPrefixes.MILLI, unit := CNM_RecipeHandling.DurationUnit.SECONDS, value := 100.0);
+	switchOffOnError :BOOL := FALSE;
+	keepOutputsOnDisable :BOOL := FALSE;
+	abortModeOnError :BOOL := FALSE;
+END_STRUCT
+END_TYPE
+]]></Declaration>
+  </DUT>
+</TcPlcObject>

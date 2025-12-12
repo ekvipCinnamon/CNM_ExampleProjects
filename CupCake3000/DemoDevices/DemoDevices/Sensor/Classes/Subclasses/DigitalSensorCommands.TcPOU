@@ -1,0 +1,101 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1">
+  <POU Name="DigitalSensorCommands" Id="{d490ab20-72ba-4895-b90c-ca94b1a663b8}" SpecialFunc="None">
+    <Declaration><![CDATA[FUNCTION_BLOCK INTERNAL DigitalSensorCommands EXTENDS CNM_AbstractObject.Object IMPLEMENTS IDigitalSensorCommands
+VAR
+	waitTrueCommand :DigitalSensorWaitTrueCommand;
+	waitFalseCommand :DigitalSensorWaitFalseCommand;
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[]]></ST>
+    </Implementation>
+    <Property Name="className" Id="{48c9f24f-5de2-4108-aae1-fc7d21535ec4}">
+      <Declaration><![CDATA[PROPERTY className :CNM_AbstractObject.ClassName]]></Declaration>
+      <Get Name="Get" Id="{c0352790-c474-4f5f-9c0f-f91a19909763}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[className := 'DigitalSensorCommands';]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Method Name="setSensor" Id="{267079d0-4e7d-41f6-a28d-26b50a56751c}">
+      <Declaration><![CDATA[METHOD INTERNAL setSensor
+VAR_INPUT
+	sensor :IDigitalSensor;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[THIS^.waitFalseCommand.setSensor(sensor := sensor);
+THIS^.waitTrueCommand.setSensor(sensor := sensor);
+ ]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="waitFalse" Id="{6049a10e-b07a-4cf2-ac32-4f272bfc3086}">
+      <Declaration><![CDATA[(* 
+short summary
+=================
+This command can be used to check if a sensor gets inactive within a given maximum time. A rising edge of the execute input restarts the timer.
+If the sensor input becomes false within the given time, the state will be SUCCESS.
+In case of a timeout, the state will be ERROR.  
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2025 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+
+*)
+METHOD waitFalse : CNM_CommandInterfaces.ICommand
+VAR_INPUT
+	maximumTime	: TIME;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[THIS^.waitFalseCommand.setMaxTime(maximumTime);
+waitFalse := THIS^.waitFalseCommand;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="waitTrue" Id="{0b84ccc4-e0fb-4ee3-a8fc-7b4090f15dde}">
+      <Declaration><![CDATA[(* 
+short summary
+=================
+This command can be used to check a sensor within a given maximum time. A rising edge of the execute input restarts the timer.
+If the sensor input becomes true within the given time, the state will be SUCCESS.
+In case of a timeout, the state will be ERROR.  
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2025 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+
+*)
+METHOD waitTrue : CNM_CommandInterfaces.ICommand
+VAR_INPUT
+	maximumTime	: TIME;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[THIS^.waitTrueCommand.setMaxTime(maximumTime);
+waitTrue := THIS^.waitTrueCommand;
+]]></ST>
+      </Implementation>
+    </Method>
+  </POU>
+</TcPlcObject>

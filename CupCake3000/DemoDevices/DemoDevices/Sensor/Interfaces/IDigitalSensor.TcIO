@@ -1,0 +1,177 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1">
+  <Itf Name="IDigitalSensor" Id="{018ad627-0485-4c99-ade1-e0cfc4f46d84}">
+    <Declaration><![CDATA[(*
+## Short Summary
+
+This is an example interface for a digital sensor object. It provides the methods to check the sensor state with a timeout as well es direct property acces to the sensor state.
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2024 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+
+*)
+
+INTERFACE IDigitalSensor EXTENDS CNM_AbstractObject.IObject
+]]></Declaration>
+    <Property Name="commands" Id="{c668e67b-6a29-40c3-b832-01c0f1b4c63a}">
+      <Declaration><![CDATA[(*
+## Short Summary
+
+This property returns an interface for sensor commands.  
+The commands can be used for the 'executeCommand' method of the cyclemanager and are fluently accessable.
+
+## example
+1. run it manually 
+'''
+THIS^.mySensor.commands.waitFalse(T#5S).executeCommand(execute := TRUE);
+'''
+
+2. use it with the cycle manager
+'''
+cycleManager.executeCommand(THIS^.mySensor.commands.waitFalse(T#5S));
+'''
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2024 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+
+*)
+
+PROPERTY commands : IDigitalSensorCommands
+]]></Declaration>
+      <Get Name="Get" Id="{3fe5290c-9d60-4d85-aa7f-6ebcead91a44}">
+        <Declaration><![CDATA[]]></Declaration>
+      </Get>
+    </Property>
+    <Property Name="free" Id="{5a8420b1-a5b2-454f-bb75-002dfa22cdc8}">
+      <Declaration><![CDATA[(* 
+## short summary
+
+This property is true, when the sensor doesn't detect anything.
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2025 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+
+*)
+
+PROPERTY free :BOOL]]></Declaration>
+      <Get Name="Get" Id="{032d86f2-f443-4ff1-a7df-a383d0465a09}">
+        <Declaration><![CDATA[]]></Declaration>
+      </Get>
+    </Property>
+    <Property Name="occupied" Id="{a3bc44fd-6e79-4901-b184-b47254c60e3d}">
+      <Declaration><![CDATA[(* 
+## short summary
+
+This property is true, when the sensor detects something.
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2025 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+
+*)
+
+PROPERTY occupied :BOOL
+]]></Declaration>
+      <Get Name="Get" Id="{8a031ec8-0242-41c1-9031-cb16ae14b091}">
+        <Declaration><![CDATA[]]></Declaration>
+      </Get>
+    </Property>
+    <Method Name="waitSensorFree" Id="{5938ef27-b64c-4dbe-bf5d-1cc824bd1e34}">
+      <Declaration><![CDATA[(* 
+## short summary
+
+This method can be used to check if a sensor gets inactive within a given maximum time. A rising edge of the execute input restarts the timer.
+If the sensor input becomes false within the given time, the state will be SUCCESS.  
+In case of a timeout, the method returns ERROR if the option abortOnError in the settings was set. Otherwise it stays busy and throws an error internally.
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2025 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+
+*)
+
+METHOD waitSensorFree :CNM_ReturnTypes.SingleExecutionState
+VAR_INPUT
+	(* flag to (re-)start the timer  *)
+	execute :BOOL;
+	(* the maximum wait time (if 0, the method will return SUCCESS immediatly) *)
+	maxWaitTime :TIME;
+END_VAR
+]]></Declaration>
+    </Method>
+    <Method Name="waitSensorOccupied" Id="{3e082467-161f-4d2c-94ac-896404ddc861}">
+      <Declaration><![CDATA[(* 
+## short summary
+
+This method can be used to check a sensor within a given maximum time. A rising edge of the execute input restarts the timer.
+If the sensor input becomes true within the given time, the state will be SUCCESS.
+In case of a timeout, the method returns ERROR if the option abortOnError in the settings was set. Otherwise it stays busy and throws an error internally.
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2025 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+
+*)
+
+METHOD waitSensorOccupied :CNM_ReturnTypes.SingleExecutionState
+VAR_INPUT
+	(* flag to (re-)start the timer  *)
+	execute :BOOL;
+	(* the maximum wait time (if 0, the method will return SUCCESS immediatly) *)
+	maxWaitTime :TIME;
+END_VAR
+]]></Declaration>
+    </Method>
+  </Itf>
+</TcPlcObject>

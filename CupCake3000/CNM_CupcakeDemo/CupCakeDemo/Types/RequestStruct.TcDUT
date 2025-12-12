@@ -1,0 +1,13 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1">
+  <DUT Name="RequestStruct" Id="{a8eb4bc0-27ce-4af6-af74-331ec0b9e270}">
+    <Declaration><![CDATA[TYPE RequestStruct :
+STRUCT
+	isRequested :BOOL;
+	areaBlocked :BOOL;
+	done :BOOL;
+END_STRUCT
+END_TYPE
+]]></Declaration>
+  </DUT>
+</TcPlcObject>

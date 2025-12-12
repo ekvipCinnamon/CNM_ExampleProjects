@@ -1,0 +1,82 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1">
+  <POU Name="Safety" Id="{0e78cebf-60e6-4a6a-a431-c6caa70f14dc}" SpecialFunc="None">
+    <Declaration><![CDATA[FUNCTION_BLOCK Safety EXTENDS CNM_OpModeHandling.AbstractSafetyReleaseDistributor
+VAR_INPUT
+END_VAR
+VAR_OUTPUT
+END_VAR
+VAR
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[]]></ST>
+    </Implementation>
+    <Property Name="className" Id="{a05c85d0-5d02-4914-ba13-4c6a1ad04bb7}">
+      <Declaration><![CDATA[(*
+
+## Short summary
+
+This abstract property returns the class name of the concrete object, 
+which is useful for logging/debugging purpose.
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2022 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+
+*)
+PROPERTY className : CNM_AbstractObject.ClassName
+]]></Declaration>
+      <Get Name="Get" Id="{d1dc7b52-bd00-4f90-81b3-e59b61791368}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[className := 'Safety';]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Property Name="SafetyIsOk" Id="{ffb734af-08ed-42a5-8962-f0ecc63b9b2f}">
+      <Declaration><![CDATA[(*
+## Short Summary
+This poperty indicates that all safety conditions to run th system are met.
+It has to be implemented with a safetyflag or a logic that evaluates the safety state.
+It will be called cyclically.
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2022 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+
+*)
+PROPERTY SafetyIsOk : BOOL
+]]></Declaration>
+      <Get Name="Get" Id="{c06e3ca8-3af4-4372-b503-a0617b6ca5df}">
+        <Declaration><![CDATA[VAR_INST
+	delay :Tc2_Standard.TON;
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[delay(IN := TRUE, PT := T#500MS);
+SafetyIsOk := delay.Q;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+  </POU>
+</TcPlcObject>

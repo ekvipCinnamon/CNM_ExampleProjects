@@ -1,0 +1,9 @@
+<div id="StartPage_1" data-tchmi-type="TcHmi.Controls.System.TcHmiContent" data-tchmi-top="0" data-tchmi-left="0" data-tchmi-width="100" data-tchmi-height="100" data-tchmi-width-unit="%" data-tchmi-height-unit="%">
+
+<div id="NodeTree_2" data-tchmi-type="TcHmi.Controls.CNM_UIControls.NodeTree" data-tchmi-height="100" data-tchmi-height-unit="%" data-tchmi-left="-0" data-tchmi-left-unit="px" data-tchmi-top="-0" data-tchmi-top-unit="px" data-tchmi-width="90" data-tchmi-width-unit="%">
+</div>
+<div id="ModeControlBar_2" data-tchmi-type="TcHmi.Controls.CNM_UIControls.ModeControlBar" data-tchmi-height="100" data-tchmi-height-unit="%" data-tchmi-left="90" data-tchmi-left-unit="%" data-tchmi-top="-0" data-tchmi-top-unit="px" data-tchmi-width="10" data-tchmi-width-unit="%" mode-enum-symbol="%s%ADS.PLC1.MAIN.mode%/s%">
+
+
+</div>
+</div>

@@ -1,0 +1,159 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1">
+  <POU Name="LtuCommands" Id="{4f5deb25-af6c-49f7-b588-59aa26913b65}" SpecialFunc="None">
+    <Declaration><![CDATA[FUNCTION_BLOCK INTERNAL LtuCommands EXTENDS CNM_AbstractObject.Object IMPLEMENTS ILiftTransferUnitCommands
+VAR_INPUT
+END_VAR
+VAR_OUTPUT
+END_VAR
+VAR
+	liftUpCmd :LtuLiftUpCmd;
+	liftDownCmd :LtuLiftDownCmd;
+	liftMiddleCmd :LtuLiftMiddleCmd;
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[]]></ST>
+    </Implementation>
+    <Property Name="className" Id="{188cc7d6-c1fc-432b-8be4-cb3135118370}">
+      <Declaration><![CDATA[(*
+
+short summary
+=================
+This abstract property returns the class name of the concrete object, 
+which is useful for debugging purpose or to check the class name for 
+``__DELETE`` in factories (sometimes it's necessary to do more 
+than just to free the memory).
+
+.. attention:: 
+	For derivations: **It is necessary that this property is overridden by the concrete class**
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2022 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+
+*)
+PROPERTY className :CNM_AbstractObject.ClassName
+]]></Declaration>
+      <Get Name="Get" Id="{2eb6ac4f-2179-4519-a6a6-8cd4d248696d}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[className := 'LtuCommands';]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Property Name="liftDown" Id="{6a670594-6a71-4f15-9cca-005d104fa126}">
+      <Declaration><![CDATA[(* 
+short summary
+=================
+This command can be used to lower the transfer unit (pass through position)..
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2025 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+
+*)
+PROPERTY liftDown : CNM_CommandInterfaces.ICommand
+]]></Declaration>
+      <Get Name="Get" Id="{c5af3d62-9e46-4765-be18-986bd27ba389}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[liftDown := THIS^.liftDownCmd;]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Property Name="liftMiddle" Id="{93e439c3-e631-4ac9-9a4b-de61fad61b4e}">
+      <Declaration><![CDATA[(* 
+short summary
+=================
+This command can be used to center the transfer unit in stop position.
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2025 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+
+*)
+PROPERTY liftMiddle : CNM_CommandInterfaces.ICommand
+]]></Declaration>
+      <Get Name="Get" Id="{19c6e0f9-92cc-4be8-8ca8-5631f80e536a}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[liftMiddle := THIS^.liftMiddleCmd;]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Property Name="liftUp" Id="{bb8171f9-e31d-4217-ae40-308bebeb3d95}">
+      <Declaration><![CDATA[(* 
+short summary
+=================
+This command can be used to lift the cross conveyor.
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2025 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+
+*)
+PROPERTY liftUp : CNM_CommandInterfaces.ICommand
+]]></Declaration>
+      <Get Name="Get" Id="{f514a1c4-fa67-4b53-ab00-d14897fe2cab}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[liftUp := THIS^.liftUpCmd;]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Method Name="setParentLtu" Id="{ae046f1a-8689-44ae-9924-0a089042cc92}">
+      <Declaration><![CDATA[METHOD INTERNAL setParentLtu
+VAR_INPUT
+	parentLtu :ILiftTransferUnit;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[THIS^.liftDownCmd.setParentLtu(parentLtu);
+THIS^.liftMiddleCmd.setParentLtu(parentLtu);
+THIS^.liftUpCmd.setParentLtu(parentLtu);
+]]></ST>
+      </Implementation>
+    </Method>
+  </POU>
+</TcPlcObject>

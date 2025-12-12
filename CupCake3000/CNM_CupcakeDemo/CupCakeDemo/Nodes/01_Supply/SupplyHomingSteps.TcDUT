@@ -1,0 +1,37 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1">
+  <DUT Name="SupplyHomingSteps" Id="{13c52463-8f4b-40bc-81c1-ac98169570a6}">
+    <Declaration><![CDATA[(* 
+
+## Short Summary
+
+This enumaration is just to show that steps can also be defined by enums.
+It contains the steps for the homing sequence of the supply unit.
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2025 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+
+*)
+
+{attribute 'qualified_only'}
+{attribute 'strict'}
+{attribute 'to_string'}
+TYPE SupplyHomingSteps :
+(
+	HOME_PORTAL:= CNM_ReturnTypes.DefaultSteps.STEP.INIT + 1,
+	HOME_SAUCER,
+	OPEN_GRIPPER
+) DINT;
+END_TYPE
+]]></Declaration>
+  </DUT>
+</TcPlcObject>

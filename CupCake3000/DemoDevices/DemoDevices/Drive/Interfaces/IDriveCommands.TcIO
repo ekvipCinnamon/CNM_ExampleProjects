@@ -1,0 +1,100 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1">
+  <Itf Name="IDriveCommands" Id="{d6a3daf8-8558-410e-bc28-a9a6f2eabd31}">
+    <Declaration><![CDATA[(*
+## Short Summary
+
+This interface is a collection of drive specific commands. It provides the commands as properties of type ICommand.
+
+.. <legal notes>
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2025 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+.. </legal notes>
+*)
+
+INTERFACE IDriveCommands
+]]></Declaration>
+    <Method Name="moveAbsolute" Id="{f7c3383f-7b0a-47ec-aeab-8d8acdd86995}">
+      <Declaration><![CDATA[(* 
+## short summary
+
+This method creates an ICommand that moves the drive to the given absoulte position.   
+
+### example usage
+
+- call it directly:
+´´´
+myDrive.commands.moveAbsoulte(myTargetPosition).executeCommand(execute := true);
+´´´
+
+- using the cycleManager:
+´´´
+cycleManager.executeCommand(myDrive.commands.moveAbsoulte(myTargetPosition)); 
+´´´
+
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2025 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+
+*)
+
+METHOD moveAbsolute :CNM_CommandInterfaces.ICommand
+VAR_INPUT
+	position :CNM_RecipeHandling.Length;
+END_VAR
+]]></Declaration>
+    </Method>
+    <Method Name="moveRelative" Id="{0d042790-1f36-4250-a185-fbd7a992d6ad}">
+      <Declaration><![CDATA[(* 
+# short summary
+
+This method creates an ICommand that moves the drive relative from its current position over a given distance.
+
+### example usage
+
+- call it directly:
+´´´
+myDrive.commands.moveRelative(myDistance).executeCommand(execute := true);
+´´´
+
+- using the cycleManager:
+´´´
+cycleManager.executeCommand(myDrive.commands.moveRelative(myDistance)); 
+´´´
+
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2025 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+
+*)
+
+METHOD moveRelative :CNM_CommandInterfaces.ICommand
+VAR_INPUT
+	distance :CNM_RecipeHandling.Length;
+END_VAR
+]]></Declaration>
+    </Method>
+  </Itf>
+</TcPlcObject>

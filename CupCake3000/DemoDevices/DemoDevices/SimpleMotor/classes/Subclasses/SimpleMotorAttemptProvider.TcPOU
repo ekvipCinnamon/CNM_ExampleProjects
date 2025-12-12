@@ -1,0 +1,124 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1">
+  <POU Name="SimpleMotorAttemptProvider" Id="{3b04e805-f5fa-44c7-8c01-21c32bffc694}" SpecialFunc="None">
+    <Declaration><![CDATA[FUNCTION_BLOCK INTERNAL SimpleMotorAttemptProvider EXTENDS CNM_AbstractObject.Object IMPLEMENTS ISimpleMotorAttempts
+VAR
+	startCmd :SimpleMotorStartCmd;
+	stopCmd  :SimpleMotorStopCmd;
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[]]></ST>
+    </Implementation>
+    <Property Name="className" Id="{9bead271-5962-498d-94ed-b8e8649cb783}">
+      <Declaration><![CDATA[(*
+
+short summary
+=================
+This abstract property returns the class name of the concrete object, 
+which is useful for debugging purpose or to check the class name for 
+``__DELETE`` in factories (sometimes it's necessary to do more 
+than just to free the memory).
+
+.. attention:: 
+	For derivations: **It is necessary that this property is overridden by the concrete class**
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2022 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+
+*)
+PROPERTY className :CNM_AbstractObject.ClassName
+]]></Declaration>
+      <Get Name="Get" Id="{19b6fe2c-f14f-4d7a-9263-a993c533fa57}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[className := 'SimpleMotorAttempProvider';]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Method Name="setParentFU" Id="{0e54ae72-f703-479f-8374-ff18ab58e06e}">
+      <Declaration><![CDATA[METHOD INTERNAL setParentFU
+VAR_INPUT
+	parentFU :ISimpleMotor;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[THIS^.startCmd.setParentFU(parentFU);
+THIS^.stopCmd.setParentFU(parentFU);
+]]></ST>
+      </Implementation>
+    </Method>
+    <Property Name="start" Id="{2a07ef84-786f-47b0-8ef1-d86d2f162916}">
+      <Declaration><![CDATA[(* 
+## short summary
+
+This attempt can be used to start the motor.
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2025 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+
+*)
+PROPERTY start :CNM_CommandInterfaces.ISingleAttempt
+]]></Declaration>
+      <Get Name="Get" Id="{a18ca87c-d68a-427d-9938-375eed03e152}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[start := THIS^.startCmd;]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Property Name="stop" Id="{d57c17cc-d3a1-4a71-a5c9-1ef7e0fc3caa}">
+      <Declaration><![CDATA[(* 
+## short summary
+
+This attempt can be used to stop the motor.
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2025 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+
+*)
+
+PROPERTY stop :CNM_CommandInterfaces.ISingleAttempt
+]]></Declaration>
+      <Get Name="Get" Id="{fb6748fa-012f-4661-9d6d-ae4b1ff3987e}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[stop := THIS^.stopCmd;]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+  </POU>
+</TcPlcObject>

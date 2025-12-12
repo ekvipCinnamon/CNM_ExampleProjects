@@ -1,0 +1,35 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1">
+  <DUT Name="DriveHmiStruct" Id="{d99640d9-19ac-4f9d-a568-7c8c18daded3}">
+    <Declaration><![CDATA[(*
+## Short Summary
+
+The structure contains the interface definition betwwen PLC and HMI for drives. 
+
+.. <legal notes>
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2025 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+.. </legal notes>
+*)
+
+TYPE DriveHmiStruct :
+STRUCT
+	jogEnabled	:BOOL;
+	moveAbsoluteEnabled	:BOOL;
+	moveRelativeEnabled	:BOOL;
+	jogPositive :BOOL;
+	jogNegative :BOOL;
+	moveAbsolutePosition :CNM_RecipeHandling.Length;
+	moveRelativePosition :CNM_RecipeHandling.Length;
+	manualCommand :DriveCmds;
+	stopMovement :BOOL;
+	currentPosition :LREAL;
+END_STRUCT
+END_TYPE
+]]></Declaration>
+  </DUT>
+</TcPlcObject>

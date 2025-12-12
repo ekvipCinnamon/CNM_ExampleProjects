@@ -1,0 +1,184 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1">
+  <Itf Name="ISimpleMotor" Id="{389925bb-1240-4f06-bac3-4df5e5419c3f}">
+    <Declaration><![CDATA[(*
+## Short Summary
+
+This is an example interface for a simple motor. It provides the methods start and stop as well as the corresponding attempts for both, that are accessable through the 'attempts' property.
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2024 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+
+*)
+
+INTERFACE ISimpleMotor
+]]></Declaration>
+    <Property Name="attempts" Id="{b132d007-3dbf-4a3f-8dfd-a9e96378a5b0}">
+      <Declaration><![CDATA[(*
+## Short Summary
+
+This property returns an interface for simple motor attempts. It provides a `start` and `stop` attempt as properties.
+
+### example
+
+-standalone:
+´´´
+myMotor.attempts.start.invoke();
+´´´
+
+-with cycleManager:
+´´´
+MOVE_AND_PROCESS:
+	cycleManager.enter(myMotor.attempts.start);
+	cycleManager.executeCommand(someProcess);
+	cycleManager.leave(myMotor.attempts.stop);
+´´´
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2025 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+
+*)
+
+
+PROPERTY attempts :ISimpleMotorAttempts
+]]></Declaration>
+      <Get Name="Get" Id="{84691eaf-6b0d-4b38-a2b6-908de5c490cf}">
+        <Declaration><![CDATA[]]></Declaration>
+      </Get>
+    </Property>
+    <Property Name="direction" Id="{4a57796e-5871-4353-8a0f-e6d53159e4fc}">
+      <Declaration><![CDATA[(* 
+## short summary
+
+This property can be used to set the motor direction of the frequency converter.  
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2025 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+
+*)
+
+PROPERTY direction :SimpleMotorDirection
+]]></Declaration>
+      <Get Name="Get" Id="{897b751b-68c3-4bca-b5bb-2814cdb99c44}">
+        <Declaration><![CDATA[]]></Declaration>
+      </Get>
+      <Set Name="Set" Id="{6cd4e046-6bc6-4933-9e44-a19adbf28fe3}">
+        <Declaration><![CDATA[]]></Declaration>
+      </Set>
+    </Property>
+    <Property Name="isRunning" Id="{57c8c45b-18db-4193-8a0c-2d1164010192}">
+      <Declaration><![CDATA[(* 
+## short summary
+
+This property indicates that the motor is running, in other words it's switched on if this property returns true.  
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2025 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+
+*)
+
+PROPERTY isRunning :BOOL
+]]></Declaration>
+      <Get Name="Get" Id="{dc52a44d-6842-4352-820d-bfac4dc60599}">
+        <Declaration><![CDATA[]]></Declaration>
+      </Get>
+    </Property>
+    <Method Name="start" Id="{7b1ea01b-04fd-4bd3-832c-28aa442edfb7}">
+      <Declaration><![CDATA[(* 
+## short summary
+
+This method can be used to start the motor.
+
+### example
+´´´
+IF myConveyor.start() = CNM_ReturnTypes.SingleExecutionResult.SUCCESS THEN
+	(* do something *)
+END_IF
+´´´
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2025 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+
+*)
+
+METHOD start : CNM_ReturnTypes.SingleExecutionResult
+
+]]></Declaration>
+    </Method>
+    <Method Name="stop" Id="{d151fea0-600b-467b-8a17-95a323616e77}">
+      <Declaration><![CDATA[(* 
+## short summary
+
+This method can be used to stop the motor.
+
+### example
+´´´
+IF myConveyor.stop() = CNM_ReturnTypes.SingleExecutionResult.SUCCESS THEN
+	(* do something *)
+END_IF
+´´´
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2025 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+
+*)
+
+METHOD stop :CNM_ReturnTypes.SingleExecutionResult
+]]></Declaration>
+    </Method>
+  </Itf>
+</TcPlcObject>

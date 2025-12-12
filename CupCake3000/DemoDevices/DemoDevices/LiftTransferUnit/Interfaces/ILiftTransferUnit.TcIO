@@ -1,0 +1,279 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1">
+  <Itf Name="ILiftTransferUnit" Id="{b07d4e4d-8e79-42cf-bfbe-bc22338cfbc7}">
+    <Declaration><![CDATA[(*
+## Short Summary
+
+This is an example interface for a lift-transfer-unit object. It provides methods to position the lift and to stop and start the cross transfer conveyors.  
+
+### example usage
+
+´´´
+WAIT_FOR_PART:
+	cycleManager.executeCommand(myLtu.stopperSensor.commands.waitTrue(T#5s);
+
+MOVE_PART_UP:
+	cycleManager.executeCommand(myLtu.commands.liftup);
+	cycleManager.leave(myLtu.attempts.startConveyor);
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2024 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+
+*)
+
+
+INTERFACE ILiftTransferUnit
+]]></Declaration>
+    <Property Name="attempts" Id="{ed02cda3-6a46-418a-8dfb-a55f8063873c}">
+      <Declaration><![CDATA[(*
+## Short Summary
+
+This property returns an interface that provides single attempts (result-based commnands that can be invoked) to start and stop the cross transfer conveyor.  
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2024 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+
+*)
+
+PROPERTY attempts :ILiftTransferUnitAttempts
+]]></Declaration>
+      <Get Name="Get" Id="{c4ca162c-ff77-4eaa-9a46-eeed78e9b886}">
+        <Declaration><![CDATA[]]></Declaration>
+      </Get>
+    </Property>
+    <Property Name="commands" Id="{657d8416-fdff-4966-b42a-819b35ccb99b}">
+      <Declaration><![CDATA[(*
+## Short Summary
+
+This property returns an interface that provides executable commands set the lift to a given position (down - middle - up).  
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2024 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+
+*)
+
+PROPERTY commands :ILiftTransferUnitCommands
+]]></Declaration>
+      <Get Name="Get" Id="{73651b04-0d25-49cd-acbd-94c7179c5d1a}">
+        <Declaration><![CDATA[]]></Declaration>
+      </Get>
+    </Property>
+    <Property Name="conveyorDirection" Id="{e42d430c-9e70-4115-af95-a0f2219bba32}">
+      <Declaration><![CDATA[(* 
+## short summary
+
+This property can be used to set the motor direction of the conveyor.  
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2025 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+
+*)
+
+
+PROPERTY conveyorDirection :LtuConveyorDirection
+]]></Declaration>
+      <Get Name="Get" Id="{938a84bb-cd21-4b59-b148-5c0f0b0c743a}">
+        <Declaration><![CDATA[]]></Declaration>
+      </Get>
+      <Set Name="Set" Id="{2a4b9241-c7d4-4cfc-9ad0-e5c982b3b8ef}">
+        <Declaration><![CDATA[]]></Declaration>
+      </Set>
+    </Property>
+    <Method Name="liftDown" Id="{fd9fffc8-5c18-4fcc-b584-ca15177c8283}">
+      <Declaration><![CDATA[(* 
+## short summary
+
+This method can be used to lower the transfer unit (pass through position).
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2025 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+
+*)
+
+METHOD liftDown : CNM_ReturnTypes.SingleExecutionState
+VAR_INPUT
+	execute :BOOL;
+END_VAR
+]]></Declaration>
+    </Method>
+    <Method Name="liftMiddle" Id="{e3797a3c-d4b4-4c18-80dc-4edcf361ffbe}">
+      <Declaration><![CDATA[(* 
+## short summary
+
+This method can be used to center the transfer unit in stop position.
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2025 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+
+*)
+
+METHOD liftMiddle :CNM_ReturnTypes.SingleExecutionState
+VAR_INPUT
+	execute :BOOL;
+END_VAR
+]]></Declaration>
+    </Method>
+    <Method Name="liftUp" Id="{63dcfc77-bebb-41a5-a838-270ccf86d239}">
+      <Declaration><![CDATA[(* 
+## short summary
+
+This method can be used to lift up the transfer unit (cross transfer position).
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2025 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+
+*)
+
+METHOD liftUp :CNM_ReturnTypes.SingleExecutionState
+VAR_INPUT
+	execute :BOOL;
+END_VAR
+]]></Declaration>
+    </Method>
+    <Method Name="startConveyor" Id="{c2117a23-5116-4ae3-8149-4d37bdc06404}">
+      <Declaration><![CDATA[(* 
+## short summary
+
+This method can be used to start the motor of the cross conveyor.
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2025 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+
+*)
+
+
+METHOD startConveyor :CNM_ReturnTypes.SingleExecutionResult
+
+]]></Declaration>
+    </Method>
+    <Method Name="stopConveyor" Id="{0440dc9e-179c-4ace-8986-2165be70db5e}">
+      <Declaration><![CDATA[(* 
+## short summary
+
+This method can be used to stop the motor of the cross conveyor.
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2025 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+
+*)
+
+METHOD stopConveyor :CNM_ReturnTypes.SingleExecutionResult
+
+]]></Declaration>
+    </Method>
+    <Property Name="stopperSensor" Id="{d2a49e9c-bcfb-41fe-88e0-e815bf96d6c0}">
+      <Declaration><![CDATA[(* 
+## short summary
+
+This property returns the digital sensor interface of the stopper sensor.
+
+### example usage
+
+´´´
+WAIT_FOR_PART:
+	cycleManager.executeCommand(myLtu.stopperSensor.commands.waitTrue(T#5s);
+´´´
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2025 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+
+*)
+
+PROPERTY stopperSensor : IDigitalSensor
+]]></Declaration>
+      <Get Name="Get" Id="{ea13bc8d-61d4-4697-9c09-a2a8fc39bf19}">
+        <Declaration><![CDATA[]]></Declaration>
+      </Get>
+    </Property>
+  </Itf>
+</TcPlcObject>

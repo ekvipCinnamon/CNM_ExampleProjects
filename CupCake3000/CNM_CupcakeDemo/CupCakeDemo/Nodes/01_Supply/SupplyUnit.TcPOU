@@ -1,0 +1,720 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1">
+  <POU Name="SupplyUnit" Id="{751b84f7-7b60-4e33-901b-b2d1d3473e42}" SpecialFunc="None">
+    <Declaration><![CDATA[(* 
+
+## Short Summary
+
+The supply function unit provides cupcakes to the machine.
+
+### description
+
+A flying saucer moves to the truck position, where a caupcakes spawns. 
+The spawned cupcake triggers the truck sensor so the flying saucer can move back to the pick up position.
+The gantry moves to the saucer and picks up the cupcake. When the saucer is empty it moves back to the spawn position.
+The gantry brings the cupcake to antoher flying saucer that belongs to the baking unit. The baking unit actively request a cupcake drop.
+Once the cupcake is dropped, the empty gantry moves back to bring the next cupcake. 
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2024 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+
+*)
+
+FUNCTION_BLOCK SupplyUnit EXTENDS CNM_OpModeHandling.AbstractModeNode IMPLEMENTS ICupCakeProvider
+VAR
+	{info 'by passing the THIS pointer to the subnodes, the can register to this node'}
+	(* the gantry that consists of a x, y and z axis and a rotational axis for the gripper *)
+	portal :SupplyPortal(THIS^);
+	
+	(* devices from the cupcake device library *)
+	flyingSaucer :CNM_CupcakeDevices.Drive(THIS^);
+	truckSensor :CNM_CupcakeDevices.DigitalSensor(THIS^);
+	robotSensor :CNM_CupcakeDevices.DigitalSensor(THIS^);
+	portalGripper :CNM_CupcakeDevices.Cylinder(THIS^);
+	
+	settings :SupplyUnitSettings;
+	(* the internal request from saucer to portal *)
+	pickUpRequest :RequestStruct;
+	(* the external request for the portal to drop *)
+	dropRequest :RequestStruct;
+	gripperHasPart :BOOL;
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[
+
+]]></ST>
+    </Implementation>
+    <Property Name="className" Id="{14323978-dd8e-4eeb-8841-aed5bd1ee241}">
+      <Declaration><![CDATA[(*
+
+## Short Summary
+
+This abstract property returns the class name of the concrete object, 
+which is useful for logging/debugging purpose.
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2022 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+
+*)
+PROPERTY className :CNM_AbstractObject.ClassName
+]]></Declaration>
+      <Get Name="Get" Id="{6924e93f-9e00-4e21-8c04-b54e875b5695}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[className := 'SupplyUnit';]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Method Name="disable" Id="{4a00afd4-522e-4f84-8af5-8bdf07a5d3a2}">
+      <Declaration><![CDATA[(* 
+## Short Summary
+
+This method disables a node (E.g. axes should be disabled). It can take mutliple cycles. It has to be implemented for every node/device.
+The execute input needs a rising edge to execute the method.
+If there is nothing to disable, just return a 'SUCCESS' state.
+
+This method is called automatically by the operation mode handler.
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2024 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+
+*)
+METHOD disable : CNM_ReturnTypes.SingleExecutionState
+VAR_INPUT
+	execute	: BOOL;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[disable := CNM_ReturnTypes.SingleExecutionState.SUCCESS;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="enable" Id="{9e895fc7-cd7e-4bc0-a0be-ad97b3624178}">
+      <Declaration><![CDATA[(* 
+## Short Summary
+
+This method enables a node. It can take mutliple cycles. It has to be implemented for every node/device.
+The intention is to enable devices here, e.g. axes, laser, dispenser etc.
+The execute input needs a rising edge to execute the method.
+If there is nothing to enable, just return a 'SUCCESS' state.
+
+This method is called automatically by the operation mode handler.
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2024 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+
+*)
+METHOD enable : CNM_ReturnTypes.SingleExecutionState
+VAR_INPUT
+	execute	: BOOL;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[enable := CNM_ReturnTypes.SingleExecutionState.SUCCESS;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="FB_init" Id="{594bddf2-67c4-4039-b874-7264ac732eb2}">
+      <Declaration><![CDATA[(*
+
+## Short Summary
+
+The constructor ``FB_init`` is needed to create an unique hash code.
+The hash code is a pseudo random number create with a xorshift_ algorithm.
+It can be overwritten on derivations, because it will be called implicit, ``SUPER^.FB_init()`` is not required.
+For more information check: `Behavoir with derived function blocks`_
+
+.. _Behavoir with derived function blocks: https://infosys.beckhoff.com/content/1033/tc3_plc_intro/5482088715.html?id=6983869892358031022
+.. _xorshift: https://en.wikipedia.org/wiki/Xorshift
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2022 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+
+parameters
+=================
+
+*)
+METHOD FB_init : BOOL
+VAR_INPUT
+	(* if TRUE, the retain variables are initialized (warm start / cold start)*)
+	bInitRetains	: BOOL;
+	(* if TRUE, the instance afterwards gets moved into the copy code (online change) *)
+	bInCopyCode	: BOOL;
+	parentNode :CNM_OpModeHandling.INodeInitialization;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[THIS^.hmiInfo.nodeName := 'Supply';
+THIS^.flyingSaucer.hmiInfo.nodeName := 'Flying Saucer';
+THIS^.portal.hmiInfo.nodeName := 'Robot Portal';
+THIS^.portalGripper.hmiInfo.nodeName := 'Portal Gripper';
+THIS^.truckSensor.hmiInfo.nodeName := 'Truck Sensor';
+THIS^.robotSensor.hmiInfo.nodeName := 'Robot Sensor';
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="initialize" Id="{e2c77318-7e9f-4986-ac72-7926833a9f93}">
+      <Declaration><![CDATA[(* 
+## Short Summary
+
+This method contains instructions and sequences for the init mode. 
+This mode is intended for initializing a machine, e.g. loading product type data from recipes, establish a connection to global production systems (MES).
+If the node should do nothing, return a 'SUCCESS'.
+It should run until all initializations are done or the mode is stopped immedtiately or a stop request is raised (THIS^.modeControl.stopRequest). 
+This method is called automatically by the operation mode handler.
+
+.. attention: If this method returns the state 'ERROR', the operation mode handler automatically disables the whole machine! 
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2024 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+
+*)
+METHOD initialize : CNM_ReturnTypes.SingleExecutionState
+VAR_INPUT
+	execute	: BOOL;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[initialize := CNM_ReturnTypes.SingleExecutionState.SUCCESS;]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="requestDrop" Id="{247bf0ac-b202-422d-ba6f-a6ace47e714c}">
+      <Declaration><![CDATA[(* 
+
+## Short Summary
+
+This method can be used to request a cupcake from a previous unit.
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2025 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+
+*)
+
+METHOD requestDrop : CNM_ReturnTypes.SingleExecutionState
+VAR_INPUT
+	execute :BOOL;
+END_VAR
+VAR_INST
+	cycleManager :CNM_CycleManager.SimpleCycleManager;
+END_VAR
+VAR CONSTANT
+	WAIT_DROP_DONE :DINT := CNM_ReturnTypes.DefaultSteps.STEP.INIT + 1;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[cycleManager(execute := execute, stopRequest := THIS^.nodeControl.stopRequest);
+CASE cycleManager.step.current OF
+CNM_ReturnTypes.DefaultSteps.STEP.INIT:
+	THIS^.dropRequest.done := FALSE;
+	THIS^.dropRequest.areaBlocked := FALSE;
+	THIS^.dropRequest.isRequested := TRUE;
+	cycleManager.proceed();
+WAIT_DROP_DONE:
+	cycleManager.configuration.step.stopRequest.immediate();
+	IF (THIS^.dropRequest.done AND NOT THIS^.dropRequest.areaBlocked) THEN
+		cycleManager.step.next := CNM_ReturnTypes.DefaultSteps.STEP.SUCCESS;
+		THIS^.dropRequest.done := FALSE;
+		THIS^.dropRequest.areaBlocked := FALSE;
+		THIS^.dropRequest.isRequested := FALSE;
+		cycleManager.evaluate(state := CNM_ReturnTypes.SingleExecutionState.SUCCESS);
+	END_IF	
+END_CASE
+
+requestDrop := cycleManager.state;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="requestPickup" Id="{5ffd93c0-1555-46a9-8463-5a120ff929f4}">
+      <Declaration><![CDATA[(* 
+
+## Short Summary
+
+This method requests a pickup of a cupcake from the flying saucer by the gantry.
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2025 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+
+*)
+
+METHOD PROTECTED requestPickup : CNM_ReturnTypes.SingleExecutionState
+VAR_INPUT
+	execute :BOOL;
+END_VAR
+VAR_INST
+	cycleManager :CNM_CycleManager.SimpleCycleManager;
+END_VAR
+VAR CONSTANT
+	WAIT_PICKUP_DONE :DINT := CNM_ReturnTypes.DefaultSteps.STEP.INIT + 1;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[cycleManager(execute := execute, stopRequest := THIS^.nodeControl.stopRequest);
+CASE cycleManager.step.current OF
+CNM_ReturnTypes.DefaultSteps.STEP.INIT:
+	THIS^.pickUpRequest.done := FALSE;
+	THIS^.pickUpRequest.areaBlocked := FALSE;
+	THIS^.pickUpRequest.isRequested := FALSE;
+	cycleManager.proceed();
+WAIT_PICKUP_DONE:
+	THIS^.pickUpRequest.isRequested := TRUE;
+	cycleManager.configuration.step.stopRequest.immediate();
+	IF (THIS^.pickUpRequest.done AND NOT THIS^.pickUpRequest.areaBlocked) THEN
+		cycleManager.step.next := CNM_ReturnTypes.DefaultSteps.STEP.SUCCESS;
+		THIS^.pickUpRequest.done := FALSE;
+		THIS^.pickUpRequest.areaBlocked := FALSE;
+		THIS^.pickUpRequest.isRequested := FALSE;
+		cycleManager.evaluate(state := CNM_ReturnTypes.SingleExecutionState.SUCCESS);
+	END_IF	
+END_CASE
+
+requestPickup := cycleManager.state;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="runAutomatic" Id="{2e3e6430-5b40-42c9-92ec-5c96647931ba}">
+      <Declaration><![CDATA[(* 
+## Short Summary
+
+This method contains instructions and sequences for the automatic mode. It has to be overwritten for every node. 
+If the node should do nothing, return a 'SUCCESS'.
+It should run in an endless loop until the mode is stopped immedtiately or a stop request is raised (THIS^.modeControl.stopRequest). 
+This method is called automatically by the operation mode handler.
+
+.. attention: If this method returns the state 'ERROR', the operation mode handler automatically disables the whole machine! 
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2024 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+
+*)
+METHOD runAutomatic :CNM_ReturnTypes.SingleExecutionState
+VAR_INPUT
+	execute	: BOOL;
+	pause	: BOOL;
+END_VAR
+VAR CONSTANT 
+	RUN :DINT := CNM_ReturnTypes.DefaultSteps.STEP.INIT + 1;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[CASE cycleManager.step.current OF
+CNM_ReturnTypes.DefaultSteps.STEP.INIT:
+	THIS^.cycleManager.configuration.sequence.pause.enable();
+	THIS^.isInHome := FALSE;
+	THIS^.cycleManager.proceed();
+RUN:
+	THIS^.cycleManager.step.next := CNM_ReturnTypes.DefaultSteps.STEP.SUCCESS;
+	(* we have splitted up the sequences into subsequences to keep the  *)
+	THIS^.cycleManager.evaluate(THIS^.runSaucer(execute := THIS^.cycleManager.executeStep));
+	THIS^.cycleManager.evaluate(THIS^.runPortal(execute := THIS^.cycleManager.executeStep));
+END_CASE
+
+runAutomatic := cycleManager.state;
+
+
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="runHoming" Id="{3ce8ffda-0ea6-4b8a-8468-17b28c79d09f}">
+      <Declaration><![CDATA[(* 
+## Short Summary
+
+This method contains instructions and sequences for the homing mode. It has to be overwritten for every node. 
+If the node should do nothing, return a 'SUCCESS'.
+It should stop (return 'SUCCESS') if the node is in home state or a stop request is raised (THIS^.modeControl.stopRequest). 
+This method is called automatically by the operation mode handler.
+
+.. attention: If this method returns the state 'ERROR', the operation mode handler automatically disables the whole machine! 
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2024 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+
+*)
+METHOD runHoming :CNM_ReturnTypes.SingleExecutionState
+VAR_INPUT
+	execute	:BOOL;
+	pause	:BOOL;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[CASE THIS^.cycleManager.step.current OF
+CNM_ReturnTypes.DefaultSteps.STEP.INIT:
+	THIS^.cycleManager.configuration.sequence.requireSuccessStep := TRUE;
+	(* reset all handshakes *)
+	THIS^.dropRequest.areaBlocked :=
+	THIS^.dropRequest.done := 
+	THIS^.dropRequest.isRequested := FALSE;
+	THIS^.pickUpRequest.areaBlocked := 
+	THIS^.pickUpRequest.done := 
+	THIS^.pickUpRequest.isRequested := FALSE;
+	cycleManager.proceed();
+SupplyHomingSteps.HOME_PORTAL:
+	THIS^.cycleManager.evaluate(
+		THIS^.portal.moveToPos(execute := THIS^.cycleManager.executeStep, position := SupplyPortalPositions.HOME) 
+	);
+SupplyHomingSteps.HOME_SAUCER:
+	THIS^.cycleManager.step.next := SEL(THIS^.gripperHasPart, CNM_ReturnTypes.DefaultSteps.STEP.SUCCESS, SupplyHomingSteps.OPEN_GRIPPER);
+	THIS^.cycleManager.executeCommand(THIS^.flyingSaucer.commands.moveAbsolute(THIS^.settings.saucerPositions[SupplySaucerPosition.HOME]));
+SupplyHomingSteps.OPEN_GRIPPER:
+	THIS^.cycleManager.step.next := CNM_ReturnTypes.DefaultSteps.STEP.SUCCESS;
+	THIS^.cycleManager.executeCommand(THIS^.portalGripper.commands.Retract);	
+CNM_ReturnTypes.DefaultSteps.STEP.SUCCESS:
+	THIS^.gripperHasPart := FALSE;
+	THIS^.isInHome := TRUE;
+END_CASE
+
+runHoming := THIS^.cycleManager.state;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="runManual" Id="{c19d3423-c989-449f-bee6-240ec01380e8}">
+      <Declaration><![CDATA[(* 
+## Short Summary
+
+This method executes manual commands. It has to be overwritten for every node. 
+If the node should do nothing, return a 'SUCCESS'.
+It should run endless until the manual mode is stopped via stop request or immediate stop.
+This method is called automatically by the operation mode handler.
+
+.. attention: If this method returns the state 'ERROR', the operation mode handler automatically disables the whole machine! 
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2024 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+
+*)
+METHOD runManual : CNM_ReturnTypes.SingleExecutionState
+VAR_INPUT
+	execute	: BOOL;
+	pause	: BOOL;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="runPortal" Id="{1523ba73-bf40-4d80-8379-ceb359c58103}">
+      <Declaration><![CDATA[(* 
+
+## Short Summary
+
+This is a subsequences for the automatic mode to manage the gantry. 
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2025 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+
+*)
+
+METHOD runPortal : CNM_ReturnTypes.SingleExecutionState
+VAR_INPUT
+	execute :BOOL;
+END_VAR
+VAR_INST
+	cycleManager :CNM_OpModeHandling.NodeCycleManager(THIS^);
+END_VAR
+VAR CONSTANT
+	MOVE_TO_PICKUP_WAITPOS :DINT := CNM_ReturnTypes.DefaultSteps.STEP.INIT + 1;
+	WAIT_PICKUP_REQUESTED :DINT := MOVE_TO_PICKUP_WAITPOS + 1;
+	MOVE_TO_PICKPOS :DINT := WAIT_PICKUP_REQUESTED + 1;
+	PICK_CUPCAKE :DINT := MOVE_TO_PICKPOS + 1;
+  	MOVE_UP_WITH_CUPCAKE :DINT := PICK_CUPCAKE + 1;
+	MOVE_TO_DROP_WAITPOS :DINT := MOVE_UP_WITH_CUPCAKE + 1;
+	WAIT_DROP_REQUESTED :DINT := MOVE_TO_DROP_WAITPOS + 1;
+	MOVE_TO_DROP_PREPOS :DINT := WAIT_DROP_REQUESTED + 1;
+	MOVE_TO_DROP_POS :DINT := MOVE_TO_DROP_PREPOS + 1;
+	DROP_CUPCAKE :DINT := MOVE_TO_DROP_POS + 1;
+	MOVE_UP_WITHOUT_CUPCAKE :DINT := DROP_CUPCAKE + 1;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[cycleManager(execute := execute);
+CASE cycleManager.step.current OF
+CNM_ReturnTypes.DefaultSteps.STEP.INIT:
+	cycleManager.configuration.sequence.stepping.enable();
+	(*select next step*)
+	cycleManager.proceedWith(step := SEL(THIS^.gripperHasPart, MOVE_TO_PICKUP_WAITPOS, MOVE_TO_DROP_WAITPOS) );
+MOVE_TO_PICKUP_WAITPOS:
+	cycleManager.evaluate(
+		THIS^.portal.moveToPos( execute := cycleManager.executeStep, position := SupplyPortalPositions.WAIT_PICK)		
+	);
+WAIT_PICKUP_REQUESTED:
+	(* wait for pickup request and proceed *)
+	IF (THIS^.pickUpRequest.isRequested) THEN
+		cycleManager.configuration.step.stopRequest.ignore();
+		THIS^.pickUpRequest.areaBlocked := TRUE;
+		cycleManager.proceed();	
+	ELSE
+		cycleManager.configuration.step.stopRequest.immediate();
+	END_IF
+MOVE_TO_PICKPOS:
+	cycleManager.evaluate(
+		THIS^.portal.moveToPos( execute := cycleManager.executeStep, position := SupplyPortalPositions.PICK)
+	);
+PICK_CUPCAKE:
+	cycleManager.executeCommand(THIS^.portalGripper.commands.Extend);
+MOVE_UP_WITH_CUPCAKE:
+	THIS^.gripperHasPart:= TRUE;
+	cycleManager.evaluate(
+		THIS^.portal.moveToPos( execute := cycleManager.executeStep, position := SupplyPortalPositions.WAIT_PICK)
+	);
+MOVE_TO_DROP_WAITPOS:
+	cycleManager.configuration.step.stopRequest.immediate();
+	(* set pickrequest to success *)
+	THIS^.pickUpRequest.areaBlocked := FALSE;
+	THIS^.pickUpRequest.done := TRUE;
+	cycleManager.evaluate(
+		THIS^.portal.moveToPos( execute := cycleManager.executeStep, position := SupplyPortalPositions.WAIT_DROP)
+	);
+WAIT_DROP_REQUESTED:
+	(* wait for drop request *)
+	cycleManager.configuration.step.stopRequest.immediate();
+	IF THIS^.dropRequest.isRequested THEN
+		cycleManager.configuration.step.stopRequest.ignore();
+		THIS^.dropRequest.areaBlocked := TRUE;
+		cycleManager.proceed();	
+	END_IF
+	
+MOVE_TO_DROP_PREPOS:
+	cycleManager.evaluate(
+		THIS^.portal.moveToPos( execute := cycleManager.executeStep, position := SupplyPortalPositions.PREPOS_DROP)
+	);
+MOVE_TO_DROP_POS:
+	cycleManager.evaluate(
+		THIS^.portal.moveToPos( execute := cycleManager.executeStep, position := SupplyPortalPositions.DROP)
+	);
+DROP_CUPCAKE:
+	cycleManager.executeCommand(THIS^.portalGripper.commands.Retract);
+MOVE_UP_WITHOUT_CUPCAKE:
+	THIS^.gripperHasPart := FALSE;
+	(* by setting the next step to this we create a looping sequence until a stop request is triggered *)
+	cycleManager.step.next := MOVE_TO_PICKUP_WAITPOS;
+	cycleManager.evaluate(
+		THIS^.portal.moveToPos( execute := cycleManager.executeStep, position := SupplyPortalPositions.PREPOS_DROP)
+	);
+	(* set drop request success *)
+	THIS^.dropRequest.done := TRUE;
+	THIS^.dropRequest.areaBlocked := FALSE;
+END_CASE
+
+runPortal := cycleManager.state;
+
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="runSaucer" Id="{e64e44dc-843a-43fb-943a-2e57e20aada1}">
+      <Declaration><![CDATA[(* 
+
+## Short Summary
+
+This is a subsequences for the automatic mode to manage the flying saucer. 
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2025 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+
+*)
+
+METHOD runSaucer : CNM_ReturnTypes.SingleExecutionState
+VAR_INPUT
+	execute :BOOL;
+END_VAR
+VAR_INST
+	cycleManager :CNM_OpModeHandling.NodeCycleManager(THIS^);
+END_VAR
+VAR CONSTANT
+	CHECK_SAUCER_UNLOADED :DINT := CNM_ReturnTypes.DefaultSteps.STEP.INIT + 1;
+	MOVE_TO_TRUCK :DINT := CHECK_SAUCER_UNLOADED + 1;
+	WAIT_SAUCER_LOADED :DINT := MOVE_TO_TRUCK +1;
+	MOVE_TO_PICKUP :DINT := WAIT_SAUCER_LOADED + 1;
+	REQUEST_UNLOAD :DINT := MOVE_TO_PICKUP + 1;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[cycleManager(execute := execute);
+CASE cycleManager.step.current OF
+CNM_ReturnTypes.DefaultSteps.STEP.INIT:
+	cycleManager.configuration.sequence.stepping.enable();
+	cycleManager.proceed();
+CHECK_SAUCER_UNLOADED:
+	cycleManager.configuration.step.stopRequest.afterSuccessfulStep();
+	(*set next step depending on the sensor input*)
+	cycleManager.step.next := SEL(THIS^.robotSensor.free, REQUEST_UNLOAD, MOVE_TO_TRUCK);
+	cycleManager.evaluate(CNM_ReturnTypes.SingleExecutionState.SUCCESS);
+MOVE_TO_TRUCK:
+	cycleManager.executeCommand(
+		THIS^.flyingSaucer.commands.moveAbsolute( THIS^.settings.saucerPositions[SupplySaucerPosition.LOADING])
+	);
+WAIT_SAUCER_LOADED:
+	cycleManager.executeCommand(
+		THIS^.truckSensor.commands.waitTrue(T#5S)
+	);
+MOVE_TO_PICKUP:
+	cycleManager.executeCommand(
+		THIS^.flyingSaucer.commands.moveAbsolute(THIS^.settings.saucerPositions[SupplySaucerPosition.HOME])
+	);		
+REQUEST_UNLOAD:
+	(* by setting the next step to this we create a looping sequence until a stop request is triggered *)
+	cycleManager.step.next := CHECK_SAUCER_UNLOADED; 
+	cycleManager.configuration.step.stopRequest.afterSuccessfulStep();
+	cycleManager.evaluate(state := THIS^.requestPickup(cycleManager.executeStep));
+END_CASE
+
+runSaucer := cycleManager.state;
+
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="stopImmediate" Id="{a7d33195-55db-4630-a6ba-d5b6f66a2f1b}">
+      <Declaration><![CDATA[(* 
+## Short Summary
+
+This method executes stops all movements of a node. It has to be overwritten for every node. 
+E.g. axes should perform a quickstop, cylinders should be turned off, etc.
+If the node should do nothing, return a 'SUCCESS'.
+It should stop axes/cylinders/process (e.g. laser welding, dispensing) endless until the manual mode is stopped via stop request or immediate stop.
+This method is called automatically by the operation mode handler before disabling the machine or if the operator selects an immediate stop.
+
+.. attention: If this method returns the state 'ERROR', the operation mode handler automatically disables the whole machine! 
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2024 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+
+*)
+METHOD stopImmediate : CNM_ReturnTypes.SingleExecutionState
+VAR_INPUT
+	execute	: BOOL;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[stopImmediate := CNM_ReturnTypes.SingleExecutionState.SUCCESS;
+]]></ST>
+      </Implementation>
+    </Method>
+  </POU>
+</TcPlcObject>

@@ -1,0 +1,76 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1">
+  <Itf Name="ILiftTransferUnitAttempts" Id="{dcd95425-ac93-4525-a2a4-f7b6a0bbb6d6}">
+    <Declaration><![CDATA[(*
+## Short Summary
+
+This interface provides single attempts (result-based commnands that can be invoked) to start and stop the cross transfer conveyor.  
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2024 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+
+*)
+
+INTERFACE ILiftTransferUnitAttempts
+]]></Declaration>
+    <Property Name="startConveyor" Id="{89ec5b3c-025e-49d8-9c53-0a64f3e516f3}">
+      <Declaration><![CDATA[(* 
+## short summary
+
+This attempt can be used to start the motor of the cross conveyor.
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2025 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+
+*)
+
+PROPERTY startConveyor : CNM_CommandInterfaces.ISingleAttempt]]></Declaration>
+      <Get Name="Get" Id="{cf30ae36-69a5-4378-9a25-d53d53535361}">
+        <Declaration><![CDATA[]]></Declaration>
+      </Get>
+    </Property>
+    <Property Name="stopConveyor" Id="{b36bacb5-71d1-48c1-9cad-26222c6c06d1}">
+      <Declaration><![CDATA[(* 
+## short summary
+
+This attempt can be used to stop the motor of the cross conveyor.
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2025 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+
+*)
+
+PROPERTY stopConveyor : CNM_CommandInterfaces.ISingleAttempt]]></Declaration>
+      <Get Name="Get" Id="{cef81b6c-9a3d-4524-99f8-80a324ed4412}">
+        <Declaration><![CDATA[]]></Declaration>
+      </Get>
+    </Property>
+  </Itf>
+</TcPlcObject>

@@ -1,0 +1,451 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <PropertyGroup>
+    <FileVersion>1.0.0.0</FileVersion>
+    <SchemaVersion>2.0</SchemaVersion>
+    <ProjectGuid>{80f11659-f316-426f-9ef7-410f4e76d4c3}</ProjectGuid>
+    <SubObjectsSortedByName>true</SubObjectsSortedByName>
+    <DownloadApplicationInfo>true</DownloadApplicationInfo>
+    <WriteProductVersion>false</WriteProductVersion>
+    <GenerateTpy>false</GenerateTpy>
+    <Name>DemoDevices</Name>
+    <ProgramVersion>3.1.4026.19</ProgramVersion>
+    <Application>{5575dc2d-dc6f-4f56-aa35-6f0f072b1a6f}</Application>
+    <TypeSystem>{03e75c1f-9191-47ad-8b39-c0d764cf9a7d}</TypeSystem>
+    <Implicit_Task_Info>{228bc593-f44d-4be2-a5ad-703c0f71939c}</Implicit_Task_Info>
+    <Implicit_KindOfTask>{14948dbf-8041-4581-bd68-946b7bcc05d0}</Implicit_KindOfTask>
+    <Implicit_Jitter_Distribution>{6670205a-c562-43ec-ac10-ef650a6abe31}</Implicit_Jitter_Distribution>
+    <LibraryReferences>{76c19844-b381-4ce3-a600-d46d746871da}</LibraryReferences>
+    <Released>false</Released>
+    <ProjectVersion>0.0.0.2</ProjectVersion>
+    <AllowChecksForLibrary>false</AllowChecksForLibrary>
+    <POUsForPropertyAccessIncluded>false</POUsForPropertyAccessIncluded>
+    <GlobalVersionStructureIncluded>true</GlobalVersionStructureIncluded>
+    <LanguageModelAttributeForLibrary>qualified-access-only</LanguageModelAttributeForLibrary>
+    <Company>ekvip automation GmbH</Company>
+    <Title>CupCake Demo Devices</Title>
+    <LibraryCategories>
+      <LibraryCategory xmlns="">
+        <Id>{1506c6cb-5ef0-4ff5-98f9-c5353a464e9d}</Id>
+        <Version>1.2.0.0</Version>
+        <ParentCategory>
+          <Id>{0b972127-b8b0-457d-ac79-5b824eabb860}</Id>
+        </ParentCategory>
+        <DefaultName>utilities</DefaultName>
+      </LibraryCategory>
+      <LibraryCategory xmlns="">
+        <Id>{0b972127-b8b0-457d-ac79-5b824eabb860}</Id>
+        <Version>1.2.0.0</Version>
+        <ParentCategory>
+          <Id>{ca3a09bf-efcf-4b52-8a8a-b5f3031f569c}</Id>
+        </ParentCategory>
+        <DefaultName>base</DefaultName>
+      </LibraryCategory>
+      <LibraryCategory xmlns="">
+        <Id>{ca3a09bf-efcf-4b52-8a8a-b5f3031f569c}</Id>
+        <Version>1.2.0.0</Version>
+        <DefaultName>ekvip</DefaultName>
+      </LibraryCategory>
+    </LibraryCategories>
+    <SelectedLibraryCategories>
+      <Id xmlns="">{1506c6cb-5ef0-4ff5-98f9-c5353a464e9d}</Id>
+    </SelectedLibraryCategories>
+    <DefaultNamespace>CNM_CupcakeDevices</DefaultNamespace>
+    <Placeholder>CNM_CupcakeDevices</Placeholder>
+    <Author>tsch</Author>
+    <Description>This is a library that provides simulated devices for the Cupcake Factory.</Description>
+    <VirtualLibrary>true</VirtualLibrary>
+  </PropertyGroup>
+  <ItemGroup>
+    <Folder Include="Cylinder" />
+    <Folder Include="Cylinder\Interfaces" />
+    <Folder Include="Cylinder\Subclasses" />
+    <Folder Include="Cylinder\Subclasses\Commands" />
+    <Folder Include="Cylinder\Types" />
+    <Folder Include="Drive" />
+    <Folder Include="Drive\classes" />
+    <Folder Include="Drive\classes\monitoring" />
+    <Folder Include="Drive\Interfaces" />
+    <Folder Include="Drive\Types" />
+    <Folder Include="LiftTransferUnit" />
+    <Folder Include="LiftTransferUnit\classes\subclasses" />
+    <Folder Include="LiftTransferUnit\Interfaces" />
+    <Folder Include="LiftTransferUnit\classes" />
+    <Folder Include="LiftTransferUnit\Types" />
+    <Folder Include="GenericCommands" />
+    <Folder Include="Sensor\Classes\Subclasses" />
+    <Folder Include="SimpleMotor" />
+    <Folder Include="SimpleMotor\classes\Subclasses" />
+    <Folder Include="SimpleMotor\Interfaces" />
+    <Folder Include="SimpleMotor\classes" />
+    <Folder Include="SimpleMotor\Types" />
+    <Folder Include="Sensor" />
+    <Folder Include="Sensor\Interfaces" />
+    <Folder Include="Sensor\Classes" />
+    <Folder Include="Sensor\Types" />
+    <Folder Include="Version" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="Cylinder\Cylinder.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Cylinder\Interfaces\ICylinder.TcIO">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Cylinder\Interfaces\ICylinderCommands.TcIO">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Cylinder\Interfaces\ICylinderEnable.TcIO">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Cylinder\Interfaces\ICylinderSingleAttempts.TcIO">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Cylinder\Subclasses\Commands\CylinderCommands.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Cylinder\Subclasses\Commands\CylinderMoveToHomeCmd.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Cylinder\Subclasses\Commands\CylinderMoveToWorkCmd.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Cylinder\Subclasses\Commands\CylinderSingleAttempts.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Cylinder\Subclasses\Commands\CylinderSwitchOffAttempt.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Cylinder\Subclasses\CylinderEnable.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Cylinder\Types\CylinderCmds.TcDUT">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Cylinder\Types\CylinderHmiStruct.TcDUT">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Cylinder\Types\CylinderHomeCondition.TcDUT">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Cylinder\Types\CylinderSettings.TcDUT">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Drive\classes\Drive.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Drive\classes\DriveCommandProvider.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Drive\classes\IsInPosition.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Drive\classes\monitoring\AbstractDriveMonitor.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Drive\classes\monitoring\DefaultDriveMonitor.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Drive\classes\MoveAbsCommand.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Drive\classes\MoveRelCommand.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Drive\Interfaces\IDrive.TcIO">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Drive\Interfaces\IDriveCommands.TcIO">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Drive\Interfaces\IDriveMonitoring.TcIO">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Drive\Types\DriveCmds.TcDUT">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Drive\Types\DriveHmiStruct.TcDUT">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Drive\Types\DriveSettings.TcDUT">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="ExtendedTon.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="GenericCommands\WaitCommand.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="LiftTransferUnit\classes\LiftTransferUnit.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="LiftTransferUnit\classes\subclasses\LtuAttempts.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="LiftTransferUnit\classes\subclasses\LtuCommands.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="LiftTransferUnit\classes\subclasses\LtuLiftDownCmd.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="LiftTransferUnit\classes\subclasses\LtuLiftMiddleCmd.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="LiftTransferUnit\classes\subclasses\LtuLiftUpCmd.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="LiftTransferUnit\classes\subclasses\LtuStartConveyorAttempt.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="LiftTransferUnit\classes\subclasses\LtuStopConveyorAttempt.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="LiftTransferUnit\Interfaces\ILiftTransferUnit.TcIO">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="LiftTransferUnit\Interfaces\ILiftTransferUnitAttempts.TcIO">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="LiftTransferUnit\Interfaces\ILiftTransferUnitCommands.TcIO">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="LiftTransferUnit\Types\LtuConveyorDirection.TcDUT">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="LiftTransferUnit\Types\LtuLiftPositions.TcDUT">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="LiftTransferUnit\Types\LtuManualCommands.TcDUT">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="LiftTransferUnit\Types\LtuSettings.TcDUT">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Sensor\Classes\DigitalSensor.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Sensor\Classes\Subclasses\DigitalSensorCommands.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Sensor\Classes\Subclasses\DigitalSensorWaitFalseCommand.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Sensor\Classes\Subclasses\DigitalSensorWaitTrueCommand.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Sensor\Types\DigitalSensorHmiStruct.TcDUT">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="SimpleMotor\classes\SimpleMotor.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="SimpleMotor\classes\Subclasses\SimpleMotorAttemptProvider.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="SimpleMotor\classes\Subclasses\SimpleMotorStartCmd.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="SimpleMotor\classes\Subclasses\SimpleMotorStopCmd.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="SimpleMotor\Interfaces\ISimpleMotor.TcIO">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="SimpleMotor\Interfaces\ISimpleMotorAttempts.TcIO">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="SimpleMotor\Types\SimpleMotorAttempts.TcDUT">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="SimpleMotor\Types\SimpleMotorDirection.TcDUT">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="SimpleMotor\Types\SimpleMotorHmiStruct.TcDUT">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="SimpleMotor\Types\SimpleMotorSettings.TcDUT">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Sensor\Interfaces\IDigitalSensor.TcIO">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Sensor\Interfaces\IDigitalSensorCommands.TcIO">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Sensor\Types\DigitalSensorSettings.TcDUT">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Version\Global_Version.TcGVL">
+      <SubType>Code</SubType>
+    </Compile>
+  </ItemGroup>
+  <ItemGroup>
+    <PlaceholderReference Include="CNM_AbstractObject">
+      <DefaultResolution>CNM_AbstractObject, * (ekvip automation GmbH)</DefaultResolution>
+      <Namespace>CNM_AbstractObject</Namespace>
+    </PlaceholderReference>
+    <PlaceholderReference Include="CNM_Collections">
+      <DefaultResolution>CNM_Collections, * (ekvip automation GmbH)</DefaultResolution>
+      <Namespace>CNM_Collections</Namespace>
+    </PlaceholderReference>
+    <PlaceholderReference Include="CNM_CommandInterfaces">
+      <DefaultResolution>CNM_CommandInterfaces, * (ekvip automation GmbH)</DefaultResolution>
+      <Namespace>CNM_CommandInterfaces</Namespace>
+    </PlaceholderReference>
+    <PlaceholderReference Include="CNM_ConcreteMessages">
+      <DefaultResolution>CNM_ConcreteMessages, * (ekvip automation GmbH)</DefaultResolution>
+      <Namespace>CNM_ConcreteMessages</Namespace>
+    </PlaceholderReference>
+    <PlaceholderReference Include="CNM_CycleManager">
+      <DefaultResolution>CNM_CycleManager, * (ekvip automation GmbH)</DefaultResolution>
+      <Namespace>CNM_CycleManager</Namespace>
+    </PlaceholderReference>
+    <PlaceholderReference Include="CNM_MessageInterfaces">
+      <DefaultResolution>CNM_MessageInterfaces, * (ekvip automation GmbH)</DefaultResolution>
+      <Namespace>CNM_MessageInterfaces</Namespace>
+    </PlaceholderReference>
+    <PlaceholderReference Include="CNM_MessageServices">
+      <DefaultResolution>CNM_MessageServices, * (ekvip automation GmbH)</DefaultResolution>
+      <Namespace>CNM_MessageServices</Namespace>
+    </PlaceholderReference>
+    <PlaceholderReference Include="CNM_OpModeHandler">
+      <DefaultResolution>CNM_OpModeHandling, * (ekvip automation GmbH)</DefaultResolution>
+      <Namespace>CNM_OpModeHandler</Namespace>
+    </PlaceholderReference>
+    <PlaceholderReference Include="CNM_RecipeHandling">
+      <DefaultResolution>CNM_RecipeHandling, * (ekvip automation GmbH)</DefaultResolution>
+      <Namespace>CNM_RecipeHandling</Namespace>
+    </PlaceholderReference>
+    <PlaceholderReference Include="CNM_ReturnTypes">
+      <DefaultResolution>CNM_ReturnTypes, * (ekvip automation GmbH)</DefaultResolution>
+      <Namespace>CNM_ReturnTypes</Namespace>
+    </PlaceholderReference>
+    <PlaceholderReference Include="Tc2_MC2">
+      <DefaultResolution>Tc2_MC2, * (Beckhoff Automation GmbH)</DefaultResolution>
+      <Namespace>Tc2_MC2</Namespace>
+    </PlaceholderReference>
+    <PlaceholderReference Include="Tc2_Standard">
+      <DefaultResolution>Tc2_Standard, * (Beckhoff Automation GmbH)</DefaultResolution>
+      <Namespace>Tc2_Standard</Namespace>
+    </PlaceholderReference>
+    <PlaceholderReference Include="Tc2_System">
+      <DefaultResolution>Tc2_System, * (Beckhoff Automation GmbH)</DefaultResolution>
+      <Namespace>Tc2_System</Namespace>
+    </PlaceholderReference>
+    <PlaceholderReference Include="Tc2_Utilities">
+      <DefaultResolution>Tc2_Utilities, * (Beckhoff Automation GmbH)</DefaultResolution>
+      <Namespace>Tc2_Utilities</Namespace>
+    </PlaceholderReference>
+  </ItemGroup>
+  <ItemGroup>
+    <PlaceholderResolution Include="CNM_AbstractObject">
+      <Resolution>CNM_AbstractObject,1.* (ekvip automation GmbH)</Resolution>
+    </PlaceholderResolution>
+    <PlaceholderResolution Include="CNM_CollectionInterfaces">
+      <Resolution>CNM_CollectionInterfaces, 0.1.1.0 (ekvip automation GmbH)</Resolution>
+    </PlaceholderResolution>
+    <PlaceholderResolution Include="CNM_Collections">
+      <Resolution>CNM_Collections, 0.1.* (ekvip automation GmbH) [Default]</Resolution>
+    </PlaceholderResolution>
+    <PlaceholderResolution Include="CNM_ReturnTypes">
+      <Resolution>CNM_ReturnTypes, 1.* (ekvip automation GmbH)</Resolution>
+    </PlaceholderResolution>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="DemoDevices.tmc">
+      <SubType>Content</SubType>
+    </None>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="ExternalTypes.tmc">
+      <SubType>Content</SubType>
+    </None>
+  </ItemGroup>
+  <ProjectExtensions>
+    <PlcProjectOptions>
+      <XmlArchive>
+  <Data>
+    <o xml:space="preserve" t="OptionKey">
+      <v n="Name">"&lt;ProjectRoot&gt;"</v>
+      <d n="SubKeys" t="Hashtable" ckt="String" cvt="OptionKey">
+        <v>{192FAD59-8248-4824-A8DE-9177C94C195A}</v>
+        <o>
+          <v n="Name">"{192FAD59-8248-4824-A8DE-9177C94C195A}"</v>
+          <d n="SubKeys" t="Hashtable" />
+          <d n="Values" t="Hashtable" />
+        </o>
+        <v>{246001F4-279D-43AC-B241-948EB31120E1}</v>
+        <o>
+          <v n="Name">"{246001F4-279D-43AC-B241-948EB31120E1}"</v>
+          <d n="SubKeys" t="Hashtable" />
+          <d n="Values" t="Hashtable" />
+        </o>
+        <v>{29BD8D0C-3586-4548-BB48-497B9A01693F}</v>
+        <o>
+          <v n="Name">"{29BD8D0C-3586-4548-BB48-497B9A01693F}"</v>
+          <d n="SubKeys" t="Hashtable" ckt="String" cvt="OptionKey">
+            <v>NamingConventions</v>
+            <o>
+              <v n="Name">"NamingConventions"</v>
+              <d n="SubKeys" t="Hashtable" />
+              <d n="Values" t="Hashtable" />
+            </o>
+            <v>Rules</v>
+            <o>
+              <v n="Name">"Rules"</v>
+              <d n="SubKeys" t="Hashtable" />
+              <d n="Values" t="Hashtable" />
+            </o>
+          </d>
+          <d n="Values" t="Hashtable" />
+        </o>
+        <v>{40450F57-0AA3-4216-96F3-5444ECB29763}</v>
+        <o>
+          <v n="Name">"{40450F57-0AA3-4216-96F3-5444ECB29763}"</v>
+          <d n="SubKeys" t="Hashtable" />
+          <d n="Values" t="Hashtable" ckt="String" cvt="String">
+            <v>ActiveVisuProfile</v>
+            <v>IR0whWr8bwfyBwAAaCbC8QAAAABVAgAA1xHl6QAAAAABAAAAAAAAAAEaUwB5AHMAdABlAG0ALgBTAHQAcgBpAG4AZwACTHsAZgA5ADUAYgBiADQAMgA2AC0ANQA1ADIANAAtADQAYgA0ADUALQA5ADQAMAAwAC0AZgBiADAAZgAyAGUANwA3AGUANQAxAGIAfQADCE4AYQBtAGUABDJUAHcAaQBuAEMAQQBUACAAMwAuADEAIABCAHUAaQBsAGQAIAA0ADAAMgA2AC4AMQA1AAUWUAByAG8AZgBpAGwAZQBEAGEAdABhAAZMewAxADYAZQA1ADUAYgA2ADAALQA3ADAANAAzAC0ANABhADYAMwAtAGIANgA1AGIALQA2ADEANAA3ADEAMwA4ADcAOABkADQAMgB9AAcSTABpAGIAcgBhAHIAaQBlAHMACEx7ADMAYgBmAGQANQA0ADUAOQAtAGIAMAA3AGYALQA0AGQANgBlAC0AYQBlADEAYQAtAGEAOAAzADMANQA2AGEANQA1ADEANAAyAH0ACUx7ADkAYwA5ADUAOAA5ADYAOAAtADIAYwA4ADUALQA0ADEAYgBiAC0AOAA4ADcAMQAtADgAOQA1AGYAZgAxAGYAZQBkAGUAMQBhAH0ACg5WAGUAcgBzAGkAbwBuAAsGaQBuAHQADApVAHMAYQBnAGUADQpUAGkAdABsAGUADhpWAGkAcwB1AEUAbABlAG0ATQBlAHQAZQByAA8OQwBvAG0AcABhAG4AeQAQDFMAeQBzAHQAZQBtABESVgBpAHMAdQBFAGwAZQBtAHMAEjBWAGkAcwB1AEUAbABlAG0AcwBTAHAAZQBjAGkAYQBsAEMAbwBuAHQAcgBvAGwAcwATKFYAaQBzAHUARQBsAGUAbQBzAFcAaQBuAEMAbwBuAHQAcgBvAGwAcwAUJFYAaQBzAHUARQBsAGUAbQBUAGUAeAB0AEUAZABpAHQAbwByABUiVgBpAHMAdQBOAGEAdABpAHYAZQBDAG8AbgB0AHIAbwBsABYUVgBpAHMAdQBJAG4AcAB1AHQAcwAXGFYAaQBzAHUARQBsAGUAbQBCAGEAcwBlABgmRABlAHYAUABsAGEAYwBlAGgAbwBsAGQAZQByAHMAVQBzAGUAZAAZCGIAbwBvAGwAGiJQAGwAdQBnAGkAbgBDAG8AbgBzAHQAcgBhAGkAbgB0AHMAG0x7ADQAMwBkADUAMgBiAGMAZQAtADkANAAyAGMALQA0ADQAZAA3AC0AOQBlADkANAAtADEAYgBmAGQAZgAzADEAMABlADYAMwBjAH0AHBxBAHQATABlAGEAcwB0AFYAZQByAHMAaQBvAG4AHRRQAGwAdQBnAGkAbgBHAHUAaQBkAB4WUwB5AHMAdABlAG0ALgBHAHUAaQBkAB9IYQBmAGMAZAA1ADQANAA2AC0ANAA5ADEANAAtADQAZgBlADcALQBiAGIANwA4AC0AOQBiAGYAZgBlAGIANwAwAGYAZAAxADcAIBRVAHAAZABhAHQAZQBJAG4AZgBvACFMewBiADAAMwAzADYANgBhADgALQBiADUAYwAwAC0ANABiADkAYQAtAGEAMAAwAGUALQBlAGIAOAA2ADAAMQAxADEAMAA0AGMAMwB9ACIOVQBwAGQAYQB0AGUAcwAjTHsAMQA4ADYAOABmAGYAYwA5AC0AZQA0AGYAYwAtADQANQAzADIALQBhAGMAMAA2AC0AMQBlADMAOQBiAGIANQA1ADcAYgA2ADkAfQAkTHsAYQA1AGIAZAA0ADgAYwAzAC0AMABkADEANwAtADQAMQBiADUALQBiADEANgA0AC0ANQBmAGMANgBhAGQAMgBiADkANgBiADcAfQAlFk8AYgBqAGUAYwB0AHMAVAB5AHAAZQAmVFUAcABkAGEAdABlAEwAYQBuAGcAdQBhAGcAZQBNAG8AZABlAGwARgBvAHIAQwBvAG4AdgBlAHIAdABpAGIAbABlAEwAaQBiAHIAYQByAGkAZQBzACcQTABpAGIAVABpAHQAbABlACgUTABpAGIAQwBvAG0AcABhAG4AeQApHlUAcABkAGEAdABlAFAAcgBvAHYAaQBkAGUAcgBzACo4UwB5AHMAdABlAG0ALgBDAG8AbABsAGUAYwB0AGkAbwBuAHMALgBIAGEAcwBoAHQAYQBiAGwAZQArEnYAaQBzAHUAZQBsAGUAbQBzACwMcwB5AHMAdABlAG0ALUg2AGMAYgAxAGMAZABlADEALQBkADUAZABjAC0ANABhADMAYgAtADkAMAA1ADQALQAyADEAZgBhADcANQA2AGEAMwBmAGEANAAuKEkAbgB0AGUAcgBmAGEAYwBlAFYAZQByAHMAaQBvAG4ASQBuAGYAbwAvTHsAYwA2ADEAMQBlADQAMAAwAC0ANwBmAGIAOQAtADQAYwAzADUALQBiADkAYQBjAC0ANABlADMAMQA0AGIANQA5ADkANgA0ADMAfQAwGE0AYQBqAG8AcgBWAGUAcgBzAGkAbwBuADEYTQBpAG4AbwByAFYAZQByAHMAaQBvAG4AMgxMAGUAZwBhAGMAeQAzMEwAYQBuAGcAdQBhAGcAZQBNAG8AZABlAGwAVgBlAHIAcwBpAG8AbgBJAG4AZgBvADQwTABvAGEAZABMAGkAYgByAGEAcgBpAGUAcwBJAG4AdABvAFAAcgBvAGoAZQBjAHQANRpDAG8AbQBwAGEAdABpAGIAaQBsAGkAdAB5ANAAAhoD0AMBLQTQBQYaB9AHCBoBRQcJCNAACRoERQoLBAQAAAAHAAAAAAAAAAAAAADQDAutAgAAANANAS0O0A8BLRDQAAkaBEUKCwQEAAAABwAAAAAAAAAAAAAA0AwLrQEAAADQDQEtEdAPAS0Q0AAJGgRFCgsEBAAAAAcAAAAAAAAAAAAAANAMC60CAAAA0A0BLRLQDwEtENAACRoERQoLBAQAAAAHAAAAAAAAAAAAAADQDAutAgAAANANAS0T0A8BLRDQAAkaBEUKCwQEAAAABwAAAAAAAAAAAAAA0AwLrQIAAADQDQEtFNAPAS0Q0AAJGgRFCgsEBAAAAAcAAAAAAAAAAAAAANAMC60CAAAA0A0BLRXQDwEtENAACRoERQoLBAQAAAAHAAAAAAAAAAAAAADQDAutAgAAANANAS0W0A8BLRDQAAkaBEUKCwQEAAAABwAAAAAAAAAAAAAA0AwLrQQAAADQDQEtF9APAS0Q0BgZrQFFGhsB0AAbGgJFHAsEBAAAAAIAAAAAAAAAAAAAANAdHi0f0CAhGgJFIiMC0AAkGgVFCgsEAwAAAAMAAAAAAAAACgAAANAlC60AAAAA0AMBLSbQJwEtEdAoAS0Q0AAkGgVFCgsEAwAAAAMAAAAAAAAACgAAANAlC60BAAAA0AMBLSbQJwEtEdAoAS0QmikqAUUAAQLQAAEtK9AAAS0s0AAeLS3QLi8aA9AwC60BAAAA0DELrSQAAADQMhmtANAzLxoD0DALrQIAAADQMQutBgAAANAyGa0A0DQZrQDQNRmtAA==</v>
+          </d>
+        </o>
+        <v>{8A0FB252-96EB-4DCC-A5B4-B4804D05E2D6}</v>
+        <o>
+          <v n="Name">"{8A0FB252-96EB-4DCC-A5B4-B4804D05E2D6}"</v>
+          <d n="SubKeys" t="Hashtable" />
+          <d n="Values" t="Hashtable" ckt="String" cvt="Boolean">
+            <v>WriteLineIDs</v>
+            <v>False</v>
+          </d>
+        </o>
+        <v>{8F99A816-E488-41E4-9FA3-846536012284}</v>
+        <o>
+          <v n="Name">"{8F99A816-E488-41E4-9FA3-846536012284}"</v>
+          <d n="SubKeys" t="Hashtable" />
+          <d n="Values" t="Hashtable" ckt="String" cvt="String">
+            <v>DisabledWarningIds</v>
+            <v>410,5410</v>
+          </d>
+        </o>
+        <v>{F66C7017-BDD8-4114-926C-81D6D687E35F}</v>
+        <o>
+          <v n="Name">"{F66C7017-BDD8-4114-926C-81D6D687E35F}"</v>
+          <d n="SubKeys" t="Hashtable" />
+          <d n="Values" t="Hashtable" ckt="String" cvt="Boolean">
+            <v>CalcActiveTransOnly</v>
+            <v>True</v>
+          </d>
+        </o>
+      </d>
+      <d n="Values" t="Hashtable" />
+    </o>
+  </Data>
+  <TypeList>
+    <Type n="Boolean">System.Boolean</Type>
+    <Type n="Hashtable">System.Collections.Hashtable</Type>
+    <Type n="OptionKey">{54dd0eac-a6d8-46f2-8c27-2f43c7e49861}</Type>
+    <Type n="String">System.String</Type>
+  </TypeList>
+</XmlArchive>
+    </PlcProjectOptions>
+  </ProjectExtensions>
+</Project>

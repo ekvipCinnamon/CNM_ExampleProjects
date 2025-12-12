@@ -1,0 +1,1418 @@
+{
+    "Caption": "Root",
+    "Children": [
+        {
+            "Caption": "CupCake Factory 3000",
+            "Children": [
+                {
+                    "Caption": "Supply",
+                    "Children": [
+                        {
+                            "Caption": "Flying Saucer",
+                            "Children": [
+                                {
+                                    "Caption": "accelleration",
+                                    "FieldJson": {
+                                        "DataType": 3,
+                                        "Order": 2,
+                                        "Value": {
+                                            "Unit": 0,
+                                            "UnitPrefix": -3,
+                                            "Value": "0"
+                                        }
+                                    },
+                                    "Name": null
+                                },
+                                {
+                                    "Caption": "deccelleration",
+                                    "FieldJson": {
+                                        "DataType": 3,
+                                        "Order": 3,
+                                        "Value": {
+                                            "Unit": 0,
+                                            "UnitPrefix": 0,
+                                            "Value": null
+                                        }
+                                    },
+                                    "Name": null
+                                },
+                                {
+                                    "Caption": "homePosition",
+                                    "FieldJson": {
+                                        "DataType": 2,
+                                        "Order": 9,
+                                        "Value": {
+                                            "Unit": 0,
+                                            "UnitPrefix": 0,
+                                            "Value": null
+                                        }
+                                    },
+                                    "Name": null
+                                },
+                                {
+                                    "Caption": "jerk",
+                                    "FieldJson": {
+                                        "DataType": 3,
+                                        "Order": 1,
+                                        "Value": {
+                                            "Unit": 0,
+                                            "UnitPrefix": 0,
+                                            "Value": null
+                                        }
+                                    },
+                                    "Name": null
+                                },
+                                {
+                                    "Caption": "lowerPositioningLimit",
+                                    "FieldJson": {
+                                        "DataType": 2,
+                                        "Order": 6,
+                                        "Value": {
+                                            "Unit": 0,
+                                            "UnitPrefix": 0,
+                                            "Value": null
+                                        }
+                                    },
+                                    "Name": null
+                                },
+                                {
+                                    "Caption": "maxVelocity",
+                                    "FieldJson": {
+                                        "DataType": 6,
+                                        "Order": 7,
+                                        "Value": {
+                                            "Unit": 0,
+                                            "UnitPrefix": 0,
+                                            "Value": null
+                                        }
+                                    },
+                                    "Name": null
+                                },
+                                {
+                                    "Caption": "stopDecelleration",
+                                    "FieldJson": {
+                                        "DataType": 3,
+                                        "Order": 10,
+                                        "Value": {
+                                            "Unit": 0,
+                                            "UnitPrefix": 0,
+                                            "Value": null
+                                        }
+                                    },
+                                    "Name": null
+                                },
+                                {
+                                    "Caption": "stopJerk",
+                                    "FieldJson": {
+                                        "DataType": 3,
+                                        "Order": 11,
+                                        "Value": {
+                                            "Unit": 0,
+                                            "UnitPrefix": 0,
+                                            "Value": null
+                                        }
+                                    },
+                                    "Name": null
+                                },
+                                {
+                                    "Caption": "upperPositioningLimit",
+                                    "FieldJson": {
+                                        "DataType": 2,
+                                        "Order": 5,
+                                        "Value": {
+                                            "Unit": 0,
+                                            "UnitPrefix": 0,
+                                            "Value": null
+                                        }
+                                    },
+                                    "Name": null
+                                },
+                                {
+                                    "Caption": "velocity",
+                                    "FieldJson": {
+                                        "DataType": 6,
+                                        "Order": 4,
+                                        "Value": {
+                                            "Unit": 0,
+                                            "UnitPrefix": 0,
+                                            "Value": null
+                                        }
+                                    },
+                                    "Name": null
+                                }
+                            ]
+                        },
+                        {
+                            "Caption": "Truck Sensor",
+                            "Children": []
+                        },
+                        {
+                            "Caption": "Robot Sensor",
+                            "Children": []
+                        },
+                        {
+                            "Caption": "Portal Gripper",
+                            "Children": []
+                        },
+                        {
+                            "Caption": "Robot Portal",
+                            "Children": [
+                                {
+                                    "Caption": "Axis X",
+                                    "Children": [
+                                        {
+                                            "Caption": "accelleration",
+                                            "FieldJson": {
+                                                "DataType": 3,
+                                                "Order": 2,
+                                                "Value": {
+                                                    "Unit": 0,
+                                                    "UnitPrefix": 0,
+                                                    "Value": null
+                                                }
+                                            },
+                                            "Name": null
+                                        },
+                                        {
+                                            "Caption": "deccelleration",
+                                            "FieldJson": {
+                                                "DataType": 3,
+                                                "Order": 3,
+                                                "Value": {
+                                                    "Unit": 0,
+                                                    "UnitPrefix": 0,
+                                                    "Value": null
+                                                }
+                                            },
+                                            "Name": null
+                                        },
+                                        {
+                                            "Caption": "homePosition",
+                                            "FieldJson": {
+                                                "DataType": 2,
+                                                "Order": 9,
+                                                "Value": {
+                                                    "Unit": 0,
+                                                    "UnitPrefix": 0,
+                                                    "Value": null
+                                                }
+                                            },
+                                            "Name": null
+                                        },
+                                        {
+                                            "Caption": "jerk",
+                                            "FieldJson": {
+                                                "DataType": 3,
+                                                "Order": 1,
+                                                "Value": {
+                                                    "Unit": 0,
+                                                    "UnitPrefix": 0,
+                                                    "Value": null
+                                                }
+                                            },
+                                            "Name": null
+                                        },
+                                        {
+                                            "Caption": "lowerPositioningLimit",
+                                            "FieldJson": {
+                                                "DataType": 2,
+                                                "Order": 6,
+                                                "Value": {
+                                                    "Unit": 0,
+                                                    "UnitPrefix": 0,
+                                                    "Value": null
+                                                }
+                                            },
+                                            "Name": null
+                                        },
+                                        {
+                                            "Caption": "maxVelocity",
+                                            "FieldJson": {
+                                                "DataType": 6,
+                                                "Order": 7,
+                                                "Value": {
+                                                    "Unit": 0,
+                                                    "UnitPrefix": 0,
+                                                    "Value": null
+                                                }
+                                            },
+                                            "Name": null
+                                        },
+                                        {
+                                            "Caption": "stopDecelleration",
+                                            "FieldJson": {
+                                                "DataType": 3,
+                                                "Order": 10,
+                                                "Value": {
+                                                    "Unit": 0,
+                                                    "UnitPrefix": 0,
+                                                    "Value": null
+                                                }
+                                            },
+                                            "Name": null
+                                        },
+                                        {
+                                            "Caption": "stopJerk",
+                                            "FieldJson": {
+                                                "DataType": 3,
+                                                "Order": 11,
+                                                "Value": {
+                                                    "Unit": 0,
+                                                    "UnitPrefix": 0,
+                                                    "Value": null
+                                                }
+                                            },
+                                            "Name": null
+                                        },
+                                        {
+                                            "Caption": "upperPositioningLimit",
+                                            "FieldJson": {
+                                                "DataType": 2,
+                                                "Order": 5,
+                                                "Value": {
+                                                    "Unit": 0,
+                                                    "UnitPrefix": 0,
+                                                    "Value": null
+                                                }
+                                            },
+                                            "Name": null
+                                        },
+                                        {
+                                            "Caption": "velocity",
+                                            "FieldJson": {
+                                                "DataType": 6,
+                                                "Order": 4,
+                                                "Value": {
+                                                    "Unit": 0,
+                                                    "UnitPrefix": 0,
+                                                    "Value": null
+                                                }
+                                            },
+                                            "Name": null
+                                        }
+                                    ]
+                                },
+                                {
+                                    "Caption": "Axis Y",
+                                    "Children": [
+                                        {
+                                            "Caption": "accelleration",
+                                            "FieldJson": {
+                                                "DataType": 3,
+                                                "Order": 2,
+                                                "Value": {
+                                                    "Unit": 0,
+                                                    "UnitPrefix": 0,
+                                                    "Value": null
+                                                }
+                                            },
+                                            "Name": null
+                                        },
+                                        {
+                                            "Caption": "deccelleration",
+                                            "FieldJson": {
+                                                "DataType": 3,
+                                                "Order": 3,
+                                                "Value": {
+                                                    "Unit": 0,
+                                                    "UnitPrefix": 0,
+                                                    "Value": null
+                                                }
+                                            },
+                                            "Name": null
+                                        },
+                                        {
+                                            "Caption": "homePosition",
+                                            "FieldJson": {
+                                                "DataType": 2,
+                                                "Order": 9,
+                                                "Value": {
+                                                    "Unit": 0,
+                                                    "UnitPrefix": 0,
+                                                    "Value": null
+                                                }
+                                            },
+                                            "Name": null
+                                        },
+                                        {
+                                            "Caption": "jerk",
+                                            "FieldJson": {
+                                                "DataType": 3,
+                                                "Order": 1,
+                                                "Value": {
+                                                    "Unit": 0,
+                                                    "UnitPrefix": 0,
+                                                    "Value": null
+                                                }
+                                            },
+                                            "Name": null
+                                        },
+                                        {
+                                            "Caption": "lowerPositioningLimit",
+                                            "FieldJson": {
+                                                "DataType": 2,
+                                                "Order": 6,
+                                                "Value": {
+                                                    "Unit": 0,
+                                                    "UnitPrefix": 0,
+                                                    "Value": null
+                                                }
+                                            },
+                                            "Name": null
+                                        },
+                                        {
+                                            "Caption": "maxVelocity",
+                                            "FieldJson": {
+                                                "DataType": 6,
+                                                "Order": 7,
+                                                "Value": {
+                                                    "Unit": 0,
+                                                    "UnitPrefix": 0,
+                                                    "Value": null
+                                                }
+                                            },
+                                            "Name": null
+                                        },
+                                        {
+                                            "Caption": "stopDecelleration",
+                                            "FieldJson": {
+                                                "DataType": 3,
+                                                "Order": 10,
+                                                "Value": {
+                                                    "Unit": 0,
+                                                    "UnitPrefix": 0,
+                                                    "Value": null
+                                                }
+                                            },
+                                            "Name": null
+                                        },
+                                        {
+                                            "Caption": "stopJerk",
+                                            "FieldJson": {
+                                                "DataType": 3,
+                                                "Order": 11,
+                                                "Value": {
+                                                    "Unit": 0,
+                                                    "UnitPrefix": 0,
+                                                    "Value": null
+                                                }
+                                            },
+                                            "Name": null
+                                        },
+                                        {
+                                            "Caption": "upperPositioningLimit",
+                                            "FieldJson": {
+                                                "DataType": 2,
+                                                "Order": 5,
+                                                "Value": {
+                                                    "Unit": 0,
+                                                    "UnitPrefix": 0,
+                                                    "Value": null
+                                                }
+                                            },
+                                            "Name": null
+                                        },
+                                        {
+                                            "Caption": "velocity",
+                                            "FieldJson": {
+                                                "DataType": 6,
+                                                "Order": 4,
+                                                "Value": {
+                                                    "Unit": 0,
+                                                    "UnitPrefix": 0,
+                                                    "Value": null
+                                                }
+                                            },
+                                            "Name": null
+                                        }
+                                    ]
+                                },
+                                {
+                                    "Caption": "Axis Z",
+                                    "Children": [
+                                        {
+                                            "Caption": "accelleration",
+                                            "FieldJson": {
+                                                "DataType": 3,
+                                                "Order": 2,
+                                                "Value": {
+                                                    "Unit": 0,
+                                                    "UnitPrefix": 0,
+                                                    "Value": null
+                                                }
+                                            },
+                                            "Name": null
+                                        },
+                                        {
+                                            "Caption": "deccelleration",
+                                            "FieldJson": {
+                                                "DataType": 3,
+                                                "Order": 3,
+                                                "Value": {
+                                                    "Unit": 0,
+                                                    "UnitPrefix": 0,
+                                                    "Value": null
+                                                }
+                                            },
+                                            "Name": null
+                                        },
+                                        {
+                                            "Caption": "homePosition",
+                                            "FieldJson": {
+                                                "DataType": 2,
+                                                "Order": 9,
+                                                "Value": {
+                                                    "Unit": 0,
+                                                    "UnitPrefix": 0,
+                                                    "Value": null
+                                                }
+                                            },
+                                            "Name": null
+                                        },
+                                        {
+                                            "Caption": "jerk",
+                                            "FieldJson": {
+                                                "DataType": 3,
+                                                "Order": 1,
+                                                "Value": {
+                                                    "Unit": 0,
+                                                    "UnitPrefix": 0,
+                                                    "Value": null
+                                                }
+                                            },
+                                            "Name": null
+                                        },
+                                        {
+                                            "Caption": "lowerPositioningLimit",
+                                            "FieldJson": {
+                                                "DataType": 2,
+                                                "Order": 6,
+                                                "Value": {
+                                                    "Unit": 0,
+                                                    "UnitPrefix": 0,
+                                                    "Value": null
+                                                }
+                                            },
+                                            "Name": null
+                                        },
+                                        {
+                                            "Caption": "maxVelocity",
+                                            "FieldJson": {
+                                                "DataType": 6,
+                                                "Order": 7,
+                                                "Value": {
+                                                    "Unit": 0,
+                                                    "UnitPrefix": 0,
+                                                    "Value": null
+                                                }
+                                            },
+                                            "Name": null
+                                        },
+                                        {
+                                            "Caption": "stopDecelleration",
+                                            "FieldJson": {
+                                                "DataType": 3,
+                                                "Order": 10,
+                                                "Value": {
+                                                    "Unit": 0,
+                                                    "UnitPrefix": 0,
+                                                    "Value": null
+                                                }
+                                            },
+                                            "Name": null
+                                        },
+                                        {
+                                            "Caption": "stopJerk",
+                                            "FieldJson": {
+                                                "DataType": 3,
+                                                "Order": 11,
+                                                "Value": {
+                                                    "Unit": 0,
+                                                    "UnitPrefix": 0,
+                                                    "Value": null
+                                                }
+                                            },
+                                            "Name": null
+                                        },
+                                        {
+                                            "Caption": "upperPositioningLimit",
+                                            "FieldJson": {
+                                                "DataType": 2,
+                                                "Order": 5,
+                                                "Value": {
+                                                    "Unit": 0,
+                                                    "UnitPrefix": 0,
+                                                    "Value": null
+                                                }
+                                            },
+                                            "Name": null
+                                        },
+                                        {
+                                            "Caption": "velocity",
+                                            "FieldJson": {
+                                                "DataType": 6,
+                                                "Order": 4,
+                                                "Value": {
+                                                    "Unit": 0,
+                                                    "UnitPrefix": 0,
+                                                    "Value": null
+                                                }
+                                            },
+                                            "Name": null
+                                        }
+                                    ]
+                                },
+                                {
+                                    "Caption": "Axis R",
+                                    "Children": [
+                                        {
+                                            "Caption": "accelleration",
+                                            "FieldJson": {
+                                                "DataType": 3,
+                                                "Order": 2,
+                                                "Value": {
+                                                    "Unit": 0,
+                                                    "UnitPrefix": 0,
+                                                    "Value": null
+                                                }
+                                            },
+                                            "Name": null
+                                        },
+                                        {
+                                            "Caption": "deccelleration",
+                                            "FieldJson": {
+                                                "DataType": 3,
+                                                "Order": 3,
+                                                "Value": {
+                                                    "Unit": 0,
+                                                    "UnitPrefix": 0,
+                                                    "Value": null
+                                                }
+                                            },
+                                            "Name": null
+                                        },
+                                        {
+                                            "Caption": "homePosition",
+                                            "FieldJson": {
+                                                "DataType": 2,
+                                                "Order": 9,
+                                                "Value": {
+                                                    "Unit": 0,
+                                                    "UnitPrefix": 0,
+                                                    "Value": null
+                                                }
+                                            },
+                                            "Name": null
+                                        },
+                                        {
+                                            "Caption": "jerk",
+                                            "FieldJson": {
+                                                "DataType": 3,
+                                                "Order": 1,
+                                                "Value": {
+                                                    "Unit": 0,
+                                                    "UnitPrefix": 0,
+                                                    "Value": null
+                                                }
+                                            },
+                                            "Name": null
+                                        },
+                                        {
+                                            "Caption": "lowerPositioningLimit",
+                                            "FieldJson": {
+                                                "DataType": 2,
+                                                "Order": 6,
+                                                "Value": {
+                                                    "Unit": 0,
+                                                    "UnitPrefix": 0,
+                                                    "Value": null
+                                                }
+                                            },
+                                            "Name": null
+                                        },
+                                        {
+                                            "Caption": "maxVelocity",
+                                            "FieldJson": {
+                                                "DataType": 6,
+                                                "Order": 7,
+                                                "Value": {
+                                                    "Unit": 0,
+                                                    "UnitPrefix": 0,
+                                                    "Value": null
+                                                }
+                                            },
+                                            "Name": null
+                                        },
+                                        {
+                                            "Caption": "stopDecelleration",
+                                            "FieldJson": {
+                                                "DataType": 3,
+                                                "Order": 10,
+                                                "Value": {
+                                                    "Unit": 0,
+                                                    "UnitPrefix": 0,
+                                                    "Value": null
+                                                }
+                                            },
+                                            "Name": null
+                                        },
+                                        {
+                                            "Caption": "stopJerk",
+                                            "FieldJson": {
+                                                "DataType": 3,
+                                                "Order": 11,
+                                                "Value": {
+                                                    "Unit": 0,
+                                                    "UnitPrefix": 0,
+                                                    "Value": null
+                                                }
+                                            },
+                                            "Name": null
+                                        },
+                                        {
+                                            "Caption": "upperPositioningLimit",
+                                            "FieldJson": {
+                                                "DataType": 2,
+                                                "Order": 5,
+                                                "Value": {
+                                                    "Unit": 0,
+                                                    "UnitPrefix": 0,
+                                                    "Value": null
+                                                }
+                                            },
+                                            "Name": null
+                                        },
+                                        {
+                                            "Caption": "velocity",
+                                            "FieldJson": {
+                                                "DataType": 6,
+                                                "Order": 4,
+                                                "Value": {
+                                                    "Unit": 0,
+                                                    "UnitPrefix": 0,
+                                                    "Value": null
+                                                }
+                                            },
+                                            "Name": null
+                                        }
+                                    ]
+                                }
+                            ]
+                        }
+                    ]
+                },
+                {
+                    "Caption": "Baking",
+                    "Children": [
+                        {
+                            "Caption": "Flying Saucer",
+                            "Children": [
+                                {
+                                    "Caption": "accelleration",
+                                    "FieldJson": {
+                                        "DataType": 3,
+                                        "Order": 2,
+                                        "Value": {
+                                            "Unit": 0,
+                                            "UnitPrefix": 0,
+                                            "Value": null
+                                        }
+                                    },
+                                    "Name": null
+                                },
+                                {
+                                    "Caption": "deccelleration",
+                                    "FieldJson": {
+                                        "DataType": 3,
+                                        "Order": 3,
+                                        "Value": {
+                                            "Unit": 0,
+                                            "UnitPrefix": 0,
+                                            "Value": null
+                                        }
+                                    },
+                                    "Name": null
+                                },
+                                {
+                                    "Caption": "homePosition",
+                                    "FieldJson": {
+                                        "DataType": 2,
+                                        "Order": 9,
+                                        "Value": {
+                                            "Unit": 0,
+                                            "UnitPrefix": 0,
+                                            "Value": null
+                                        }
+                                    },
+                                    "Name": null
+                                },
+                                {
+                                    "Caption": "jerk",
+                                    "FieldJson": {
+                                        "DataType": 3,
+                                        "Order": 1,
+                                        "Value": {
+                                            "Unit": 0,
+                                            "UnitPrefix": 0,
+                                            "Value": null
+                                        }
+                                    },
+                                    "Name": null
+                                },
+                                {
+                                    "Caption": "lowerPositioningLimit",
+                                    "FieldJson": {
+                                        "DataType": 2,
+                                        "Order": 6,
+                                        "Value": {
+                                            "Unit": 0,
+                                            "UnitPrefix": 0,
+                                            "Value": null
+                                        }
+                                    },
+                                    "Name": null
+                                },
+                                {
+                                    "Caption": "maxVelocity",
+                                    "FieldJson": {
+                                        "DataType": 6,
+                                        "Order": 7,
+                                        "Value": {
+                                            "Unit": 0,
+                                            "UnitPrefix": 0,
+                                            "Value": null
+                                        }
+                                    },
+                                    "Name": null
+                                },
+                                {
+                                    "Caption": "stopDecelleration",
+                                    "FieldJson": {
+                                        "DataType": 3,
+                                        "Order": 10,
+                                        "Value": {
+                                            "Unit": 0,
+                                            "UnitPrefix": 0,
+                                            "Value": null
+                                        }
+                                    },
+                                    "Name": null
+                                },
+                                {
+                                    "Caption": "stopJerk",
+                                    "FieldJson": {
+                                        "DataType": 3,
+                                        "Order": 11,
+                                        "Value": {
+                                            "Unit": 0,
+                                            "UnitPrefix": 0,
+                                            "Value": null
+                                        }
+                                    },
+                                    "Name": null
+                                },
+                                {
+                                    "Caption": "upperPositioningLimit",
+                                    "FieldJson": {
+                                        "DataType": 2,
+                                        "Order": 5,
+                                        "Value": {
+                                            "Unit": 0,
+                                            "UnitPrefix": 0,
+                                            "Value": null
+                                        }
+                                    },
+                                    "Name": null
+                                },
+                                {
+                                    "Caption": "velocity",
+                                    "FieldJson": {
+                                        "DataType": 6,
+                                        "Order": 4,
+                                        "Value": {
+                                            "Unit": 0,
+                                            "UnitPrefix": 0,
+                                            "Value": null
+                                        }
+                                    },
+                                    "Name": null
+                                }
+                            ]
+                        },
+                        {
+                            "Caption": "Portal",
+                            "Children": [
+                                {
+                                    "Caption": "Axis Y",
+                                    "Children": [
+                                        {
+                                            "Caption": "accelleration",
+                                            "FieldJson": {
+                                                "DataType": 3,
+                                                "Order": 2,
+                                                "Value": {
+                                                    "Unit": 0,
+                                                    "UnitPrefix": 0,
+                                                    "Value": null
+                                                }
+                                            },
+                                            "Name": null
+                                        },
+                                        {
+                                            "Caption": "deccelleration",
+                                            "FieldJson": {
+                                                "DataType": 3,
+                                                "Order": 3,
+                                                "Value": {
+                                                    "Unit": 0,
+                                                    "UnitPrefix": 0,
+                                                    "Value": null
+                                                }
+                                            },
+                                            "Name": null
+                                        },
+                                        {
+                                            "Caption": "homePosition",
+                                            "FieldJson": {
+                                                "DataType": 2,
+                                                "Order": 9,
+                                                "Value": {
+                                                    "Unit": 0,
+                                                    "UnitPrefix": 0,
+                                                    "Value": null
+                                                }
+                                            },
+                                            "Name": null
+                                        },
+                                        {
+                                            "Caption": "jerk",
+                                            "FieldJson": {
+                                                "DataType": 3,
+                                                "Order": 1,
+                                                "Value": {
+                                                    "Unit": 0,
+                                                    "UnitPrefix": 0,
+                                                    "Value": null
+                                                }
+                                            },
+                                            "Name": null
+                                        },
+                                        {
+                                            "Caption": "lowerPositioningLimit",
+                                            "FieldJson": {
+                                                "DataType": 2,
+                                                "Order": 6,
+                                                "Value": {
+                                                    "Unit": 0,
+                                                    "UnitPrefix": 0,
+                                                    "Value": null
+                                                }
+                                            },
+                                            "Name": null
+                                        },
+                                        {
+                                            "Caption": "maxVelocity",
+                                            "FieldJson": {
+                                                "DataType": 6,
+                                                "Order": 7,
+                                                "Value": {
+                                                    "Unit": 0,
+                                                    "UnitPrefix": 0,
+                                                    "Value": null
+                                                }
+                                            },
+                                            "Name": null
+                                        },
+                                        {
+                                            "Caption": "stopDecelleration",
+                                            "FieldJson": {
+                                                "DataType": 3,
+                                                "Order": 10,
+                                                "Value": {
+                                                    "Unit": 0,
+                                                    "UnitPrefix": 0,
+                                                    "Value": null
+                                                }
+                                            },
+                                            "Name": null
+                                        },
+                                        {
+                                            "Caption": "stopJerk",
+                                            "FieldJson": {
+                                                "DataType": 3,
+                                                "Order": 11,
+                                                "Value": {
+                                                    "Unit": 0,
+                                                    "UnitPrefix": 0,
+                                                    "Value": null
+                                                }
+                                            },
+                                            "Name": null
+                                        },
+                                        {
+                                            "Caption": "upperPositioningLimit",
+                                            "FieldJson": {
+                                                "DataType": 2,
+                                                "Order": 5,
+                                                "Value": {
+                                                    "Unit": 0,
+                                                    "UnitPrefix": 0,
+                                                    "Value": null
+                                                }
+                                            },
+                                            "Name": null
+                                        },
+                                        {
+                                            "Caption": "velocity",
+                                            "FieldJson": {
+                                                "DataType": 6,
+                                                "Order": 4,
+                                                "Value": {
+                                                    "Unit": 0,
+                                                    "UnitPrefix": 0,
+                                                    "Value": null
+                                                }
+                                            },
+                                            "Name": null
+                                        }
+                                    ]
+                                },
+                                {
+                                    "Caption": "Axis Z",
+                                    "Children": [
+                                        {
+                                            "Caption": "accelleration",
+                                            "FieldJson": {
+                                                "DataType": 3,
+                                                "Order": 2,
+                                                "Value": {
+                                                    "Unit": 0,
+                                                    "UnitPrefix": 0,
+                                                    "Value": null
+                                                }
+                                            },
+                                            "Name": null
+                                        },
+                                        {
+                                            "Caption": "deccelleration",
+                                            "FieldJson": {
+                                                "DataType": 3,
+                                                "Order": 3,
+                                                "Value": {
+                                                    "Unit": 0,
+                                                    "UnitPrefix": 0,
+                                                    "Value": null
+                                                }
+                                            },
+                                            "Name": null
+                                        },
+                                        {
+                                            "Caption": "homePosition",
+                                            "FieldJson": {
+                                                "DataType": 2,
+                                                "Order": 9,
+                                                "Value": {
+                                                    "Unit": 0,
+                                                    "UnitPrefix": 0,
+                                                    "Value": null
+                                                }
+                                            },
+                                            "Name": null
+                                        },
+                                        {
+                                            "Caption": "jerk",
+                                            "FieldJson": {
+                                                "DataType": 3,
+                                                "Order": 1,
+                                                "Value": {
+                                                    "Unit": 0,
+                                                    "UnitPrefix": 0,
+                                                    "Value": null
+                                                }
+                                            },
+                                            "Name": null
+                                        },
+                                        {
+                                            "Caption": "lowerPositioningLimit",
+                                            "FieldJson": {
+                                                "DataType": 2,
+                                                "Order": 6,
+                                                "Value": {
+                                                    "Unit": 0,
+                                                    "UnitPrefix": 0,
+                                                    "Value": null
+                                                }
+                                            },
+                                            "Name": null
+                                        },
+                                        {
+                                            "Caption": "maxVelocity",
+                                            "FieldJson": {
+                                                "DataType": 6,
+                                                "Order": 7,
+                                                "Value": {
+                                                    "Unit": 0,
+                                                    "UnitPrefix": 0,
+                                                    "Value": null
+                                                }
+                                            },
+                                            "Name": null
+                                        },
+                                        {
+                                            "Caption": "stopDecelleration",
+                                            "FieldJson": {
+                                                "DataType": 3,
+                                                "Order": 10,
+                                                "Value": {
+                                                    "Unit": 0,
+                                                    "UnitPrefix": 0,
+                                                    "Value": null
+                                                }
+                                            },
+                                            "Name": null
+                                        },
+                                        {
+                                            "Caption": "stopJerk",
+                                            "FieldJson": {
+                                                "DataType": 3,
+                                                "Order": 11,
+                                                "Value": {
+                                                    "Unit": 0,
+                                                    "UnitPrefix": 0,
+                                                    "Value": null
+                                                }
+                                            },
+                                            "Name": null
+                                        },
+                                        {
+                                            "Caption": "upperPositioningLimit",
+                                            "FieldJson": {
+                                                "DataType": 2,
+                                                "Order": 5,
+                                                "Value": {
+                                                    "Unit": 0,
+                                                    "UnitPrefix": 0,
+                                                    "Value": null
+                                                }
+                                            },
+                                            "Name": null
+                                        },
+                                        {
+                                            "Caption": "velocity",
+                                            "FieldJson": {
+                                                "DataType": 6,
+                                                "Order": 4,
+                                                "Value": {
+                                                    "Unit": 0,
+                                                    "UnitPrefix": 0,
+                                                    "Value": null
+                                                }
+                                            },
+                                            "Name": null
+                                        }
+                                    ]
+                                }
+                            ]
+                        },
+                        {
+                            "Caption": "Gripper",
+                            "Children": []
+                        },
+                        {
+                            "Caption": "Oven Door",
+                            "Children": []
+                        },
+                        {
+                            "Caption": "Drop Off Sensor",
+                            "Children": []
+                        }
+                    ]
+                },
+                {
+                    "Caption": "Glazing",
+                    "Children": [
+                        {
+                            "Caption": "Turntable",
+                            "Children": [
+                                {
+                                    "Caption": "accelleration",
+                                    "FieldJson": {
+                                        "DataType": 3,
+                                        "Order": 2,
+                                        "Value": {
+                                            "Unit": 0,
+                                            "UnitPrefix": 0,
+                                            "Value": null
+                                        }
+                                    },
+                                    "Name": null
+                                },
+                                {
+                                    "Caption": "deccelleration",
+                                    "FieldJson": {
+                                        "DataType": 3,
+                                        "Order": 3,
+                                        "Value": {
+                                            "Unit": 0,
+                                            "UnitPrefix": 0,
+                                            "Value": null
+                                        }
+                                    },
+                                    "Name": null
+                                },
+                                {
+                                    "Caption": "homePosition",
+                                    "FieldJson": {
+                                        "DataType": 2,
+                                        "Order": 9,
+                                        "Value": {
+                                            "Unit": 0,
+                                            "UnitPrefix": 0,
+                                            "Value": null
+                                        }
+                                    },
+                                    "Name": null
+                                },
+                                {
+                                    "Caption": "jerk",
+                                    "FieldJson": {
+                                        "DataType": 3,
+                                        "Order": 1,
+                                        "Value": {
+                                            "Unit": 0,
+                                            "UnitPrefix": 0,
+                                            "Value": null
+                                        }
+                                    },
+                                    "Name": null
+                                },
+                                {
+                                    "Caption": "lowerPositioningLimit",
+                                    "FieldJson": {
+                                        "DataType": 2,
+                                        "Order": 6,
+                                        "Value": {
+                                            "Unit": 0,
+                                            "UnitPrefix": 0,
+                                            "Value": null
+                                        }
+                                    },
+                                    "Name": null
+                                },
+                                {
+                                    "Caption": "maxVelocity",
+                                    "FieldJson": {
+                                        "DataType": 6,
+                                        "Order": 7,
+                                        "Value": {
+                                            "Unit": 0,
+                                            "UnitPrefix": 0,
+                                            "Value": null
+                                        }
+                                    },
+                                    "Name": null
+                                },
+                                {
+                                    "Caption": "stopDecelleration",
+                                    "FieldJson": {
+                                        "DataType": 3,
+                                        "Order": 10,
+                                        "Value": {
+                                            "Unit": 0,
+                                            "UnitPrefix": 0,
+                                            "Value": null
+                                        }
+                                    },
+                                    "Name": null
+                                },
+                                {
+                                    "Caption": "stopJerk",
+                                    "FieldJson": {
+                                        "DataType": 3,
+                                        "Order": 11,
+                                        "Value": {
+                                            "Unit": 0,
+                                            "UnitPrefix": 0,
+                                            "Value": null
+                                        }
+                                    },
+                                    "Name": null
+                                },
+                                {
+                                    "Caption": "upperPositioningLimit",
+                                    "FieldJson": {
+                                        "DataType": 2,
+                                        "Order": 5,
+                                        "Value": {
+                                            "Unit": 0,
+                                            "UnitPrefix": 0,
+                                            "Value": null
+                                        }
+                                    },
+                                    "Name": null
+                                },
+                                {
+                                    "Caption": "velocity",
+                                    "FieldJson": {
+                                        "DataType": 6,
+                                        "Order": 4,
+                                        "Value": {
+                                            "Unit": 0,
+                                            "UnitPrefix": 0,
+                                            "Value": null
+                                        }
+                                    },
+                                    "Name": null
+                                }
+                            ]
+                        },
+                        {
+                            "Caption": "Drop Off Sensor",
+                            "Children": []
+                        },
+                        {
+                            "Caption": "Exit Sensor",
+                            "Children": []
+                        },
+                        {
+                            "Caption": "Topping Sensor",
+                            "Children": []
+                        },
+                        {
+                            "Caption": "Glazing Sensor",
+                            "Children": []
+                        },
+                        {
+                            "Caption": "Pusher",
+                            "Children": []
+                        },
+                        {
+                            "Caption": "Cream Brusher",
+                            "Children": []
+                        },
+                        {
+                            "Caption": "Topping Dropper",
+                            "Children": []
+                        }
+                    ]
+                },
+                {
+                    "Caption": "Queue",
+                    "Children": [
+                        {
+                            "Caption": "Conveyor",
+                            "Children": []
+                        },
+                        {
+                            "Caption": "Stopper",
+                            "Children": []
+                        },
+                        {
+                            "Caption": "Entry Sensor",
+                            "Children": []
+                        },
+                        {
+                            "Caption": "Stopper Sensor",
+                            "Children": []
+                        }
+                    ]
+                },
+                {
+                    "Caption": "Distribution",
+                    "Children": [
+                        {
+                            "Caption": "Conveyor",
+                            "Children": []
+                        },
+                        {
+                            "Caption": "Entry Sensor",
+                            "Children": []
+                        },
+                        {
+                            "Caption": "Camera Stopper",
+                            "Children": []
+                        },
+                        {
+                            "Caption": "Camera Sensor",
+                            "Children": []
+                        },
+                        {
+                            "Caption": "Croco 1",
+                            "Children": [
+                                {
+                                    "Caption": "Conveyor",
+                                    "Children": []
+                                },
+                                {
+                                    "Caption": "Conveyor Sensor",
+                                    "Children": []
+                                },
+                                {
+                                    "Caption": "Lift Transfer Unit",
+                                    "Children": [
+                                        {
+                                            "Caption": "",
+                                            "Children": []
+                                        }
+                                    ]
+                                }
+                            ]
+                        },
+                        {
+                            "Caption": "Croco 2",
+                            "Children": [
+                                {
+                                    "Caption": "Conveyor",
+                                    "Children": []
+                                },
+                                {
+                                    "Caption": "Conveyor Sensor",
+                                    "Children": []
+                                },
+                                {
+                                    "Caption": "Lift Transfer Unit",
+                                    "Children": [
+                                        {
+                                            "Caption": "",
+                                            "Children": []
+                                        }
+                                    ]
+                                }
+                            ]
+                        },
+                        {
+                            "Caption": "Catapult",
+                            "Children": [
+                                {
+                                    "Caption": "Conveyor",
+                                    "Children": []
+                                },
+                                {
+                                    "Caption": "Conveyor Sensor",
+                                    "Children": []
+                                },
+                                {
+                                    "Caption": "Lift Transfer Unit",
+                                    "Children": [
+                                        {
+                                            "Caption": "",
+                                            "Children": []
+                                        }
+                                    ]
+                                }
+                            ]
+                        },
+                        {
+                            "Caption": "Exit Sensor",
+                            "Children": []
+                        },
+                        {
+                            "Caption": "",
+                            "Children": []
+                        }
+                    ]
+                }
+            ]
+        }
+    ]
+}

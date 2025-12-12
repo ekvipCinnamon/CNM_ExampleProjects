@@ -1,0 +1,13 @@
+<div id="Desktop" data-tchmi-type="TcHmi.Controls.System.TcHmiView" data-tchmi-top="0" data-tchmi-left="0" data-tchmi-width-mode="Content" data-tchmi-min-width="100" data-tchmi-min-width-unit="%" data-tchmi-height-mode="Content" data-tchmi-min-height="100" data-tchmi-min-height-unit="%" data-tchmi-creator-viewport-width="1024" data-tchmi-creator-viewport-height="768">
+  <div id="ViewDesktopBeckhoffLogo" data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiImage" data-tchmi-src="Images/Beckhoff_Logo.svg" data-tchmi-left="20" data-tchmi-top="20" data-tchmi-width="194" data-tchmi-height="57">
+
+  </div>
+<div id="NodeTree_1" data-tchmi-type="TcHmi.Controls.CNM_UIControls.NodeTree" data-tchmi-height="691" data-tchmi-height-unit="px" data-tchmi-left="0" data-tchmi-left-unit="px" data-tchmi-top="77" data-tchmi-top-unit="px" data-tchmi-width="874" data-tchmi-width-unit="px">
+</div>
+<div id="ModeControlBar_1" data-tchmi-type="TcHmi.Controls.CNM_UIControls.ModeControlBar" control-button-symbol="%s%ADS.PLC1.MAIN.hmi::buttons%/s%" hmi-symbol="%s%ADS.PLC1.MAIN.hmi%/s%" mode-enum-symbol="%s%ADS.PLC1.MAIN.mode%/s%" data-tchmi-height="691" data-tchmi-height-unit="px" data-tchmi-left="874" data-tchmi-left-unit="px" data-tchmi-top="77" data-tchmi-top-unit="px" data-tchmi-width="150" data-tchmi-width-unit="px">
+<script data-tchmi-target-attribute="mode-enum-symbol" type="application/json">
+0
+</script>
+
+</div>
+</div>

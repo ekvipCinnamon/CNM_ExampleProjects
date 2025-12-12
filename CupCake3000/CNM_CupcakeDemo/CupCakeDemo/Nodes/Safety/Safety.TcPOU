@@ -1,0 +1,115 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1">
+  <POU Name="Safety" Id="{1aa0388f-53ab-4145-8e2e-84f58f9ac79f}" SpecialFunc="None">
+    <Declaration><![CDATA[(* 
+## Short Summary
+
+This is an example for a safety monitoring class. By extending the `AbstractSafetyReleaseDistributor` 
+class a subsciber mechanism is already implemented. The 'SafetyIsOk' property needs to be implemented. 
+The abstract class calls the property cyclically and automatically switches all subscribers on or off depending on the current state.
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2024 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+
+*)
+
+FUNCTION_BLOCK Safety EXTENDS CNM_OpModeHandling.AbstractSafetyReleaseDistributor
+VAR
+	DI_EStopIsPressed AT %I* :BOOL;
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[]]></ST>
+    </Implementation>
+    <Property Name="className" Id="{b5f45ca4-8978-4dfc-958f-9555b8c662bc}">
+      <Declaration><![CDATA[(*
+
+## Short Summary
+
+This abstract property returns the class name of the concrete object, 
+which is useful for logging/debugging purpose.
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2022 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+
+*)
+PROPERTY className : CNM_AbstractObject.ClassName
+]]></Declaration>
+      <Get Name="Get" Id="{386591e0-64c6-4f19-8a97-73fc117f3f38}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[className := 'Safety';]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Property Name="SafetyIsOk" Id="{ede4cd36-3c0b-425c-8579-465981ed5c76}">
+      <Declaration><![CDATA[(*
+
+## Short Summary
+
+This poperty indicates that all safety conditions to run th system are met.
+It has to be implemented with a safetyflag or a logic that evaluates the safety state.
+It will be called cyclically.
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2025 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+
+*)
+PROPERTY SafetyIsOk : BOOL
+]]></Declaration>
+      <Get Name="Get" Id="{8a291578-a53c-4157-aff1-3a9ca9131b02}">
+        <Declaration><![CDATA[(*
+	As we don't have much safety features in the simulation, the only signal we monitor is the emergency stop.
+	We have it deleayed to ensure the simulation can connect and all nodes are initialized.
+	
+	Other example signals one could check here:
+	- safety doors closed
+	- light curtains ok
+	- safety heartbeat ok
+	- temperature of hot surfaces
+*)
+
+{info 'automatic safety monitoring: if this property getter returns false, the whole machine will be disabled!'}
+
+VAR_INST
+	startUpPhase :Tc2_Standard.TON;
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[startUpPhase(IN := NOT THIS^.DI_EStopIsPressed, PT := T#500MS);
+SafetyIsOk := startUpPhase.Q;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+  </POU>
+</TcPlcObject>

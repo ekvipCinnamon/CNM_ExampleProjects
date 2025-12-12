@@ -1,0 +1,28 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1">
+  <DUT Name="DigitalSensorSettings" Id="{7a83b2a1-334f-4c5e-80dc-00c47b5e2f2a}">
+    <Declaration><![CDATA[(*
+## Short Summary
+
+A structure that provides configuration parameters for the sensor class.
+
+.. <legal notes>
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2025 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+.. </legal notes>
+*)
+
+TYPE DigitalSensorSettings :
+STRUCT
+	debounceTime :TIME := T#100MS;
+	inverted :BOOL := FALSE;
+	abortOnTimeout :BOOL := FALSE;
+END_STRUCT
+END_TYPE
+]]></Declaration>
+  </DUT>
+</TcPlcObject>

@@ -1,0 +1,62 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1">
+  <POU Name="AbstractDriveMonitor" Id="{72c6f9da-2f4a-40fa-8083-23655d5930f9}" SpecialFunc="None">
+    <Declaration><![CDATA[FUNCTION_BLOCK ABSTRACT AbstractDriveMonitor EXTENDS CNM_AbstractObject.Object IMPLEMENTS IDriveMonitoring
+VAR_INPUT
+END_VAR
+VAR_OUTPUT
+END_VAR
+VAR
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[]]></ST>
+    </Implementation>
+    <Property Name="className" Id="{7fbd55bb-a344-4ca3-b869-0e2a38925995}">
+      <Declaration><![CDATA[(*
+
+short summary
+=================
+This abstract property returns the class name of the concrete object, 
+which is useful for logging/debugging purpose.
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2022 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+
+*)
+PROPERTY className : CNM_AbstractObject.ClassName
+]]></Declaration>
+      <Get Name="Get" Id="{7f238a77-d3f6-4a84-8522-2de43e2c2fa1}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[className := 'DemoDevices.AbstractDriveMonitor';]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Method Name="monitor" Id="{fe8e566b-f4ba-4589-8048-44e6486fbc89}">
+      <Declaration><![CDATA[METHOD monitor : CNM_ReturnTypes.SingleExecutionState
+VAR_INPUT
+	drive :IDrive;
+END_VAR
+VAR_OUTPUT
+	inHomePos	:BOOL;
+	inPermittdRange		:BOOL;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[]]></ST>
+      </Implementation>
+    </Method>
+  </POU>
+</TcPlcObject>

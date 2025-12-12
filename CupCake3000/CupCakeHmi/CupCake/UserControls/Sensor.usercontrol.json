@@ -1,0 +1,24 @@
+{
+  "parameters": [
+    {
+      "allowSymbolExpressionsInObject": false,
+      "requiredOnCompile": false,
+      "bindable": true,
+      "propertySetterName": "setHmiConnector",
+      "propertyGetterName": "getHmiConnector",
+      "refTo": "",
+      "name": "data-tchmi-hmiconnector",
+      "displayName": "hmiConnector",
+      "visible": true,
+      "type": "tchmi:project#/definitions/PLC1.CNM_CupcakeDevices.DigitalSensorHmiStruct",
+      "category": "",
+      "description": "",
+      "readOnly": false,
+      "heritable": true,
+      "propertyName": "hmiConnector"
+    }
+  ],
+  "virtualRights": [],
+  "$schema": "./../Packages/Beckhoff.TwinCAT.HMI.Framework.14.3.178/runtimes/native1.12-tchmi/Schema/UserControlConfig.Schema.json",
+  "description": ""
+}

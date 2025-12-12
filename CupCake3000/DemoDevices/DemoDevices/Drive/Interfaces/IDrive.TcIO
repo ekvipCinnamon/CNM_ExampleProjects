@@ -1,0 +1,362 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1">
+  <Itf Name="IDrive" Id="{e11de6ee-a0cb-4179-adfb-716874fe9a9c}">
+    <Declaration><![CDATA[(* 
+## short summary
+
+This is a exemplary device interface for a drive.  
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2025 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+
+*)
+
+INTERFACE IDrive
+]]></Declaration>
+    <Property Name="commands" Id="{4a121e8f-c3c1-4d2f-b90c-68ca23d39b18}">
+      <Declaration><![CDATA[(* 
+## short summary
+
+This property returns the avaliable commands as a fluent interface.
+
+### example usage
+
+- call it directly:
+´´´
+myDrive.commands.moveAbsoulte(myTargetPosition).executeCommand(execute := true);
+´´´
+
+- using the cycleManager:
+´´´
+cycleManager.executeCommand(myDrive.commands.moveAbsoulte(myTargetPosition)); 
+´´´
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2025 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+
+*)
+
+PROPERTY commands :IDriveCommands
+]]></Declaration>
+      <Get Name="Get" Id="{42d4c662-df18-46cc-aa56-06bee1c1b256}">
+        <Declaration><![CDATA[]]></Declaration>
+      </Get>
+    </Property>
+    <Property Name="currentPosition" Id="{69a2155b-b6ba-4378-951c-fea6c03f4fee}">
+      <Declaration><![CDATA[(* 
+## short summary
+
+This property returns the current position if the drive.
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2025 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+
+*)
+
+PROPERTY currentPosition :LREAL
+]]></Declaration>
+      <Get Name="Get" Id="{731dddc2-1749-4ea6-bbd0-55eb9044a1fd}">
+        <Declaration><![CDATA[]]></Declaration>
+      </Get>
+    </Property>
+    <Property Name="monitoring" Id="{1251e160-1529-47b1-998d-56dbd442798e}">
+      <Declaration><![CDATA[(* 
+## short summary
+
+This property can be used to inject a custam drive monitoring. The monitoring checks e.g. if a drive is in base position. 
+If no custom monitoring is used, a default monitoring will be used.
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2025 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+
+*)
+
+PROPERTY monitoring :IDriveMonitoring
+]]></Declaration>
+      <Set Name="Set" Id="{bc429870-6744-4ff0-8d1e-e69035c7796e}">
+        <Declaration><![CDATA[]]></Declaration>
+      </Set>
+    </Property>
+    <Method Name="moveRelative" Id="{14b41924-0ea9-461b-ada7-76be55b96b8a}">
+      <Declaration><![CDATA[(* 
+## short summary
+
+This method move the drive relative from its current position for a given distance. The directions is defined by the sign of the distance.
+
+### example usage
+
+- stand alone usage:
+´´´
+INITIALIZE_MOVEMENT:
+	moveDistance.value := 10.0;
+	moveDistance.prefix := CNM_RecipeHandling.MetricPrefixes.MILLI;
+	moveDistance.unit := CNM_RecipeHandling.LengthUnit.METER;
+	myDrive.moveRelative(execute := FALSE, distance := moveDistance);
+	step := WAIT_MOVE_SUCCESS;
+WAIT_MOVE_SUCCESS:
+  	IF (myDrive.moveRelative(execute := FALSE, distance := moveDistance) = CNM_ReturnTypes.SingleExecutionState.SUCCESS) THEN
+		step := MOVE_DONE;
+	END_IF
+´´´
+
+- usage with cycleManager:
+´´´
+MOVE_RELATIVE:
+	moveDistance.value := 10.0;
+	moveDistance.prefix := CNM_RecipeHandling.MetricPrefixes.MILLI;
+	moveDistance.unit := CNM_RecipeHandling.LengthUnit.METER;
+	cycleManager.evalueate(
+		myDrive.moveRelative( execute := cycleManager.executeStep, distance := moveDistance)
+	);
+´´´
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2025 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+
+*)
+
+METHOD moveRelative :CNM_ReturnTypes.SingleExecutionState
+VAR_INPUT
+	execute :BOOL;
+	distance :CNM_RecipeHandling.Length;
+END_VAR
+]]></Declaration>
+    </Method>
+    <Method Name="moveToAbsolute" Id="{51baf2b1-21c1-48cf-bfbb-c656ee9bf89d}">
+      <Declaration><![CDATA[(* 
+## short summary
+
+This method move the drive relative from its current position for a given distance. The directions is defined by the sign of the distance.
+
+### example usage
+
+- stand alone usage:
+´´´
+INITIALIZE_MOVEMENT:
+	moveTarget.value := 10.0;
+	moveTarget.prefix := CNM_RecipeHandling.MetricPrefixes.MILLI;
+	moveTarget.unit := CNM_RecipeHandling.LengthUnit.METER;
+	myDrive.moveToAbsolute(execute := FALSE, position := moveTarget);
+	step := WAIT_MOVE_SUCCESS;
+WAIT_MOVE_SUCCESS:
+  	IF (myDrive.moveToAbsolute(execute := FALSE, position := moveTarget) = CNM_ReturnTypes.SingleExecutionState.SUCCESS) THEN
+		step := MOVE_DONE;
+	END_IF
+´´´
+
+- usage with cycleManager:
+´´´
+MOVE_RELATIVE:
+	moveTarget.value := 10.0;
+	moveTarget.prefix := CNM_RecipeHandling.MetricPrefixes.MILLI;
+	moveTarget.unit := CNM_RecipeHandling.LengthUnit.METER;
+	cycleManager.evalueate(
+		myDrive.moveToAbsolute( execute := cycleManager.executeStep, position := moveTarget)
+	);
+´´´
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2025 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+
+*)
+
+METHOD moveToAbsolute :CNM_ReturnTypes.SingleExecutionState
+VAR_INPUT
+	execute :BOOL;
+	position :CNM_RecipeHandling.Length;
+END_VAR
+]]></Declaration>
+    </Method>
+    <Property Name="parameters" Id="{a54711ae-623e-4c2e-8e5d-1a4fbc4546ec}">
+      <Declaration><![CDATA[(* 
+## short summary
+
+The drive parameter struct. Returns a reference to ensure access to the members of the internal parameter struct.
+ 
+### example
+´´´
+myDrive.moveToAbsoulute(execute := TRUE, position := myDrive.parameters.homePosition;
+myDrive.setVelocity(myDrive.parameters.velocity);
+myDrive.parameters.velocity.value := 1000.0;
+´´´
+
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2025 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+
+*)
+PROPERTY parameters :REFERENCE TO DriveSettings
+]]></Declaration>
+      <Get Name="Get" Id="{bf1fb76f-042b-427a-a02b-c3cd8da466a4}">
+        <Declaration><![CDATA[]]></Declaration>
+      </Get>
+    </Property>
+    <Method Name="setAcceleration" Id="{ae52b65b-95f4-4180-ae3b-d5dd2578fd67}">
+      <Declaration><![CDATA[(* 
+## short summary
+
+This method sets the used acceleration for the Drive.   
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2025 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+
+*)
+
+METHOD setAcceleration
+VAR_INPUT
+	acceleration :CNM_RecipeHandling.MetricParameter;
+END_VAR
+]]></Declaration>
+    </Method>
+    <Method Name="setDeceleration" Id="{d5256b22-c718-4e45-856b-944631f82bdc}">
+      <Declaration><![CDATA[(* 
+## short summary
+
+This method sets the deceleration for the Drive.
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2025 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+
+*)
+
+METHOD setDeceleration
+VAR_INPUT
+	deceleration :CNM_RecipeHandling.MetricParameter;
+END_VAR
+]]></Declaration>
+    </Method>
+    <Method Name="setJerk" Id="{b2e1d398-9985-4c7f-955b-b722f9049bc3}">
+      <Declaration><![CDATA[(* 
+## short summary
+
+This method sets the jerk for the Drive.
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2025 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+
+*)
+
+METHOD setJerk
+VAR_INPUT
+	jerk :CNM_RecipeHandling.MetricParameter;
+END_VAR
+]]></Declaration>
+    </Method>
+    <Method Name="setVelocity" Id="{2294d41b-383d-473e-aaee-eb3c791fae7a}">
+      <Declaration><![CDATA[(* 
+## short summary
+
+This method sets the velocity for the Drive.   
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2025 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+
+*)
+
+METHOD setVelocity
+VAR_INPUT
+	velocity :CNM_RecipeHandling.Velocity;
+END_VAR
+]]></Declaration>
+    </Method>
+  </Itf>
+</TcPlcObject>

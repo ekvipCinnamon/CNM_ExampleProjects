@@ -1,0 +1,61 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1">
+  <POU Name="DefaultDriveMonitor" Id="{ebc7d825-5f7b-49e3-ba97-b78d7012fe7b}" SpecialFunc="None">
+    <Declaration><![CDATA[FUNCTION_BLOCK DefaultDriveMonitor EXTENDS AbstractDriveMonitor
+
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[]]></ST>
+    </Implementation>
+    <Property Name="className" Id="{ac9fa147-9735-48ae-a216-919516b85d5a}">
+      <Declaration><![CDATA[(*
+
+short summary
+=================
+This abstract property returns the class name of the concrete object, 
+which is useful for logging/debugging purpose.
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2022 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+
+*)
+PROPERTY className : CNM_AbstractObject.ClassName
+]]></Declaration>
+      <Get Name="Get" Id="{0ecd072a-3e5c-4413-9abd-0896577cc1a2}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[className := 'DemoDevices.DefaultDriveMonitor';
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Method Name="monitor" Id="{9f7a07ed-0a7a-46c3-90fa-5e82dc9a9483}">
+      <Declaration><![CDATA[METHOD monitor : CNM_ReturnTypes.SingleExecutionState
+VAR_INPUT
+	drive :IDrive;
+END_VAR
+VAR_OUTPUT
+	inHomePos	:BOOL;
+	inPermittdRange		:BOOL;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[inHomePos := IsInPosition(drive.parameters.homePosition.value, drive.currentPosition, drive.parameters.inPositionWindow);
+inPermittdRange := (drive.currentPosition <= drive.parameters.upperPositioningLimit.value) AND_THEN (drive.currentPosition >= drive.parameters.lowerPositioningLimit.value);
+
+]]></ST>
+      </Implementation>
+    </Method>
+  </POU>
+</TcPlcObject>

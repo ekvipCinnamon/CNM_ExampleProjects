@@ -1,0 +1,547 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1">
+  <POU Name="DigitalSensor" Id="{7ea458cc-221b-4f48-8c9c-e564f52dee9f}" SpecialFunc="None">
+    <Declaration><![CDATA[(* 
+short summary
+=================
+This is a device class a digital sensor. It can be inverted and debounced via the configuration.  
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2025 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+
+*)
+
+FUNCTION_BLOCK DigitalSensor EXTENDS CNM_OpModeHandler.AbstractCyclicNode IMPLEMENTS IDigitalSensor
+VAR
+	DI_SensorSignal AT%I* :BOOL;
+	sensorCommands :DigitalSensorCommands;
+	settings :DigitalSensorSettings;
+	debounceTimer :ExtendedTon(enable0seconds := TRUE);
+	sensorValue :BOOL;
+	timeoutError :CNM_ConcreteMessages.TcError(
+		event := Global.TC_EVENTS.DigitalSensorEvents.timeOut,
+		injectedService := THIS^.messageService
+	);
+	hmiControl :DigitalSensorHmiStruct;
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[]]></ST>
+    </Implementation>
+    <Folder Name="private" Id="{4a378224-2a75-4e8d-a251-7314d992df3d}" />
+    <Property Name="className" Id="{a093da7a-a327-466a-b41d-07208e1e320c}">
+      <Declaration><![CDATA[(*
+
+short summary
+=================
+This abstract property returns the class name of the concrete object, 
+which is useful for logging/debugging purpose.
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2022 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+
+*)
+PROPERTY className :CNM_AbstractObject.ClassName
+]]></Declaration>
+      <Get Name="Get" Id="{56533de1-9399-430f-90f1-b4a26fa42089}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[className := 'DigitalSensor';
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Property Name="commands" Id="{d7fa5b6d-d195-457f-8664-78035784c42a}">
+      <Declaration><![CDATA[(*
+## Short Summary
+
+This property returns an interface for sensor commands.  
+The commands can be used for the 'executeCommand' method of the cyclemanager and are fluently accessable.
+
+## example
+1. run it manually 
+'''
+THIS^.mySensor.commands.waitFalse(T#5S).executeCommand(execute := TRUE);
+'''
+
+2. use it with the cycle manager
+'''
+cycleManager.executeCommand(THIS^.mySensor.commands.waitFalse(T#5S));
+'''
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2024 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+
+*)
+
+PROPERTY commands :IDigitalSensorCommands
+]]></Declaration>
+      <Get Name="Get" Id="{a613e1a7-145f-48d7-9dd8-66251ee3d188}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[commands := THIS^.sensorCommands;]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Method Name="disable" Id="{837cfe77-25f1-4526-af99-44943001b1ba}">
+      <Declaration><![CDATA[(* 
+## short summary
+
+This method disables a node (E.g. axes should be disabled). It can take mutliple cycles. It has to be implemented for every node/device.
+The execute input needs a rising edge to execute the method.
+If there is nothing to disable, just return a 'SUCCESS' state.
+
+This method is called automatically by the operation mode handler.
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2024 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+
+*)
+METHOD disable : CNM_ReturnTypes.SingleExecutionState
+VAR_INPUT
+	execute	: BOOL;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[disable := CNM_ReturnTypes.SingleExecutionState.SUCCESS;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="enable" Id="{136b5c6c-af26-4abb-9f27-0ce38511a27d}">
+      <Declaration><![CDATA[(* 
+## short summary
+
+This method enables a node. It can take mutliple cycles. It has to be implemented for every node/device.
+The intention is to enable devices here, e.g. axes, laser, dispenser etc.
+The execute input needs a rising edge to execute the method.
+If there is nothing to enable, just return a 'SUCCESS' state.
+
+This method is called automatically by the operation mode handler.
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2024 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+
+*)
+METHOD enable : CNM_ReturnTypes.SingleExecutionState
+VAR_INPUT
+	execute	: BOOL;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[enable := CNM_ReturnTypes.SingleExecutionState.SUCCESS;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="FB_init" Id="{a600d72e-759f-4f13-90c6-c7a16f86a5dc}">
+      <Declaration><![CDATA[(*
+
+## short summary
+
+The constructor ``FB_init`` is needed to create an unique hash code.
+The hash code is a pseudo random number create with a xorshift_ algorithm.
+It can be overwritten on derivations, because it will be called implicit, ``SUPER^.FB_init()`` is not required.
+For more information check: `Behavoir with derived function blocks`_
+
+.. _Behavoir with derived function blocks: https://infosys.beckhoff.com/content/1033/tc3_plc_intro/5482088715.html?id=6983869892358031022
+.. _xorshift: https://en.wikipedia.org/wiki/Xorshift
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2022 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+
+parameters
+=================
+
+*)
+METHOD FB_init : BOOL
+VAR_INPUT
+	(* if TRUE, the retain variables are initialized (warm start / cold start)*)
+	bInitRetains	: BOOL;
+	(* if TRUE, the instance afterwards gets moved into the copy code (online change) *)
+	bInCopyCode	: BOOL;
+	parentNode  :CNM_OpModeHandler.INodeInitialization; 
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[THIS^.sensorCommands.setSensor(THIS^);
+THIS^.hmiInfo.template := 'DigitalSensor';
+
+]]></ST>
+      </Implementation>
+    </Method>
+    <Property Name="free" Id="{442ae516-7a86-451d-8c81-6f9b72e01352}">
+      <Declaration><![CDATA[(* 
+## short summary
+
+This property is true, when the sensor doesn't detect anything.
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2025 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+
+*)
+
+PROPERTY free :BOOL]]></Declaration>
+      <Get Name="Get" Id="{0cc9077d-ca95-484d-9479-0a9bf26c23e5}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[free := NOT THIS^.sensorValue;]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Method Name="initialize" Id="{0a5ebbb9-4079-4b7d-84e8-608dc5717284}">
+      <Declaration><![CDATA[(* 
+## short summary
+
+This method contains instructions and sequences for the init mode. 
+This mode is intended for initializing a machine, e.g. loading product type data from recipes, establish a connection to global production systems (MES).
+If the node should do nothing, return a 'SUCCESS'.
+It should run until all initializations are done or the mode is stopped immedtiately or a stop request is raised (THIS^.modeControl.stopRequest). 
+This method is called automatically by the operation mode handler.
+
+.. attention: If this method returns the state 'ERROR', the operation mode handler automatically disables the whole machine! 
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2024 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+
+*)
+METHOD initialize : CNM_ReturnTypes.SingleExecutionState
+VAR_INPUT
+	execute	: BOOL;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[initialize := CNM_ReturnTypes.SingleExecutionState.SUCCESS;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Property Name="occupied" Id="{7c1a8402-dbb9-492a-8e83-b0cb3522196e}">
+      <Declaration><![CDATA[(* 
+## short summary
+
+This property is true, when the sensor detects something.
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2025 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+
+*)
+
+PROPERTY occupied :BOOL
+]]></Declaration>
+      <Get Name="Get" Id="{5aa98450-6e9a-45d8-9cf3-c3909358fe07}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[occupied := THIS^.sensorValue;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Method Name="run" Id="{5680d6d3-6259-4016-94a1-2bf3e4b14c5d}">
+      <Declaration><![CDATA[(* 
+## short summary
+
+This method will be called in every cycle for a node. It can be used to implement hardware drivers/measurements/monitoring.
+The returned state defines the overall state of the node. It should return BUSY when the node executes a command, otherwise SUCCESS( or IDLE if there is nothing to do). 
+(Simple monitoring is not a command an should return SUCCESS).  
+
+
+..attention: the returned SingleExecutionState will be evaluated cyclically wihtin the node tree. 
+In case a node returns an ERROR state, the whole machine will be disabled. 
+Return ERROR only for fatal or critical errors and handle other errors within the node.
+ 
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2025 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+	
+*)
+METHOD run : CNM_ReturnTypes.SingleExecutionState
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[THIS^.debounceTimer(
+		IN := THIS^.DI_SensorSignal AND NOT THIS^.settings.inverted,
+		PT := THIS^.settings.debounceTime,
+		Q => THIS^.sensorValue
+	);	
+	
+run := CNM_ReturnTypes.SingleExecutionState.SUCCESS;
+THIS^.isInHome := TRUE;
+THIS^.updateHmi();]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="stopImmediate" Id="{e33ad77c-800d-4a0e-87a6-3cc36e02c565}">
+      <Declaration><![CDATA[(* 
+## short summary
+
+This method executes stops all movements of a node. It has to be overwritten for every node. 
+E.g. axes should perform a quickstop, cylinders should be turned off, etc.
+If the node should do nothing, return a 'SUCCESS'.
+It should stop axes/cylinders/process (e.g. laser welding, dispensing) endless until the manual mode is stopped via stop request or immediate stop.
+This method is called automatically by the operation mode handler before disabling the machine or if the operator selects an immediate stop.
+
+.. attention: If this method returns the state 'ERROR', the operation mode handler automatically disables the whole machine! 
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2024 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+
+*)
+METHOD stopImmediate : CNM_ReturnTypes.SingleExecutionState
+VAR_INPUT
+	execute	: BOOL;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[stopImmediate := CNM_ReturnTypes.SingleExecutionState.SUCCESS;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="updateHmi" Id="{054a0c6d-48b9-4fd0-a347-d27a3d1ef029}" FolderPath="private\">
+      <Declaration><![CDATA[METHOD PRIVATE updateHmi
+VAR_INPUT
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[THIS^.hmiControl.debouncedInput := THIS^.debounceTimer.Q;
+THIS^.hmiControl.rawInput := THIS^.DI_SensorSignal;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="waitSensorFree" Id="{76e4daf5-8e0d-46ee-b230-628867cfb31e}">
+      <Declaration><![CDATA[(* 
+## short summary
+
+This method can be used to check if a sensor gets inactive within a given maximum time. A rising edge of the execute input restarts the timer.
+If the sensor input becomes false within the given time, the state will be SUCCESS.  
+In case of a timeout, the method returns ERROR if the option abortOnError in the settings was set. Otherwise it stays busy and throws an error internally.
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2025 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+
+*)
+
+METHOD waitSensorFree :CNM_ReturnTypes.SingleExecutionState
+VAR_INPUT
+	(* flag to (re-)start the timer  *)
+	execute :BOOL;
+	(* the maximum wait time (if 0, the method will return SUCCESS immediatly) *)
+	maxWaitTime :TIME;
+END_VAR
+VAR_INST
+	waitTimer :ExtendedTon(enable0seconds := TRUE);
+	cycleManager :CNM_CycleManager.SimpleCycleManager;
+END_VAR
+VAR CONSTANT
+	START_TIMER :DINT := CNM_ReturnTypes.DefaultSteps.STEP.INIT + 1;
+	WAIT :DINT := START_TIMER + 1;
+	HANDLE_TIMEOUT :DINT := WAIT + 1;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[cycleManager(execute := execute);
+CASE cycleManager.step.current OF
+CNM_ReturnTypes.DefaultSteps.STEP.INIT:
+	waitTimer(IN := FALSE, PT := maxWaitTime);
+	cycleManager.proceed();
+START_TIMER:
+	waitTimer(IN := TRUE, PT := maxWaitTime);
+	IF THIS^.free THEN
+		cycleManager.proceedWith(step := CNM_ReturnTypes.DefaultSteps.STEP.SUCCESS);
+	ELSIF waitTimer.Q THEN
+		THIS^.timeoutError.arguments.AddBool(FALSE);
+		IF THIS^.settings.abortOnTimeout THEN
+			THIS^.timeoutError.throw();
+			cycleManager.proceedWith(CNM_ReturnTypes.DefaultSteps.STEP.ERROR);
+		ELSE
+			cycleManager.evaluate(state := CNM_ReturnTypes.SingleExecutionState.ERROR, errorStep := HANDLE_TIMEOUT);
+		END_IF
+	END_IF
+HANDLE_TIMEOUT:
+	waitTimer(IN := FALSE, PT := maxWaitTime);
+	cycleManager.handle(THIS^.timeoutError);
+
+END_CASE
+
+waitSensorFree := cycleManager.state;]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="waitSensorOccupied" Id="{cd04df36-9f5c-4b6f-8709-3cfc66efe114}">
+      <Declaration><![CDATA[(* 
+## short summary
+
+This method can be used to check a sensor within a given maximum time. A rising edge of the execute input restarts the timer.
+If the sensor input becomes true within the given time, the state will be SUCCESS.
+In case of a timeout, the method returns ERROR if the option abortOnError in the settings was set. Otherwise it stays busy and throws an error internally.
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2025 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+
+*)
+
+METHOD waitSensorOccupied :CNM_ReturnTypes.SingleExecutionState
+VAR_INPUT
+	(* flag to (re-)start the timer  *)
+	execute :BOOL;
+	(* the maximum wait time (if 0, the method will return SUCCESS immediatly) *)
+	maxWaitTime :TIME;
+END_VAR
+
+VAR_INST
+	waitTimer :ExtendedTon(enable0seconds := TRUE);
+	cycleManager :CNM_CycleManager.SimpleCycleManager;
+END_VAR
+VAR CONSTANT
+	START_TIMER :DINT := CNM_ReturnTypes.DefaultSteps.STEP.INIT + 1;
+	HANDLE_TIMEOUT :DINT := START_TIMER + 1;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[cycleManager(execute := execute);
+CASE cycleManager.step.current OF
+CNM_ReturnTypes.DefaultSteps.STEP.INIT:
+	waitTimer(IN := FALSE, PT := maxWaitTime);
+	cycleManager.proceed();
+START_TIMER:
+	waitTimer(IN := TRUE, PT := maxWaitTime);
+	IF THIS^.occupied THEN
+		cycleManager.proceedWith(step := CNM_ReturnTypes.DefaultSteps.STEP.SUCCESS);
+	ELSIF waitTimer.Q THEN
+		THIS^.timeoutError.arguments.AddBool(TRUE);
+		IF THIS^.settings.abortOnTimeout THEN
+			THIS^.timeoutError.throw();
+			cycleManager.proceedWith(CNM_ReturnTypes.DefaultSteps.STEP.ERROR);
+		ELSE
+			cycleManager.evaluate(state := CNM_ReturnTypes.SingleExecutionState.ERROR, errorStep := HANDLE_TIMEOUT);
+		END_IF
+	END_IF
+HANDLE_TIMEOUT:
+	waitTimer(IN := FALSE, PT := maxWaitTime);
+	cycleManager.handle(THIS^.timeoutError);
+END_CASE
+waitSensorOccupied := cycleManager.state;
+]]></ST>
+      </Implementation>
+    </Method>
+  </POU>
+</TcPlcObject>

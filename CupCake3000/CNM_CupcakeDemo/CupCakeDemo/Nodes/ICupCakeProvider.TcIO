@@ -1,0 +1,55 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1">
+  <Itf Name="ICupCakeProvider" Id="{097d0d91-549a-4a62-98fb-cedbb209489d}">
+    <Declaration><![CDATA[(* 
+
+## Short Summary
+
+An interface that can be used to chain function units so they can request cupcakes from each other.
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2025 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+
+*)
+
+INTERFACE ICupCakeProvider EXTENDS CNM_AbstractObject.IObject
+]]></Declaration>
+    <Method Name="requestDrop" Id="{232098d1-7bb7-44e6-b227-269aef17216c}">
+      <Declaration><![CDATA[(* 
+
+## Short Summary
+
+This method can be used to request a cupcake from a previous unit.
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2025 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+
+*)
+
+METHOD requestDrop : CNM_ReturnTypes.SingleExecutionState
+VAR_INPUT
+	execute :BOOL;
+END_VAR
+
+]]></Declaration>
+    </Method>
+  </Itf>
+</TcPlcObject>

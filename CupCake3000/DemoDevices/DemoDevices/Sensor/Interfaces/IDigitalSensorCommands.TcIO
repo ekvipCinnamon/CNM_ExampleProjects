@@ -1,0 +1,82 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1">
+  <Itf Name="IDigitalSensorCommands" Id="{dcc68f8b-0abf-4235-8c32-8da907ba2a6f}">
+    <Declaration><![CDATA[(*
+## Short Summary
+
+This is an example interface for sensor commands. It provides the commands 'waitTrue' and 'waitFalse' as methods.
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2025 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+
+*)
+
+INTERFACE IDigitalSensorCommands
+]]></Declaration>
+    <Method Name="waitFalse" Id="{3ea42ae8-12a0-47b6-b25b-e72f17acc325}">
+      <Declaration><![CDATA[(* 
+## short summary
+
+This command can be used to check if a sensor gets inactive within a given maximum time. A rising edge of the execute input restarts the timer.
+If the sensor input becomes false within the given time, the state will be SUCCESS.
+In case of a timeout, the commands state will be ERROR if the option abortOnError in the settings was set. Otherwise it stays busy and throws an error internally.
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2025 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+
+*)
+
+METHOD waitFalse : CNM_CommandInterfaces.ICommand
+VAR_INPUT
+	maximumTime :TIME;
+END_VAR
+]]></Declaration>
+    </Method>
+    <Method Name="waitTrue" Id="{2c76cc62-c537-42d7-84f0-232078f57889}">
+      <Declaration><![CDATA[(* 
+## short summary
+
+This command can be used to check a sensor within a given maximum time. A rising edge of the execute input restarts the timer.
+If the sensor input becomes true within the given time, the state will be SUCCESS.
+In case of a timeout, the commands state will be ERROR if the option abortOnError in the settings was set. Otherwise it stays busy and throws an error internally.
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2025 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+
+*)
+
+METHOD waitTrue :CNM_CommandInterfaces.ICommand
+VAR_INPUT
+	maximumTime :TIME;
+END_VAR
+]]></Declaration>
+    </Method>
+  </Itf>
+</TcPlcObject>

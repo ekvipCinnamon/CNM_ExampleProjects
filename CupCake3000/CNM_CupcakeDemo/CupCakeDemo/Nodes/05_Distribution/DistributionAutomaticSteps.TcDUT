@@ -1,0 +1,19 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1">
+  <DUT Name="DistributionAutomaticSteps" Id="{3d397750-9ac6-4a59-9dde-afba2ea9d682}">
+    <Declaration><![CDATA[{attribute 'qualified_only'}
+{attribute 'strict'}
+{attribute 'to_string'}
+TYPE DistributionAutomaticSteps :
+(
+	WAIT_FOR_CUPCAKE := CNM_ReturnTypes.DefaultSteps.STEP.INIT + 1,
+	CHECK_TYPE,
+	SEND_TO_CROCO_ONE,
+	SEND_TO_CROCO_TWO,
+	SEND_TO_CATAPULT,
+	WAIT_TABLET_GONE
+) DINT;
+END_TYPE
+]]></Declaration>
+  </DUT>
+</TcPlcObject>

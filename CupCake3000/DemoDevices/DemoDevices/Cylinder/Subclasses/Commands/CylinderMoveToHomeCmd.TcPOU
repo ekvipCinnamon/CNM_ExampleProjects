@@ -1,0 +1,91 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1">
+  <POU Name="CylinderMoveToHomeCmd" Id="{b20d4b92-1996-4907-a303-f3b158f2b96c}" SpecialFunc="None">
+    <Declaration><![CDATA[FUNCTION_BLOCK INTERNAL CylinderMoveToHomeCmd EXTENDS CNM_AbstractObject.Object IMPLEMENTS CNM_CommandInterfaces.ICommand
+VAR
+	cylinder :ICylinder;
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[]]></ST>
+    </Implementation>
+    <Property Name="className" Id="{a36dc86a-8a97-49c6-8432-d109304b2979}">
+      <Declaration><![CDATA[(*
+
+short summary
+=================
+This abstract property returns the class name of the concrete object, 
+which is useful for logging/debugging purpose or to check the class name
+for ``__DELETE`` in factories (sometimes it's necessary to do more 
+than just to free the memory).
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2022 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+
+*)
+PROPERTY className :CNM_AbstractObject.ClassName
+]]></Declaration>
+      <Get Name="Get" Id="{f1afeb7d-f3ef-4214-ae74-b7fdacfec7e1}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[className := 'CylinderMoveToHomeCmd';]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Method Name="executeCommand" Id="{ce9ad7d3-6e1a-452c-ad6b-f345b750725d}">
+      <Declaration><![CDATA[(*
+
+short summary
+=================
+Executes the action associated with this command.
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2024 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+
+parameters
+=================
+
+*)
+METHOD executeCommand : CNM_ReturnTypes.SingleExecutionState
+VAR_INPUT
+	(*control bit to start or abort the command*)
+	execute	: BOOL;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[executeCommand := THIS^.cylinder.retract(execute := execute);
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="setCylinder" Id="{45e1f8a2-a6c4-4929-9dcc-d504340f429c}">
+      <Declaration><![CDATA[METHOD setCylinder
+VAR_INPUT
+	cylinder :ICylinder;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[THIS^.cylinder := cylinder;]]></ST>
+      </Implementation>
+    </Method>
+  </POU>
+</TcPlcObject>

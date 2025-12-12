@@ -1,0 +1,92 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1">
+  <Itf Name="ISimpleMotorAttempts" Id="{5e43c766-a4c8-436c-8bc3-5229b18950db}">
+    <Declaration><![CDATA[(*
+## Short Summary
+
+This is an example interface for motor attempts. It provides a `start` and `stop` attempt as properties.
+
+### example
+
+-standalone:
+´´´
+myMotor.attempts.start.invoke();
+´´´
+
+-with cycleManager:
+´´´
+MOVE_AND_PROCESS:
+	cycleManager.enter(myMotor.attempts.start);
+	cycleManager.executeCommand(someProcess);
+	cycleManager.leave(myMotor.attempts.stop);
+´´´
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2025 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+
+*)
+
+INTERFACE ISimpleMotorAttempts
+]]></Declaration>
+    <Property Name="start" Id="{e318b546-273e-4cd1-9609-730c35e7c088}">
+      <Declaration><![CDATA[(* 
+## short summary
+
+This attempt can be used to start the motor.
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2025 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+
+*)
+PROPERTY start :CNM_CommandInterfaces.ISingleAttempt
+]]></Declaration>
+      <Get Name="Get" Id="{670a07a6-d44a-4a65-bd1c-e9990d4e29a3}">
+        <Declaration><![CDATA[]]></Declaration>
+      </Get>
+    </Property>
+    <Property Name="stop" Id="{8fa9d10f-d968-4efc-a66b-ac684e605ba2}">
+      <Declaration><![CDATA[(* 
+## short summary
+
+This attempt can be used to stop the motor.
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2025 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+
+*)
+
+PROPERTY stop :CNM_CommandInterfaces.ISingleAttempt
+]]></Declaration>
+      <Get Name="Get" Id="{5e6010b4-bbaf-45db-b097-2b14af375910}">
+        <Declaration><![CDATA[]]></Declaration>
+      </Get>
+    </Property>
+  </Itf>
+</TcPlcObject>

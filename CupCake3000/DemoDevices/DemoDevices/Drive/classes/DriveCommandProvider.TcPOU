@@ -1,0 +1,164 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1">
+  <POU Name="DriveCommandProvider" Id="{ebb62179-c1cf-4e02-b6e3-793eaf6298c3}" SpecialFunc="None">
+    <Declaration><![CDATA[(*
+## Short Summary
+
+This class is a collection of drive specific commands. It provides the commands as properties of type ICommand.
+
+.. <legal notes>
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2025 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+.. </legal notes>
+*)
+
+
+FUNCTION_BLOCK INTERNAL DriveCommandProvider EXTENDS CNM_AbstractObject.Object IMPLEMENTS IDriveCommands
+VAR
+	moveAbsoluteCmd :MoveAbsCommand;
+	moveRelativeCmd :MoveRelCommand;
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[]]></ST>
+    </Implementation>
+    <Property Name="className" Id="{60581d73-6b9d-4bb4-a1cf-c2c6a2e04b90}">
+      <Declaration><![CDATA[(*
+
+short summary
+=================
+This abstract property returns the class name of the concrete object, 
+which is useful for logging/debugging purpose or to check the class name
+for ``__DELETE`` in factories (sometimes it's necessary to do more 
+than just to free the memory).
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2022 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+
+*)
+PROPERTY className :CNM_AbstractObject.ClassName
+]]></Declaration>
+      <Get Name="Get" Id="{a1489d5d-c975-4d8a-84f1-8d1c0365e9da}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[className := 'DemoDevices.DriveCommandProvider';]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Method Name="moveAbsolute" Id="{b8f80ab8-7e7a-4e8f-9a09-36932112ccfe}">
+      <Declaration><![CDATA[(* 
+## short summary
+
+This method creates an ICommand that moves the drive to the given absoulte position.   
+
+### example usage
+
+- call it directly:
+´´´
+myDrive.commands.moveAbsoulte(myTargetPosition).executeCommand(execute := true);
+´´´
+
+- using the cycleManager:
+´´´
+cycleManager.executeCommand(myDrive.commands.moveAbsoulte(myTargetPosition)); 
+´´´
+
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2025 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+
+*)
+
+METHOD moveAbsolute :CNM_CommandInterfaces.ICommand
+VAR_INPUT
+	position :CNM_RecipeHandling.Length;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[THIS^.moveAbsoluteCmd.setPos(newPos := position);
+moveAbsolute := THIS^.moveAbsoluteCmd;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="moveRelative" Id="{0a609cbf-2a7a-4a97-a362-f42db3f8afcd}">
+      <Declaration><![CDATA[(* 
+# short summary
+
+This method creates an ICommand that moves the drive relative from its current position over a given distance.
+
+### example usage
+
+- call it directly:
+´´´
+myDrive.commands.moveRelative(myDistance).executeCommand(execute := true);
+´´´
+
+- using the cycleManager:
+´´´
+cycleManager.executeCommand(myDrive.commands.moveRelative(myDistance)); 
+´´´
+
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2025 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+
+*)
+
+METHOD moveRelative :CNM_CommandInterfaces.ICommand
+VAR_INPUT
+	distance :CNM_RecipeHandling.Length;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[THIS^.moveRelativeCmd.setDistance(newPos := distance);
+moveRelative := THIS^.moveRelativeCmd;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="setParentDrive" Id="{7498988f-de24-4971-8e57-f01ac1f1dd6d}">
+      <Declaration><![CDATA[METHOD setParentDrive
+VAR_INPUT
+	newParentDrive :IDrive;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[THIS^.moveAbsoluteCmd.setParentDrive(newParentDrive := newParentDrive);
+THIS^.moveRelativeCmd.setParentDrive(newParentDrive := newParentDrive);
+]]></ST>
+      </Implementation>
+    </Method>
+  </POU>
+</TcPlcObject>

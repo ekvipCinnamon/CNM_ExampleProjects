@@ -1,0 +1,81 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1">
+  <Itf Name="ICylinderCommands" Id="{0583459b-7f79-4ad6-a783-5d07114dbd63}">
+    <Declaration><![CDATA[(*
+## Short Summary
+
+This is an example interface for cylinder commands. It provides the commands 'Extend' and 'Retract' as properties.
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2025 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+
+*)
+
+INTERFACE ICylinderCommands EXTENDS __SYSTEM.IQueryInterface
+]]></Declaration>
+    <Property Name="Extend" Id="{fa643a3a-cff3-4f82-a176-f156b8eac9b4}">
+      <Declaration><![CDATA[(*
+## Short Summary
+
+This property returns the executable extend command for a cylinder as ICommand. 
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2025 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+
+*)
+
+PROPERTY Extend : CNM_CommandInterfaces.ICommand
+]]></Declaration>
+      <Get Name="Get" Id="{9aaaeb6d-af14-474c-848f-1c87d99af627}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+      </Get>
+    </Property>
+    <Property Name="Retract" Id="{e106be42-1cfb-40f4-a072-b96f2f1b192d}">
+      <Declaration><![CDATA[(*
+## Short Summary
+
+This property returns the executable retract command for a cylinder as ICommand. 
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2025 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+
+*)
+
+PROPERTY Retract : CNM_CommandInterfaces.ICommand]]></Declaration>
+      <Get Name="Get" Id="{c73b409d-84f4-44a8-ac8c-70a29caf0ce4}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+      </Get>
+    </Property>
+  </Itf>
+</TcPlcObject>

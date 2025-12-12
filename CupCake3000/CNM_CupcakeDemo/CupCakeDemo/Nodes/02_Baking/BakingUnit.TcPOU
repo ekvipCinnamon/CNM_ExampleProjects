@@ -1,0 +1,844 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1">
+  <POU Name="BakingUnit" Id="{222ebb52-3577-4023-9022-788e08d8fa48}" SpecialFunc="None">
+    <Declaration><![CDATA[(* 
+
+## Short Summary
+
+The baking function unit is responsible for baking the cupcakes in an oven.
+
+### description
+
+When the unit is empty, it requests a cupcake drop from the supply unit to the flying saucer.
+The ovendoor opens and the saucer moves the cupcake in to the oven. The cupcake is baked for a given time with closed ovendoor, before the door opens and the cupcake is moved out by saucer.
+The baked cupcake is then requested to be picked by the baking handling, which transfers it to the glazing unit. 
+
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2024 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+
+*)
+
+FUNCTION_BLOCK BakingUnit EXTENDS CNM_OpModeHandling.AbstractModeNode IMPLEMENTS ICupCakeProvider
+VAR
+	flyingSaucer :CNM_CupcakeDevices.Drive(THIS^);
+	handling :BakingHandling(THIS^);
+	gripper :CNM_CupcakeDevices.Cylinder(THIS^);
+	ovenDoor :CNM_CupcakeDevices.Cylinder(THIS^);
+	dropOffSensor :CNM_CupcakeDevices.DigitalSensor(THIS^);
+	
+	settings :BakingUnitSettings;
+	(* reference to supply unit to request cupcake drop *)
+	cupcakeSupply :ICupCakeProvider;
+	(* the internal request from saucer to portal *)
+	pickUpRequest :RequestStruct;
+	(* the external request for the handling to drop *)
+	dropRequest :RequestStruct;
+	gripperHasPart :BOOL;
+END_VAR
+
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[
+]]></ST>
+    </Implementation>
+    <Method Name="checkSaucerInOven" Id="{58d5f2d3-9417-4355-8b09-493f2d3e913f}">
+      <Declaration><![CDATA[(* 
+
+## Short Summary
+
+This checks if the saucer fas enough inside the oven to close the ovendoor. 
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2024 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+
+*)
+
+METHOD checkSaucerInOven :BOOL
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[checkSaucerInOven := (THIS^.flyingSaucer.currentPosition < 500.0);
+]]></ST>
+      </Implementation>
+    </Method>
+    <Property Name="className" Id="{c945eb73-d2b8-4c23-b7f9-e7e612530771}">
+      <Declaration><![CDATA[(*
+
+## Short Summary
+
+This abstract property returns the class name of the concrete object, 
+which is useful for logging/debugging purpose.
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2022 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+
+*)
+PROPERTY className :CNM_AbstractObject.ClassName
+]]></Declaration>
+      <Get Name="Get" Id="{bb20aaf6-7d75-431d-af51-07139be84c09}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[className := 'BakingUnit';
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Property Name="cupcakeSupplier" Id="{a6dbbe29-276c-47b6-a7da-96701fa38ab3}">
+      <Declaration><![CDATA[(* 
+
+## Short Summary
+
+This property can be used to set a previous unit where this unit can request cupcakes from.
+It must be set to run automatic mode.
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2025 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+
+*)
+
+PROPERTY cupcakeSupplier :ICupCakeProvider
+]]></Declaration>
+      <Get Name="Get" Id="{8533efd3-87d8-430b-a5c3-f6a5b3684c92}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[cupcakeSupplier := THIS^.cupcakeSupply;
+]]></ST>
+        </Implementation>
+      </Get>
+      <Set Name="Set" Id="{28e207b0-944c-4162-ab49-bd365a014dcb}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[THIS^.cupcakeSupply := cupcakeSupplier;
+]]></ST>
+        </Implementation>
+      </Set>
+    </Property>
+    <Method Name="disable" Id="{f6cc8c4d-8080-4ae3-904c-8a898376f0cd}">
+      <Declaration><![CDATA[(* 
+## Short Summary
+
+This method disables a node (E.g. axes should be disabled). It can take mutliple cycles. It has to be implemented for every node/device.
+The execute input needs a rising edge to execute the method.
+If there is nothing to disable, just return a 'SUCCESS' state.
+
+This method is called automatically by the operation mode handler.
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2024 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+
+*)
+METHOD disable : CNM_ReturnTypes.SingleExecutionState
+VAR_INPUT
+	execute	: BOOL;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[disable := CNM_ReturnTypes.SingleExecutionState.SUCCESS;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="enable" Id="{158e66ed-1a02-40b7-8f5f-c2f95ffc354e}">
+      <Declaration><![CDATA[(* 
+## Short Summary
+
+This method enables a node. It can take mutliple cycles. It has to be implemented for every node/device.
+The intention is to enable devices here, e.g. axes, laser, dispenser etc.
+The execute input needs a rising edge to execute the method.
+If there is nothing to enable, just return a 'SUCCESS' state.
+
+This method is called automatically by the operation mode handler.
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2024 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+
+*)
+METHOD enable : CNM_ReturnTypes.SingleExecutionState
+VAR_INPUT
+	execute	: BOOL;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[enable := CNM_ReturnTypes.SingleExecutionState.SUCCESS;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="FB_init" Id="{932d231c-eb17-4feb-9c4b-92c26e87c885}">
+      <Declaration><![CDATA[(*
+
+## Short Summary
+
+The constructor ``FB_init`` is needed to create an unique hash code.
+The hash code is a pseudo random number create with a xorshift_ algorithm.
+It can be overwritten on derivations, because it will be called implicit, ``SUPER^.FB_init()`` is not required.
+For more information check: `Behavoir with derived function blocks`_
+
+.. _Behavoir with derived function blocks: https://infosys.beckhoff.com/content/1033/tc3_plc_intro/5482088715.html?id=6983869892358031022
+.. _xorshift: https://en.wikipedia.org/wiki/Xorshift
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2022 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+
+parameters
+=================
+
+*)
+METHOD FB_init : BOOL
+VAR_INPUT
+	(* if TRUE, the retain variables are initialized (warm start / cold start)*)
+	bInitRetains	: BOOL;
+	(* if TRUE, the instance afterwards gets moved into the copy code (online change) *)
+	bInCopyCode	: BOOL;
+	parentNode :CNM_OpModeHandling.INodeInitialization;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[THIS^.flyingSaucer.hmiInfo.nodeName := 'Flying Saucer';
+THIS^.gripper.hmiInfo.nodeName := 'Gripper';
+THIS^.ovenDoor.hmiInfo.nodeName := 'Oven Door';
+THIS^.dropOffSensor.hmiInfo.nodeName := 'Drop Off Sensor';
+THIS^.handling.hmiInfo.nodeName := 'Portal';
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="initialize" Id="{afdeb6c3-699d-4779-9b7b-4b1128c6abd5}">
+      <Declaration><![CDATA[(* 
+## Short Summary
+
+This method contains instructions and sequences for the init mode. 
+This mode is intended for initializing a machine, e.g. loading product type data from recipes, establish a connection to global production systems (MES).
+If the node should do nothing, return a 'SUCCESS'.
+It should run until all initializations are done or the mode is stopped immedtiately or a stop request is raised (THIS^.modeControl.stopRequest). 
+This method is called automatically by the operation mode handler.
+
+.. attention: If this method returns the state 'ERROR', the operation mode handler automatically disables the whole machine! 
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2024 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+
+*)
+METHOD initialize : CNM_ReturnTypes.SingleExecutionState
+VAR_INPUT
+	execute	: BOOL;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[initialize := CNM_ReturnTypes.SingleExecutionState.SUCCESS;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Property Name="isEmpty" Id="{3e72332f-0e23-495b-b2e8-4c4008631d26}">
+      <Declaration><![CDATA[{attribute 'monitoring' := 'call'}
+(* 
+## Short Summary
+
+This property indicates that a node or subunit is empty (no parts are physically present). It is used for the HMI connection.
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2024 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+
+*)
+PROPERTY isEmpty : BOOL
+]]></Declaration>
+      <Get Name="Get" Id="{224803c1-610f-4ff4-8ea7-b037c359e0bb}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[isEmpty := FALSE;]]></ST>
+        </Implementation>
+      </Get>
+      <Set Name="Set" Id="{5ee6eb29-6b6d-44b6-ac93-174d4b2bfc36}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[]]></ST>
+        </Implementation>
+      </Set>
+    </Property>
+    <Method Name="requestDrop" Id="{011220ed-8e2a-476d-9e39-1f0938c24300}">
+      <Declaration><![CDATA[(* 
+
+## Short Summary
+
+This method can be used to request a cupcake from a previous unit.
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2025 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+
+*)
+
+METHOD requestDrop : CNM_ReturnTypes.SingleExecutionState
+VAR_INPUT
+	execute :BOOL;
+END_VAR
+VAR_INST
+	cycleManager :CNM_CycleManager.SimpleCycleManager;
+END_VAR
+VAR CONSTANT
+	WAIT_DROP_DONE :DINT := CNM_ReturnTypes.DefaultSteps.STEP.INIT + 1;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[cycleManager(execute := execute, stopRequest := THIS^.nodeControl.stopRequest);
+CASE cycleManager.step.current OF
+CNM_ReturnTypes.DefaultSteps.STEP.INIT:
+	THIS^.dropRequest.done := FALSE;
+	THIS^.dropRequest.areaBlocked := FALSE;
+	THIS^.dropRequest.isRequested := TRUE;
+	cycleManager.proceed();
+WAIT_DROP_DONE:
+	cycleManager.configuration.step.stopRequest.immediate();
+	IF (THIS^.dropRequest.done AND NOT THIS^.dropRequest.areaBlocked) THEN
+		cycleManager.step.next := CNM_ReturnTypes.DefaultSteps.STEP.SUCCESS;
+		THIS^.dropRequest.done := FALSE;
+		THIS^.dropRequest.areaBlocked := FALSE;
+		THIS^.dropRequest.isRequested := FALSE;
+		cycleManager.evaluate(state := CNM_ReturnTypes.SingleExecutionState.SUCCESS);
+	END_IF	
+END_CASE
+
+requestDrop := cycleManager.state;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="requestPickup" Id="{09948fb0-562a-44e8-bea1-7a373456cd34}">
+      <Declaration><![CDATA[(* 
+
+## Short Summary
+
+This method requests the handling to pick up a baked cupcake.
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2025 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+
+*)
+
+METHOD PROTECTED requestPickup : CNM_ReturnTypes.SingleExecutionState
+VAR_INPUT
+	execute :BOOL;
+END_VAR
+VAR_INST
+	cycleManager :CNM_CycleManager.SimpleCycleManager;
+END_VAR
+VAR CONSTANT
+	WAIT_PICKUP_DONE :DINT := CNM_ReturnTypes.DefaultSteps.STEP.INIT + 1;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[cycleManager(execute := execute, stopRequest := THIS^.nodeControl.stopRequest);
+CASE cycleManager.step.current OF
+CNM_ReturnTypes.DefaultSteps.STEP.INIT:
+	THIS^.pickUpRequest.done := FALSE;
+	THIS^.pickUpRequest.areaBlocked := FALSE;
+	THIS^.pickUpRequest.isRequested := TRUE;
+	cycleManager.proceed();
+WAIT_PICKUP_DONE:
+	cycleManager.configuration.step.stopRequest.immediate();
+	IF (THIS^.pickUpRequest.done AND NOT THIS^.pickUpRequest.areaBlocked) THEN
+		cycleManager.step.next := CNM_ReturnTypes.DefaultSteps.STEP.SUCCESS;
+		THIS^.pickUpRequest.done := FALSE;
+		THIS^.pickUpRequest.areaBlocked := FALSE;
+		THIS^.pickUpRequest.isRequested := FALSE;
+		cycleManager.evaluate(state := CNM_ReturnTypes.SingleExecutionState.SUCCESS);
+	END_IF	
+END_CASE
+
+requestPickup := cycleManager.state;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="runAutomatic" Id="{f4b25453-8abb-450b-9274-89b1952c56be}">
+      <Declaration><![CDATA[(* 
+## Short Summary
+
+This method contains instructions and sequences for the automatic mode. It has to be overwritten for every node. 
+If the node should do nothing, return a 'SUCCESS'.
+It should run in an endless loop until the mode is stopped immedtiately or a stop request is raised (THIS^.modeControl.stopRequest). 
+This method is called automatically by the operation mode handler.
+
+.. attention: If this method returns the state 'ERROR', the operation mode handler automatically disables the whole machine! 
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2024 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+
+*)
+METHOD runAutomatic : CNM_ReturnTypes.SingleExecutionState
+VAR_INPUT
+	execute	: BOOL;
+	pause	: BOOL;
+END_VAR
+VAR CONSTANT 
+	RUN :DINT := CNM_ReturnTypes.DefaultSteps.STEP.INIT + 1;
+END_VAR]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[CASE cycleManager.step.current OF
+CNM_ReturnTypes.DefaultSteps.STEP.INIT:
+	THIS^.cycleManager.configuration.sequence.pause.enable();
+	THIS^.isInHome := FALSE;
+	THIS^.cycleManager.proceed();
+RUN:
+	THIS^.cycleManager.step.next := CNM_ReturnTypes.DefaultSteps.STEP.SUCCESS;
+	THIS^.cycleManager.evaluate(THIS^.runOven(execute := THIS^.cycleManager.executeStep));
+	THIS^.cycleManager.evaluate(THIS^.runPortal(execute := THIS^.cycleManager.executeStep));
+END_CASE
+
+runAutomatic := THIS^.cycleManager.state;]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="runHoming" Id="{7d6e8c17-09f3-439f-b13c-a9d6543376e6}">
+      <Declaration><![CDATA[(* 
+## Short Summary
+
+This method contains instructions and sequences for the homing mode. It has to be overwritten for every node. 
+If the node should do nothing, return a 'SUCCESS'.
+It should stop (return 'SUCCESS') if the node is in home state or a stop request is raised (THIS^.modeControl.stopRequest). 
+This method is called automatically by the operation mode handler.
+
+.. attention: If this method returns the state 'ERROR', the operation mode handler automatically disables the whole machine! 
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2024 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+
+*)
+METHOD runHoming :CNM_ReturnTypes.SingleExecutionState
+VAR_INPUT
+	execute	:BOOL;
+	pause	:BOOL;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[CASE THIS^.cycleManager.step.current OF
+CNM_ReturnTypes.DefaultSteps.STEP.INIT:
+	THIS^.cycleManager.configuration.sequence.requireSuccessStep := TRUE;
+	THIS^.pickUpRequest.areaBlocked:=
+	THIS^.pickUpRequest.done := 
+	THIS^.pickUpRequest.isRequested := FALSE;
+	THIS^.dropRequest.areaBlocked:=
+	THIS^.dropRequest.done := 
+	THIS^.dropRequest.isRequested := FALSE;
+	THIS^.cycleManager.proceed();
+BakingHomingSteps.HOME_PORTAL:
+	THIS^.cycleManager.step.next := SEL(THIS^.checkSaucerInOven(), BakingHomingSteps.HOME_SAUCER, BakingHomingSteps.OPEN_OVEN);
+	THIS^.cycleManager.evaluate(
+		THIS^.handling.moveToPos(execute := THIS^.cycleManager.executeStep, position := BakingHandlingPositions.HOME) 
+	);
+	THIS^.cycleManager.executeCommand(THIS^.gripper.commands.Retract);
+BakingHomingSteps.OPEN_OVEN:
+	THIS^.cycleManager.executeCommand(
+		THIS^.ovenDoor.commands.Extend
+	);
+BakingHomingSteps.HOME_SAUCER:
+	THIS^.cycleManager.executeCommand(
+		THIS^.flyingSaucer.commands.moveAbsolute(position := THIS^.settings.saucerPositions[BakingSaucerPosition.HOME])
+	);
+BakingHomingSteps.HOME_OVEN:
+	THIS^.cycleManager.step.next := CNM_ReturnTypes.DefaultSteps.STEP.SUCCESS;
+	THIS^.cycleManager.executeCommand(
+		THIS^.ovenDoor.commands.Retract
+	);
+CNM_ReturnTypes.DefaultSteps.STEP.SUCCESS:
+	THIS^.isInHome := TRUE;
+END_CASE
+
+runHoming := THIS^.cycleManager.state;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="runManual" Id="{b9ac402b-3394-4eb3-b20f-5c438fa39268}">
+      <Declaration><![CDATA[(* 
+## Short Summary
+
+This method executes manual commands. It has to be overwritten for every node. 
+If the node should do nothing, return a 'SUCCESS'.
+It should run endless until the manual mode is stopped via stop request or immediate stop.
+This method is called automatically by the operation mode handler.
+
+.. attention: If this method returns the state 'ERROR', the operation mode handler automatically disables the whole machine! 
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2024 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+
+*)
+METHOD runManual : CNM_ReturnTypes.SingleExecutionState
+VAR_INPUT
+	execute	: BOOL;
+	pause	: BOOL;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="runOven" Id="{16ef213f-438a-4184-b54c-66d9929605d7}">
+      <Declaration><![CDATA[(* 
+
+## Short Summary
+
+This is a subsequences for the automatic mode to manage the oven and the flying saucer. 
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2025 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+
+*)
+
+METHOD runOven : CNM_ReturnTypes.SingleExecutionState
+VAR_INPUT
+	execute :BOOL;
+END_VAR
+VAR_INST
+	cycleManager :CNM_OpModeHandling.NodeCycleManager(THIS^);
+	ovenTimer :CNM_CupcakeDevices.WaitCommand;
+END_VAR
+VAR CONSTANT
+	CHECK_SAUCER_UNLOADED :DINT := CNM_ReturnTypes.DefaultSteps.STEP.INIT + 1;
+	REQUEST_LOADING :DINT := CHECK_SAUCER_UNLOADED + 1;
+	WAIT_SAUCER_LOADED :DINT := REQUEST_LOADING +1;
+	OPEN_OVEN :DINT := WAIT_SAUCER_LOADED + 1;
+	MOVE_TO_OVEN :DINT := OPEN_OVEN + 1;
+	CLOSE_OVEN :DINT := MOVE_TO_OVEN + 1;
+	WAIT_OVEN :DINT := CLOSE_OVEN + 1;
+	OPEN_OVEN_MOVEOUT :DINT := WAIT_OVEN + 1;
+	MOVE_TO_LOADING :DINT := OPEN_OVEN_MOVEOUT + 1;
+	REQUEST_UNLOAD :DINT := MOVE_TO_LOADING + 1;
+END_VAR]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[cycleManager(execute := execute);
+CASE cycleManager.step.current OF
+CNM_ReturnTypes.DefaultSteps.STEP.INIT:
+	cycleManager.configuration.sequence.stepping.enable();
+	cycleManager.proceed();
+CHECK_SAUCER_UNLOADED:
+	cycleManager.configuration.step.stopRequest.afterSuccessfulStep();
+	cycleManager.step.next := SEL(THIS^.dropOffSensor.free, OPEN_OVEN, REQUEST_LOADING);
+	(*if the assertion fails, the cycle manager will automatically proceed with an error*)
+	cycleManager.assert.object.objectIsValid(THIS^.cupcakeSupply, 'expected supply interface should not be null');
+	cycleManager.proceed();
+REQUEST_LOADING:
+	cycleManager.evaluate(THIS^.cupcakeSupply.requestDrop(execute := cycleManager.executeStep));
+WAIT_SAUCER_LOADED:	
+	cycleManager.configuration.step.stopRequest.immediate();
+	IF THIS^.dropOffSensor.occupied THEN
+		cycleManager.proceed();
+	END_IF
+OPEN_OVEN:
+	cycleManager.configuration.step.stopRequest.afterSuccessfulStep();
+	cycleManager.executeCommand( THIS^.ovenDoor.commands.Extend );
+MOVE_TO_OVEN:
+	cycleManager.executeCommand(THIS^.flyingSaucer.commands.moveAbsolute(THIS^.settings.saucerPositions[BakingSaucerPosition.OVEN]));
+CLOSE_OVEN:
+	cycleManager.executeCommand( THIS^.ovenDoor.commands.Retract );
+WAIT_OVEN:
+	ovenTimer.waitTime := T#5S;
+	cycleManager.executeCommand(ovenTimer);
+OPEN_OVEN_MOVEOUT:
+	cycleManager.executeCommand( THIS^.ovenDoor.commands.Extend );
+MOVE_TO_LOADING:
+	cycleManager.configuration.step.stopRequest.afterSuccessfulStep();
+	cycleManager.executeCommand(THIS^.flyingSaucer.commands.moveAbsolute(THIS^.settings.saucerPositions[BakingSaucerPosition.HOME]));
+REQUEST_UNLOAD:
+	cycleManager.configuration.step.stopRequest.afterSuccessfulStep();
+	(* by setting the next step to this we create a looping sequence until a stop request is triggered *)
+	cycleManager.step.next := CHECK_SAUCER_UNLOADED;
+	cycleManager.evaluate(THIS^.requestPickup(cycleManager.executeStep));
+END_CASE
+
+runOven := cycleManager.state;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="runPortal" Id="{04b5a2de-f6be-476b-8e5e-343c25b17b33}">
+      <Declaration><![CDATA[(* 
+
+## Short Summary
+
+This is a subsequences for the automatic mode to manage the gantry. 
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2025 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+
+*)
+
+METHOD runPortal : CNM_ReturnTypes.SingleExecutionState
+VAR_INPUT
+	execute :BOOL;
+END_VAR
+VAR_INST
+	cycleManager :CNM_OpModeHandling.NodeCycleManager(THIS^);
+END_VAR
+VAR CONSTANT
+	MOVE_TO_PICK_WAITPOS :DINT :=  CNM_ReturnTypes.DefaultSteps.STEP.INIT + 1;
+	WAIT_PICKUP_REQUESTED :DINT := MOVE_TO_PICK_WAITPOS + 1;
+	MOVE_TO_PICK_PREPOS :DINT := WAIT_PICKUP_REQUESTED + 1;
+	MOVE_TO_PICKPOS :DINT := MOVE_TO_PICK_PREPOS + 1;
+	PICK_PART :DINT := MOVE_TO_PICKPOS + 1;
+	MOVE_UP_WITH_PART :DINT := PICK_PART + 1;
+   	MOVE_TO_DROP_WAIT_POS :DINT := MOVE_UP_WITH_PART + 1;
+	WAIT_DROP_REQUESTED :DINT := MOVE_TO_DROP_WAIT_POS + 1;
+	MOVE_TO_DROP_POS :DINT := WAIT_DROP_REQUESTED + 1;
+	OPEN_GRIPPER :DINT := MOVE_TO_DROP_POS + 1;
+	MOVE_UP_WITHOUT_PART :DINT := OPEN_GRIPPER + 1;
+END_VAR
+
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[cycleManager(execute := execute);
+CASE cycleManager.step.current OF
+CNM_ReturnTypes.DefaultSteps.STEP.INIT:
+	cycleManager.configuration.sequence.stepping.enable();
+	(*select next step*)
+	cycleManager.proceedWith(step := SEL(THIS^.gripperHasPart, MOVE_TO_PICK_WAITPOS, MOVE_TO_DROP_WAIT_POS) );
+MOVE_TO_PICK_WAITPOS:
+	THIS^.dropRequest.areaBlocked := FALSE;
+	cycleManager.configuration.step.stopRequest.afterSuccessfulStep();
+	cycleManager.evaluate(
+		THIS^.handling.moveToPos( execute := cycleManager.executeStep, position := BakingHandlingPositions.WAIT_PICK)
+	);
+WAIT_PICKUP_REQUESTED:
+	cycleManager.configuration.step.stopRequest.immediate();
+	IF THIS^.pickUpRequest.isRequested THEN
+		THIS^.pickUpRequest.areaBlocked := TRUE;
+		cycleManager.proceed();
+	END_IF	
+MOVE_TO_PICK_PREPOS:
+	(* this is an example of parallel executing a command and evaluating a state: the cycle manager will automatically wait until both the state and the command have succeeded *)
+	cycleManager.executeCommand(THIS^.gripper.commands.Retract);
+	cycleManager.evaluate(
+		THIS^.handling.moveToPos(execute := cycleManager.executeStep, position := BakingHandlingPositions.PREPOS_PICK)
+	);
+MOVE_TO_PICKPOS:
+	cycleManager.evaluate(
+		THIS^.handling.moveToPos(execute := cycleManager.executeStep, position := BakingHandlingPositions.PICK)
+	);
+PICK_PART:
+	cycleManager.executeCommand(THIS^.gripper.commands.Extend);
+MOVE_UP_WITH_PART:
+	THIS^.gripperHasPart := TRUE;
+	cycleManager.configuration.step.stopRequest.afterSuccessfulStep();
+	cycleManager.evaluate(
+		THIS^.handling.moveToPos(execute := cycleManager.executeStep, position := BakingHandlingPositions.PREPOS_PICK)
+	);
+MOVE_TO_DROP_WAIT_POS:
+	THIS^.pickUpRequest.areaBlocked := FALSE;
+	THIS^.pickUpRequest.done := TRUE;
+	cycleManager.configuration.step.stopRequest.afterSuccessfulStep();
+	cycleManager.evaluate(
+		THIS^.handling.moveToPos(execute := cycleManager.executeStep, position := BakingHandlingPositions.WAIT_DROP)
+	);
+WAIT_DROP_REQUESTED:
+	(* accept stop request when nothing is requested, else drop the cupcake without stopping *)
+	cycleManager.configuration.step.stopRequest.onBusy();
+	IF THIS^.dropRequest.isRequested THEN
+		THIS^.dropRequest.areaBlocked := TRUE;
+		cycleManager.proceed();
+	END_IF
+MOVE_TO_DROP_POS:
+	cycleManager.configuration.step.stopRequest.ignore();
+	cycleManager.evaluate(
+		THIS^.handling.moveToPos(execute := cycleManager.executeStep, position := BakingHandlingPositions.DROP)
+	);
+OPEN_GRIPPER:
+	cycleManager.configuration.step.stopRequest.ignore();
+	cycleManager.executeCommand(THIS^.gripper.commands.Retract);
+MOVE_UP_WITHOUT_PART:
+	THIS^.gripperHasPart := FALSE;
+	cycleManager.configuration.step.stopRequest.afterSuccessfulStep();
+	(* by setting the next step to this we create a looping sequence until a stop request is triggered *)
+	cycleManager.step.next := MOVE_TO_PICK_WAITPOS;
+	cycleManager.evaluate(
+		THIS^.handling.moveToPos(execute := cycleManager.executeStep, position := BakingHandlingPositions.WAIT_DROP)
+	);
+	THIS^.dropRequest.done := TRUE;
+END_CASE
+
+runPortal := cycleManager.state;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="stopImmediate" Id="{ec535488-6ede-452a-86c9-5f99937cbae3}">
+      <Declaration><![CDATA[(* 
+## Short Summary
+
+This method executes stops all movements of a node. It has to be overwritten for every node. 
+E.g. axes should perform a quickstop, cylinders should be turned off, etc.
+If the node should do nothing, return a 'SUCCESS'.
+It should stop axes/cylinders/process (e.g. laser welding, dispensing) endless until the manual mode is stopped via stop request or immediate stop.
+This method is called automatically by the operation mode handler before disabling the machine or if the operator selects an immediate stop.
+
+.. attention: If this method returns the state 'ERROR', the operation mode handler automatically disables the whole machine! 
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2024 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+
+*)
+METHOD stopImmediate : CNM_ReturnTypes.SingleExecutionState
+VAR_INPUT
+	execute	: BOOL;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[stopImmediate := CNM_ReturnTypes.SingleExecutionState.SUCCESS;
+]]></ST>
+      </Implementation>
+    </Method>
+  </POU>
+</TcPlcObject>

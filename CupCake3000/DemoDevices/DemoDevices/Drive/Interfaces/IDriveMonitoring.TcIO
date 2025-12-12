@@ -1,0 +1,48 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1">
+  <Itf Name="IDriveMonitoring" Id="{49a05586-497d-40cb-85e4-96e9de83a830}">
+    <Declaration><![CDATA[(*
+## Short Summary
+
+An interfaces that provides a monitoring method. It can be used to implement custom monitoring delegates that can be injected into a drive.
+
+.. <legal notes>
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2025 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+.. </legal notes>
+*)
+
+INTERFACE IDriveMonitoring EXTENDS CNM_AbstractObject.IObject
+]]></Declaration>
+    <Method Name="monitor" Id="{0499002c-343c-4531-acd5-a5e331da091f}">
+      <Declaration><![CDATA[(*
+## Short Summary
+
+This method will be called by the drive to update internal states. The logic can be cutsomized.
+
+.. <legal notes>
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2025 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+.. </legal notes>
+*)
+
+METHOD monitor :CNM_ReturnTypes.SingleExecutionState
+VAR_INPUT
+	drive :IDrive;
+END_VAR
+VAR_OUTPUT
+	inHomePos	:BOOL;
+	inPermittdRange		:BOOL;
+END_VAR
+]]></Declaration>
+    </Method>
+  </Itf>
+</TcPlcObject>

@@ -1,0 +1,524 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1">
+  <POU Name="SimpleMotor" Id="{0065321c-9672-49c2-a082-e8b84ce2df5c}" SpecialFunc="None">
+    <Declaration><![CDATA[(*
+## Short Summary
+
+This is an example class for a simple motor. It provides the methods start and stop as well as the corresponding attempts for both, that are accessable through the 'attempts' property.
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2024 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+
+*)
+
+FUNCTION_BLOCK SimpleMotor EXTENDS CNM_OpModeHandler.AbstractCyclicNode IMPLEMENTS ISimpleMotor
+VAR
+	DO_TurnMotorOn AT%Q* :BOOL;
+	DO_MotorDirection AT%Q* :BOOL;
+	DI_MotorOnFeedBack AT%I* :BOOL;
+	attemptProvider :SimpleMotorAttemptProvider;
+	motorError :CNM_ConcreteMessages.TcError(event := Global.TC_EVENTS.SimpleMotorErrors.internalMotorError, injectedService := THIS^.messageService);
+	settings :SimpleMotorSettings;
+	hmiControl :SimpleMotorHmiStruct;
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[]]></ST>
+    </Implementation>
+    <Folder Name="private" Id="{01310713-a2eb-4346-9ef0-e58162b1da27}" />
+    <Property Name="attempts" Id="{13eba8e9-54bd-459e-9e9b-eb5b292be556}">
+      <Declaration><![CDATA[(*
+## Short Summary
+
+This property returns an interface for simple motor attempts. It provides a `start` and `stop` attempt as properties.
+
+### example
+
+-standalone:
+´´´
+myMotor.attempts.start.invoke();
+´´´
+
+-with cycleManager:
+´´´
+MOVE_AND_PROCESS:
+	cycleManager.enter(myMotor.attempts.start);
+	cycleManager.executeCommand(someProcess);
+	cycleManager.leave(myMotor.attempts.stop);
+´´´
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2025 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+
+*)
+
+
+PROPERTY attempts :ISimpleMotorAttempts
+]]></Declaration>
+      <Get Name="Get" Id="{6a04937c-cdc1-4029-bea5-f76defcee489}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[attempts := THIS^.attemptProvider;]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Property Name="className" Id="{f52a90cf-455b-4d52-80c4-9b76a9967e8d}">
+      <Declaration><![CDATA[(*
+
+short summary
+=================
+This abstract property returns the class name of the concrete object, 
+which is useful for debugging purpose or to check the class name for 
+``__DELETE`` in factories (sometimes it's necessary to do more 
+than just to free the memory).
+
+.. attention:: 
+	For derivations: **It is necessary that this property is overridden by the concrete class**
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2022 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+
+*)
+PROPERTY className :CNM_AbstractObject.ClassName
+]]></Declaration>
+      <Get Name="Get" Id="{9b8842b4-5196-4e43-ad3b-016aa35c5233}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[className := 'SimpleMotor';]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Property Name="direction" Id="{38ed1057-5261-4288-9612-1e30f7f112d0}">
+      <Declaration><![CDATA[(* 
+## short summary
+
+This property can be used to set the motor direction of the frequency converter.  
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2025 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+
+*)
+
+PROPERTY direction :SimpleMotorDirection
+]]></Declaration>
+      <Get Name="Get" Id="{012ac931-2174-4a21-ac68-374f7b5e905f}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[direction := SEL(THIS^.DO_MotorDirection, SimpleMotorDirection.BACKWARD, SimpleMotorDirection.FORWARD);
+]]></ST>
+        </Implementation>
+      </Get>
+      <Set Name="Set" Id="{1a25e841-5abf-4e1b-b3ae-1d30e710a79c}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[CASE direction OF
+	SimpleMotorDirection.FORWARD:
+		THIS^.DO_MotorDirection := TRUE;
+	SimpleMotorDirection.BACKWARD:
+		THIS^.DO_MotorDirection := FALSE;
+END_CASE
+]]></ST>
+        </Implementation>
+      </Set>
+    </Property>
+    <Method Name="disable" Id="{2b3e76cd-ce12-47c9-be6f-6c5a43b9f89e}">
+      <Declaration><![CDATA[(* 
+## short summary
+
+This method disables a node (E.g. axes should be disabled). It can take mutliple cycles. It has to be implemented for every node/device.
+The execute input needs a rising edge to execute the method.
+If there is nothing to disable, just return a 'SUCCESS' state.
+
+This method is called automatically by the operation mode handler.
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2024 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+
+*)
+METHOD disable : CNM_ReturnTypes.SingleExecutionState
+VAR_INPUT
+	execute	: BOOL;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[THIS^.DO_TurnMotorOn := FALSE;
+disable := CNM_ReturnTypes.SingleExecutionState.SUCCESS;]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="enable" Id="{9a626d97-d9eb-4b1d-aa4e-4af0d61911b2}">
+      <Declaration><![CDATA[(* 
+## short summary
+
+This method enables a node. It can take mutliple cycles. It has to be implemented for every node/device.
+The intention is to enable devices here, e.g. axes, laser, dispenser etc.
+The execute input needs a rising edge to execute the method.
+If there is nothing to enable, just return a 'SUCCESS' state.
+
+This method is called automatically by the operation mode handler.
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2024 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+
+*)
+METHOD enable :CNM_ReturnTypes.SingleExecutionState
+VAR_INPUT
+	execute	: BOOL;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[enable := CNM_ReturnTypes.SingleExecutionState.SUCCESS;]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="FB_init" Id="{b192e693-380a-403b-8b44-a91cabd41a8f}">
+      <Declaration><![CDATA[(*
+
+## short summary
+
+The constructor ``FB_init`` is needed to create an unique hash code.
+The hash code is a pseudo random number create with a xorshift_ algorithm.
+It can be overwritten on derivations, because it will be called implicit, ``SUPER^.FB_init()`` is not required.
+For more information check: `Behavoir with derived function blocks`_
+
+.. _Behavoir with derived function blocks: https://infosys.beckhoff.com/content/1033/tc3_plc_intro/5482088715.html?id=6983869892358031022
+.. _xorshift: https://en.wikipedia.org/wiki/Xorshift
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2022 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+
+parameters
+=================
+
+*)
+METHOD FB_init : BOOL
+VAR_INPUT
+	(* if TRUE, the retain variables are initialized (warm start / cold start)*)
+	bInitRetains	: BOOL;
+	(* if TRUE, the instance afterwards gets moved into the copy code (online change) *)
+	bInCopyCode	: BOOL;
+	parentNode :CNM_OpModeHandler.INodeInitialization;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[THIS^.hmiInfo.template := 'SimpleMotor';
+THIS^.attemptProvider.setParentFU(THIS^);
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="initialize" Id="{4060864b-55bd-4ae7-82e8-41ffcb99bdb6}">
+      <Declaration><![CDATA[(* 
+## short summary
+
+This method contains instructions and sequences for the init mode. 
+This mode is intended for initializing a machine, e.g. loading product type data from recipes, establish a connection to global production systems (MES).
+If the node should do nothing, return a 'SUCCESS'.
+It should run until all initializations are done or the mode is stopped immedtiately or a stop request is raised (THIS^.modeControl.stopRequest). 
+This method is called automatically by the operation mode handler.
+
+.. attention: If this method returns the state 'ERROR', the operation mode handler automatically disables the whole machine! 
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2024 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+
+*)
+METHOD initialize :CNM_ReturnTypes.SingleExecutionState
+VAR_INPUT
+	execute	: BOOL;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[initialize := CNM_ReturnTypes.SingleExecutionState.SUCCESS;]]></ST>
+      </Implementation>
+    </Method>
+    <Property Name="isRunning" Id="{8c3f0954-7935-4454-8dc2-a5d945fbbd1b}">
+      <Declaration><![CDATA[(* 
+## short summary
+
+This property indicates that the motor is running, in other words it's switched on if this property returns true.  
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2025 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+
+*)
+
+PROPERTY isRunning :BOOL
+]]></Declaration>
+      <Get Name="Get" Id="{7ef0e0ec-1531-47d4-bce8-0ae03e9b783c}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[isRunning := THIS^.DO_TurnMotorOn;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Method Name="run" Id="{d001392b-51b3-499d-be35-dd501d126441}">
+      <Declaration><![CDATA[(* 
+## short summary
+
+This method will be called in every cycle for a node. It can be used to implement hardware drivers/measurements/monitoring.
+The returned state defines the overall state of the node. It should return BUSY when the node executes a command, otherwise SUCCESS( or IDLE if there is nothing to do). 
+(Simple monitoring is not a command an should return SUCCESS).  
+
+
+..attention: the returned SingleExecutionState will be evaluated cyclically wihtin the node tree. 
+In case a node returns an ERROR state, the whole machine will be disabled. 
+Return ERROR only for fatal or critical errors and handle other errors within the node.
+ 
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2025 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+	
+*)
+METHOD run :CNM_ReturnTypes.SingleExecutionState
+VAR_INST
+	feedBackTimeout :ExtendedTon(enable0seconds := TRUE);	
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[// the feedback mechanism inside the simulation is currently not working
+
+// feedBackTimeout(IN := THIS^.motorOn AND_THEN NOT THIS^.feedBack, PT := THIS^.settings.maxDelayFeedbackError);
+// IF feedBackTimeout.Q THEN
+// 	THIS^.motorError.throw();
+// 	run := CNM_ReturnTypes.SingleExecutionState.ERROR;
+// ELSE
+// 	run := CNM_ReturnTypes.SingleExecutionState.SUCCESS;
+// END_IF
+
+THIS^.isInHome := (THIS^.DO_TurnMotorOn = FALSE);
+THIS^.updateHmi();
+
+run := SEL(THIS^.DO_TurnMotorOn, CNM_ReturnTypes.SingleExecutionState.SUCCESS, CNM_ReturnTypes.SingleExecutionState.BUSY);
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="start" Id="{69c73bb0-93a9-4f1f-915b-cc92bf3dcc0e}">
+      <Declaration><![CDATA[(* 
+## short summary
+
+This method can be used to start the motor.
+
+### example
+´´´
+IF myConveyor.start() = CNM_ReturnTypes.SingleExecutionResult.SUCCESS THEN
+	(* do something *)
+END_IF
+´´´
+
+.. <legal notes>
+
+## legal notes
+
+| SPDX-FileCopyrightText: © 2025 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+
+*)
+
+METHOD start :CNM_ReturnTypes.SingleExecutionResult
+
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[THIS^.DO_TurnMotorOn := TRUE;
+start := CNM_ReturnTypes.SingleExecutionResult.SUCCESS;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="stop" Id="{5985abee-da28-4711-8beb-326a13bbdf6b}">
+      <Declaration><![CDATA[(* 
+## short summary
+
+This method can be used to stop the motor.
+
+### example
+´´´
+IF myConveyor.stop() = CNM_ReturnTypes.SingleExecutionResult.SUCCESS THEN
+	(* do something *)
+END_IF
+´´´
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2025 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+
+*)
+
+METHOD stop :CNM_ReturnTypes.SingleExecutionResult
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[THIS^.DO_TurnMotorOn := FALSE;
+stop := CNM_ReturnTypes.SingleExecutionResult.SUCCESS;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="stopImmediate" Id="{64e6f0e9-6c46-46e2-97dc-261ffd2f6f6a}">
+      <Declaration><![CDATA[(* 
+## short summary
+
+This method executes stops all movements of a node. It has to be overwritten for every node. 
+E.g. axes should perform a quickstop, cylinders should be turned off, etc.
+If the node should do nothing, return a 'SUCCESS'.
+It should stop axes/cylinders/process (e.g. laser welding, dispensing) endless until the manual mode is stopped via stop request or immediate stop.
+This method is called automatically by the operation mode handler before disabling the machine or if the operator selects an immediate stop.
+
+.. attention: If this method returns the state 'ERROR', the operation mode handler automatically disables the whole machine! 
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2024 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+
+*)
+METHOD stopImmediate :CNM_ReturnTypes.SingleExecutionState
+VAR_INPUT
+	execute	: BOOL;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[THIS^.DO_TurnMotorOn := FALSE;
+stopImmediate := CNM_ReturnTypes.SingleExecutionState.SUCCESS;]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="updateHmi" Id="{e6475967-e3a0-40de-b59f-f0b9b767a8fd}" FolderPath="private\">
+      <Declaration><![CDATA[METHOD PRIVATE updateHmi
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[THIS^.hmiControl.isRunning := THIS^.DO_TurnMotorOn;
+THIS^.hmiControl.startEnabled := THIS^.manualCmdsEnabled AND_THEN NOT THIS^.DO_TurnMotorOn;
+THIS^.hmiControl.stopEnabled := THIS^.manualCmdsEnabled AND_THEN THIS^.DO_TurnMotorOn;
+IF THIS^.manualCmdsEnabled THEN
+	CASE THIS^.hmiControl.manualAttempt OF
+	SimpleMotorAttempts.START:
+		THIS^.direction := THIS^.hmiControl.direction; 
+		THIS^.attempts.start.invoke();
+		THIS^.hmiControl.manualAttempt := SimpleMotorAttempts.NO_CMD;
+	SimpleMotorAttempts.STOP: 
+		THIS^.attempts.stop.invoke();
+		THIS^.hmiControl.manualAttempt := SimpleMotorAttempts.NO_CMD;
+	END_CASE
+END_IF
+
+
+]]></ST>
+      </Implementation>
+    </Method>
+  </POU>
+</TcPlcObject>

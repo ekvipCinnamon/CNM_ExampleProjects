@@ -1,0 +1,119 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1">
+  <POU Name="MoveRelCommand" Id="{e6452298-ff72-44a8-a328-56c302ac3121}" SpecialFunc="None">
+    <Declaration><![CDATA[(*
+## Short Summary
+
+This object is delegate that executes a relative movement for a given drive.
+
+.. <legal notes>
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2025 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+.. </legal notes>
+*)
+
+FUNCTION_BLOCK MoveRelCommand EXTENDS CNM_AbstractObject.Object IMPLEMENTS CNM_CommandInterfaces.ICommand
+VAR
+	parentDrive :IDrive;
+	nextDistance :CNM_RecipeHandling.Length;
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[]]></ST>
+    </Implementation>
+    <Property Name="className" Id="{c0ab8cbe-6974-4fa8-95af-05b4c1adb681}">
+      <Declaration><![CDATA[(*
+
+short summary
+=================
+This abstract property returns the class name of the concrete object, 
+which is useful for logging/debugging purpose or to check the class name
+for ``__DELETE`` in factories (sometimes it's necessary to do more 
+than just to free the memory).
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2022 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+
+*)
+PROPERTY className :CNM_AbstractObject.ClassName
+]]></Declaration>
+      <Get Name="Get" Id="{7167d6c2-6e04-4af6-815b-5f0cc8f43ad4}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[className := 'DemoDevices.MoveAbsCommand';]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Method Name="executeCommand" Id="{1a2b1786-5722-40c8-abbe-b031ebc1960d}">
+      <Declaration><![CDATA[(*
+
+short summary
+=================
+Executes the action associated with this command.
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2024 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+
+parameters
+=================
+
+*)
+METHOD executeCommand : CNM_CommandInterfaces.CNM_ReturnTypes.SingleExecutionState
+VAR_INPUT
+	(*control bit to start or abort the command*)
+	execute	: BOOL;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[executeCommand := THIS^.parentDrive.moveRelative(execute := execute, distance := THIS^.nextDistance);
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="setDistance" Id="{c30c8f4d-2fa0-4888-971d-813472efcbcc}">
+      <Declaration><![CDATA[METHOD setDistance
+VAR_INPUT
+	newPos :CNM_RecipeHandling.Length;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[THIS^.nextDistance := newPos;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="setParentDrive" Id="{4a144b71-f666-4387-a9ed-878bc3310e1d}">
+      <Declaration><![CDATA[METHOD setParentDrive
+VAR_INPUT
+	newParentDrive :IDrive;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[THIS^.parentDrive := newParentDrive;
+]]></ST>
+      </Implementation>
+    </Method>
+  </POU>
+</TcPlcObject>

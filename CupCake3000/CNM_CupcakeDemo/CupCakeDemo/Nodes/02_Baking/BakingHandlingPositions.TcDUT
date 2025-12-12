@@ -1,0 +1,39 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1">
+  <DUT Name="BakingHandlingPositions" Id="{66ffed4a-c6ff-4b38-9071-0100f21ff990}">
+    <Declaration><![CDATA[(* 
+
+## Short Summary
+
+The enumeration lists the possible teached position of the baking handling.
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2024 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+
+*)
+
+{attribute 'qualified_only'}
+{attribute 'strict'}
+{attribute 'to_string'}
+TYPE BakingHandlingPositions :
+(
+	HOME := 0,
+	WAIT_DROP,
+	WAIT_PICK,
+	PREPOS_PICK,
+	PICK,
+	DROP
+);
+END_TYPE
+]]></Declaration>
+  </DUT>
+</TcPlcObject>

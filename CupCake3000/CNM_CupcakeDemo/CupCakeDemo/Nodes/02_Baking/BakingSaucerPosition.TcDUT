@@ -1,0 +1,35 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1">
+  <DUT Name="BakingSaucerPosition" Id="{d2657822-d17c-4455-b27f-e4f82b6a132d}">
+    <Declaration><![CDATA[(* 
+
+## Short Summary
+
+The enumeration lists the possible teached positions of the baking saucer.
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2024 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+
+*)
+
+{attribute 'qualified_only'}
+{attribute 'strict'}
+{attribute 'to_string'}
+TYPE BakingSaucerPosition :
+(
+	HOME := 0,
+	OVEN 
+);
+END_TYPE
+]]></Declaration>
+  </DUT>
+</TcPlcObject>

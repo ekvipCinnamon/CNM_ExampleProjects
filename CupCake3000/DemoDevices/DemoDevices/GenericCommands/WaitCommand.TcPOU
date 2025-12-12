@@ -1,0 +1,127 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1">
+  <POU Name="WaitCommand" Id="{6151f8e2-b643-41d2-b3c7-db6a192f6d84}" SpecialFunc="None">
+    <Declaration><![CDATA[(*
+
+short summary
+=================
+This class is a wait command. The wait time can be set via the waitTime property. 
+When the executeCommand method is started with a rising execute edge, an internal timer is startet. The method 
+returns SUCCESS when the given time has passed.
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2022 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+
+*)
+FUNCTION_BLOCK WaitCommand EXTENDS CNM_AbstractObject.Object IMPLEMENTS CNM_CommandInterfaces.ICommand
+VAR_INPUT
+END_VAR
+VAR_OUTPUT
+END_VAR
+VAR
+	timeToWait :TIME := T#5S;
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[]]></ST>
+    </Implementation>
+    <Property Name="className" Id="{a2d58823-6cd2-418c-8c05-72646e5a30e9}">
+      <Declaration><![CDATA[(*
+
+short summary
+=================
+This abstract property returns the class name of the concrete object, 
+which is useful for logging/debugging purpose or to check the class name
+for ``__DELETE`` in factories (sometimes it's necessary to do more 
+than just to free the memory).
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2022 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+
+*)
+PROPERTY className :CNM_AbstractObject.ClassName
+]]></Declaration>
+      <Get Name="Get" Id="{4505b6d6-4e4b-47f9-b3b5-03e2cc11110c}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[className := 'DemoDevices.WaitComands';]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Method Name="executeCommand" Id="{ea28f36b-e34d-4ad4-9647-a3dc9058c3ed}">
+      <Declaration><![CDATA[(*
+
+short summary
+=================
+Executes the action associated with this command.
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2024 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+
+parameters
+=================
+
+*)
+METHOD executeCommand : CNM_CommandInterfaces.CNM_ReturnTypes.SingleExecutionState
+VAR_INPUT
+	(*control bit to start or abort the command*)
+	execute	: BOOL;
+END_VAR
+VAR_INST
+	waitTimer :Tc2_Standard.TON;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[waitTimer(IN := execute, PT := THIS^.timeToWait);
+
+IF execute THEN
+	executeCommand := SEL(waitTimer.Q, CNM_ReturnTypes.SingleExecutionState.BUSY, CNM_ReturnTypes.SingleExecutionState.SUCCESS);
+ELSE
+	executeCommand := CNM_ReturnTypes.SingleExecutionState.IDLE;
+END_IF
+]]></ST>
+      </Implementation>
+    </Method>
+    <Property Name="waitTime" Id="{baf05d04-b119-4afc-8055-395ba18c5b5e}">
+      <Declaration><![CDATA[PROPERTY waitTime : TIME]]></Declaration>
+      <Set Name="Set" Id="{556f6b52-d96f-407e-94de-0962889537b5}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[THIS^.timeToWait := waitTime;
+]]></ST>
+        </Implementation>
+      </Set>
+    </Property>
+  </POU>
+</TcPlcObject>

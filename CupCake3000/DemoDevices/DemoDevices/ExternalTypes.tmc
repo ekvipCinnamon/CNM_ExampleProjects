@@ -1,0 +1,104 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcModuleClass xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance2" xsi:noNamespaceSchemaLocation="http://www.beckhoff.com/schemas/2009/05/TcModuleClass" GeneratedBy="TwinCAT XAE Plc">
+  <DataTypes>
+    <DataType>
+      <Name GUID="{B5D2DA38-1F3A-4603-8E74-A25B06AEC21C}">DigitalSensorEvents</Name>
+      <DisplayName TxtId=""><![CDATA[NewEventClass_DisplayText]]></DisplayName>
+      <EventId>
+        <Name Id="101">timeOut</Name>
+        <DisplayName TxtId=""><![CDATA[Event_DisplayText]]></DisplayName>
+        <Severity>Verbose</Severity>
+      </EventId>
+      <Translations>
+        <Text TxtId="Event_DisplayText">
+          <Text LcId="1031"><![CDATA[Timout bei Sensorabfrage (erwartet: {0})]]></Text>
+          <Text LcId="1033"><![CDATA[Timeout digital sensor (expected: {0})]]></Text>
+        </Text>
+      </Translations>
+      <Hides>
+        <Hide GUID="{C5A1BDFD-AE37-4726-9E89-B320237BC2D4}" />
+        <Hide GUID="{302EB140-3AFC-48B3-9ED4-2085E9E8F05A}" />
+      </Hides>
+    </DataType>
+    <DataType>
+      <Name GUID="{D4426087-680C-4856-8181-C6C9C2B724D2}">CylinderErros</Name>
+      <DisplayName TxtId=""><![CDATA[NewEventClass_DisplayText]]></DisplayName>
+      <EventId>
+        <Name Id="201">timeoutExtend</Name>
+        <DisplayName TxtId=""><![CDATA[Event_DisplayText]]></DisplayName>
+        <Severity>Error</Severity>
+      </EventId>
+      <EventId>
+        <Name Id="202">timeoutRetract</Name>
+        <DisplayName TxtId=""><![CDATA[CylinderErrosEvent2_DisplayText]]></DisplayName>
+        <Severity>Error</Severity>
+      </EventId>
+      <Translations>
+        <Text TxtId="Event_DisplayText">
+          <Text LcId="1031"><![CDATA[Timeout beim Ausfahren des Zylinders!]]></Text>
+          <Text LcId="1033"><![CDATA[Timeout during Extend of the cylinder!]]></Text>
+        </Text>
+        <Text TxtId="CylinderErrosEvent2_DisplayText">
+          <Text LcId="1031"><![CDATA[Timeout beim Einfahren des Zylinders!]]></Text>
+          <Text LcId="1033"><![CDATA[Timeout during Retract of the cylinder!]]></Text>
+        </Text>
+      </Translations>
+      <Hides>
+        <Hide GUID="{E3DB7B7F-B632-47AC-8CFE-8AAE3451B588}" />
+        <Hide GUID="{E2E868AF-B9D1-4826-B820-A03C7DABA5D6}" />
+        <Hide GUID="{688A47F7-A137-4BFD-80B5-60C3EEB261CF}" />
+        <Hide GUID="{22C9B5DE-B2F3-4AF1-93EF-9D76D23E3A89}" />
+        <Hide GUID="{602134BC-251A-430B-804D-A55089032E74}" />
+        <Hide GUID="{553EF37A-EDE7-4F80-AFD7-9840902CFCAF}" />
+      </Hides>
+    </DataType>
+    <DataType>
+      <Name GUID="{B8AE076E-9526-4F94-9A48-388E7D478E73}">SimpleMotorErrors</Name>
+      <DisplayName TxtId=""><![CDATA[NewEventClass_DisplayText]]></DisplayName>
+      <EventId>
+        <Name Id="#x12D">internalMotorError</Name>
+        <DisplayName TxtId=""><![CDATA[internalMotorError]]></DisplayName>
+        <Severity>Verbose</Severity>
+      </EventId>
+      <Translations>
+        <Text TxtId="internalMotorError">
+          <Text LcId="1031"><![CDATA[Ein interner Motorfehler ist aufgetrete!]]></Text>
+          <Text LcId="1033"><![CDATA[Internal motor error occured!]]></Text>
+        </Text>
+      </Translations>
+      <Hides>
+        <Hide GUID="{B755868C-AF7D-4223-AEF4-B9CA38987A68}" />
+        <Hide GUID="{4EF3753F-4B4B-421D-BC86-EAB7E25361A9}" />
+      </Hides>
+    </DataType>
+    <DataType>
+      <Name GUID="{FA93E4B2-CB0D-48F1-BD2C-597B5CD65B4D}">DriveEvents</Name>
+      <DisplayName TxtId=""><![CDATA[NewEventClass_DisplayText]]></DisplayName>
+      <EventId>
+        <Name Id="401">TargetOutOfRange</Name>
+        <DisplayName TxtId=""><![CDATA[TargetOutOfRange]]></DisplayName>
+        <Severity>Verbose</Severity>
+      </EventId>
+      <EventId>
+        <Name Id="#x192">InternalError</Name>
+        <DisplayName TxtId=""><![CDATA[InternalError]]></DisplayName>
+        <Severity>Verbose</Severity>
+      </EventId>
+      <Translations>
+        <Text TxtId="TargetOutOfRange">
+          <Text LcId="1031"><![CDATA[Zielposition außerhalb des zulässigen Fahrbereiches!]]></Text>
+          <Text LcId="1033"><![CDATA[Target position outside the permitted driving range!]]></Text>
+        </Text>
+        <Text TxtId="InternalError">
+          <Text LcId="1031"><![CDATA[Ein Antriebsfehler ist aufgtreten: {0}]]></Text>
+          <Text LcId="1033"><![CDATA[An internal error on the drive occured: {0}]]></Text>
+        </Text>
+      </Translations>
+      <Hides>
+        <Hide GUID="{73525A62-7DA0-4D3F-B054-389E1903E9DD}" />
+        <Hide GUID="{60B51E6C-FE64-4AFC-A643-4996163976B1}" />
+        <Hide GUID="{201B5606-EAA7-42C5-994A-E3675C51D5C1}" />
+      </Hides>
+    </DataType>
+  </DataTypes>
+</TcModuleClass>

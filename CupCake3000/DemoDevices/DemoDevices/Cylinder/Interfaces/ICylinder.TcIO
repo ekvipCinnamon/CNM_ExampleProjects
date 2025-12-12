@@ -1,0 +1,472 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1">
+  <Itf Name="ICylinder" Id="{b20554eb-00d6-4891-8e5d-79662d77cda8}">
+    <Declaration><![CDATA[(*
+## Short Summary
+
+This is an example interface for a cylinder object. It provides the methods extend and retract as well as the corresponding commands for both, that are accessable through the 'commands' property.
+Additionally it provides properties to check wether the cyclinder is retracted or extended. 
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2024 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+
+*)
+
+INTERFACE ICylinder EXTENDS CNM_AbstractObject.IObject
+
+
+]]></Declaration>
+    <Property Name="commands" Id="{bffe23cd-40d5-40d6-b4b6-1f37327acede}">
+      <Declaration><![CDATA[(*
+## Short Summary
+
+This property returns an interface for cylinder commands. It is inteded to provide the retract and extend functionalities of the cylinder as ICommand interfaces. 
+They can be used for the 'executeCommand' method of the cyclemanager and are fluently accessable.
+
+## example
+1. run it manually 
+'''
+THIS^.myCylinder.commands.extend.executeCommand(execute := TRUE);
+'''
+
+2. use it with the cycle manager
+'''
+cycleManager.executeCommand(THIS^.myCylinder.commands.Extend);
+'''
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2024 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+
+*)
+
+PROPERTY commands : ICylinderCommands
+]]></Declaration>
+      <Get Name="Get" Id="{dc692482-b410-4af7-8a9d-6d4578252f55}">
+        <Declaration><![CDATA[]]></Declaration>
+      </Get>
+    </Property>
+    <Property Name="enableCommands" Id="{33e47718-bda4-4df0-b328-ab574695c8f4}">
+      <Declaration><![CDATA[(*
+## Short Summary
+
+This property returns the interface for enabling commands that can be used to interlock the cylinder movement with external conditions. 
+If the commands are not enabled, the extend and retract Methods should return 'ABORTED'.
+
+- `TRUE`: Cylinder is in the allowed to move 
+- `FALSE`: Cylinder is not not allowed to move
+
+### Example Usage
+
+1. check if external conditions are met:
+´´´
+THIS^.myCylinder.enableCommands.extend := (
+		THIS^.indexing.isExtended
+	AND
+		THIS^.partPresentSensor.isOccupied
+	AND 
+		THIS^.partData.state.isOk
+);
+
+.. <legal notes>
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2025 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+.. </legal notes>
+*)
+
+PROPERTY enableCommands : ICylinderEnable
+]]></Declaration>
+      <Get Name="Get" Id="{6b202e9b-e17d-4a90-84a5-1d170cac31ec}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+      </Get>
+    </Property>
+    <Method Name="extend" Id="{1d902442-5366-4b75-9baf-01795aef53d4}">
+      <Declaration><![CDATA[(*
+
+## Short Summary
+Extends the cylinder to its forward position. This method controls the cylinder's extension movement and monitors the process until completion or timeout.
+
+### Examples
+
+1. Direct execution with edge detection:
+´´´
+IF startButton THEN
+    state := myCylinder.extend(execute := TRUE);
+END_IF
+´´´
+
+2. Use with cycle manager for sequential operations:
+´´´
+cycleManager.executeCommand(THIS^.myCylinder.commands.extend);
+´´´
+
+3. State-based control:
+´´´
+CASE step OF
+    0: 
+        state := myCylinder.extend(execute := TRUE);
+        IF state = CNM_ReturnTypes.SingleExecutionState.BUSY THEN
+            step := 1;
+        END_IF
+    1:
+        state := myCylinder.extend(execute := FALSE);
+        IF state = CNM_ReturnTypes.SingleExecutionState.SUCCESS THEN
+            step := 2; // Continue with next operation
+        ELSIF state = CNM_ReturnTypes.SingleExecutionState.ERROR THEN
+            step := 999; // Error handling
+        END_IF
+END_CASE
+´´´
+
+### Return Value
+Returns `CNM_ReturnTypes.SingleExecutionState` indicating the current state of the extension operation:
+- `IDLE` (1): No execution requested
+- `BUSY` (2): Extension in progress
+- `SUCCESS` (0): Cylinder successfully extended
+- `ERROR` (-1): Extension failed (timeout or fault condition)
+- `ABORTED` (3): Extension was aborted
+- `PAUSED` (4): Extension is paused
+
+
+.. <legal notes>
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2025 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+.. </legal notes>
+*)
+
+METHOD extend :CNM_ReturnTypes.SingleExecutionState
+VAR_INPUT
+	(* Set to TRUE to trigger the extension movement. The method uses edge detection, so a rising edge initiates the action.*)
+	execute :BOOL;
+END_VAR
+]]></Declaration>
+    </Method>
+    <Property Name="isExtended" Id="{79382c16-17f7-42a1-aa3f-752ba4e20d54}">
+      <Declaration><![CDATA[(*
+## Short Summary
+
+Read-only property that indicates whether the cylinder has reached its fully extended position. This property reads the forward end position sensor.
+
+
+### Example Usage
+
+1. Check position before proceeding:
+´´´
+IF myCylinder.isExtended THEN
+    // Cylinder is extended, safe to continue
+    step := nextStep;
+END_IF
+´´´
+
+2. Position monitoring:
+´´´
+IF NOT myCylinder.isExtended AND NOT myCylinder.isRetracted THEN
+    // Cylinder is in intermediate position
+    warningMessage := 'Cylinder position uncertain';
+END_IF
+´´´
+
+3. Condition check in state machine:
+´´´
+CASE step OF
+    10:
+        myCylinder.extend(execute := TRUE);
+        step := 11;
+    11:
+        IF myCylinder.isExtended THEN
+            step := 20; // Continue process
+        END_IF
+END_CASE
+´´´
+
+4. Safety interlock:
+´´´
+IF myCylinder.isExtended AND workpiecePresent THEN
+    enableClampingOperation := TRUE;
+END_IF
+´´´
+
+### Return Value
+Returns `BOOL`:
+- `TRUE`: Cylinder is in the extended position (forward sensor active)
+- `FALSE`: Cylinder is not in the extended position
+
+.. <legal notes>
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2025 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+.. </legal notes>
+*)
+
+PROPERTY isExtended :BOOL
+]]></Declaration>
+      <Get Name="Get" Id="{366380f6-95b1-4004-b9de-22f36510ee75}">
+        <Declaration><![CDATA[]]></Declaration>
+      </Get>
+    </Property>
+    <Property Name="isRetracted" Id="{38d206b3-23ea-4dd6-a05c-7c1abbd4e49a}">
+      <Declaration><![CDATA[(*
+## Short Summary
+Read-only property that indicates whether the cylinder has reached its fully retracted position. This property reads the backward end position sensor.
+
+### Example Usage
+
+1. Check home position before starting cycle:
+´´´
+IF myCylinder.isRetracted THEN
+    // Safe to start new cycle
+    cycleManager.start();
+END_IF
+´´´
+
+2. Position verification:
+´´´
+IF NOT myCylinder.isExtended AND NOT myCylinder.isRetracted THEN
+    // Cylinder stuck in middle - potential fault
+    faultCode := CylinderPositionError;
+END_IF
+´´´
+
+3. Home position requirement:
+´´´
+CASE step OF
+    0:
+        IF NOT myCylinder.isRetracted THEN
+            myCylinder.retract(execute := TRUE);
+        ELSE
+            step := 10; // Ready to start
+        END_IF
+END_CASE
+´´´
+
+4. Safe shutdown condition:
+´´´
+IF shutdownRequested THEN
+    IF myCylinder.isRetracted AND otherCylinder.isRetracted THEN
+        systemState := ReadyForShutdown;
+    END_IF
+END_IF
+´´´
+
+### Return Value
+Returns `BOOL`:
+- `TRUE`: Cylinder is in the retracted position (backward sensor active)
+- `FALSE`: Cylinder is not in the retracted position
+
+
+.. <legal notes>
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2025 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+.. </legal notes>
+*)
+
+PROPERTY isRetracted :BOOL]]></Declaration>
+      <Get Name="Get" Id="{ee521c08-a83c-4112-9c62-bb1970713312}">
+        <Declaration><![CDATA[]]></Declaration>
+      </Get>
+    </Property>
+    <Method Name="retract" Id="{90f91b22-2caf-4bea-9ec0-53c8b5bb76d1}">
+      <Declaration><![CDATA[(*
+## Short Summary
+
+Retracts the cylinder to its backward position. This method controls the cylinder's retraction movement and monitors the process until completion or timeout.
+
+### Examples
+
+1. Direct execution with edge detection:
+´´´
+IF homeButton THEN
+    state := myCylinder.retract(execute := TRUE);
+END_IF
+´´´
+
+2. Use with cycle manager for sequential operations:
+´´´
+cycleManager.executeCommand(THIS^.myCylinder.commands.retract);
+´´´
+
+3. State-based control with error handling:
+´´´
+CASE step OF
+    0: 
+        state := myCylinder.retract(execute := TRUE);
+        IF state = CNM_ReturnTypes.SingleExecutionState.BUSY THEN
+            step := 1;
+        END_IF
+    1:
+        state := myCylinder.retract(execute := FALSE);
+        IF state = CNM_ReturnTypes.SingleExecutionState.SUCCESS THEN
+            step := 2; // Continue with next operation
+        ELSIF state = CNM_ReturnTypes.SingleExecutionState.ERROR THEN
+            alarm := 'Cylinder retraction timeout';
+            step := 999;
+        END_IF
+END_CASE
+´´´
+
+### Return Value
+Returns `CNM_ReturnTypes.SingleExecutionState` indicating the current state of the retraction operation:
+- `IDLE` (1): No execution requested
+- `BUSY` (2): Retraction in progress
+- `SUCCESS` (0): Cylinder successfully retracted
+- `ERROR` (-1): Retraction failed (timeout or fault condition)
+- `ABORTED` (3): Retraction was aborted
+- `PAUSED` (4): Retraction is paused
+
+
+.. <legal notes>
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2025 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+.. </legal notes>
+
+*)
+
+METHOD retract :CNM_ReturnTypes.SingleExecutionState
+VAR_INPUT
+	(* Set to TRUE to trigger the retraction movement. The method uses edge detection, so a rising edge initiates the action. *)
+	execute :BOOL;
+END_VAR
+]]></Declaration>
+    </Method>
+    <Property Name="singleAttempts" Id="{6c36a4ed-2c0c-49f2-909c-7d8c475e02e2}">
+      <Declaration><![CDATA[(*
+## Short Summary
+
+This property returns an interface for cylinder attempts. It is inteded to provide the switchOff functionality of the cylinder as ISingleAttempt interface. 
+It can be used for the 'enter' and 'leave' methods of the cyclemanager and is fluently accessable.
+
+## example
+1. run it manually 
+'''
+THIS^.myCylinder.singleAttempts.switchOff.invoke();
+'''
+
+2. use it with the cycle manager
+'''
+cycleManager.leave(THIS^.myCylinder.singleAttempts.switchOff);
+'''
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2024 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+
+*)
+
+PROPERTY singleAttempts :ICylinderSingleAttempts
+]]></Declaration>
+      <Get Name="Get" Id="{b7de744d-ea1d-4078-955d-daab54892e62}">
+        <Declaration><![CDATA[]]></Declaration>
+      </Get>
+    </Property>
+    <Method Name="switchOff" Id="{5b7e43bb-e4cd-463e-a0c2-8ccd0cf055d3}">
+      <Declaration><![CDATA[(*
+## Short Summary
+
+Immediately deactivates both extend and retract outputs of the cylinder, bringing it to a neutral state. This method is typically used for emergency stops, safety conditions, or manual intervention modes.
+
+
+### Example Usage
+
+1. Emergency stop scenario:
+´´´
+IF emergencyStop THEN
+    result := myCylinder.switchOff();
+END_IF
+´´´
+
+2. Mode change to manual operation:
+´´´
+IF operatingMode = Manual THEN
+    result := myCylinder.switchOff();
+    // Allow manual valve control
+END_IF
+´´´
+
+3. Safety interlock handling:
+´´´
+IF NOT safetyDoorClosed THEN
+    result := myCylinder.switchOff();
+    IF result = CNM_ReturnTypes.SingleExecutionResult.SUCCESS THEN
+        safetyMessage := 'All actuators disabled - door open';
+    END_IF
+END_IF
+´´´
+
+4. Clean state during initialization:
+´´´
+CASE initStep OF
+    0:
+        result := myCylinder.switchOff();
+        IF result = CNM_ReturnTypes.SingleExecutionResult.SUCCESS THEN
+            initStep := 1;
+        END_IF
+END_CASE
+´´´
+
+### Return Value
+Returns `CNM_ReturnTypes.SingleExecutionResult` indicating the result of the switch-off operation:
+- `SUCCESS` : Cylinder outputs successfully deactivated
+- `ERROR` : Failed to switch off (hardware fault or communication error)
+- 'ABORTED' : action was aborted
+
+.. <legal notes>
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2025 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+.. </legal notes>
+*)
+
+METHOD switchOff :CNM_ReturnTypes.SingleExecutionResult
+]]></Declaration>
+    </Method>
+  </Itf>
+</TcPlcObject>

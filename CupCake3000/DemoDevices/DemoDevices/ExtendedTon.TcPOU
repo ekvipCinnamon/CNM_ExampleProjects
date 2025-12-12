@@ -1,0 +1,46 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1">
+  <POU Name="ExtendedTon" Id="{1773b67c-902f-478e-802d-a18106d106cb}" SpecialFunc="None">
+    <Declaration><![CDATA[FUNCTION_BLOCK ExtendedTon
+VAR_INPUT
+	IN :BOOL;
+	PT :TIME;
+END_VAR
+VAR_OUTPUT
+	ET :TIME;
+	Q :BOOL;
+END_VAR
+VAR
+	enable0seconds :BOOL;
+	timer :Tc2_Standard.TON;
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[IF (PT=T#0MS) THEN
+	IF enable0seconds THEN
+		Q := IN;
+	ELSE
+		Q :=FALSE;
+	END_IF
+ELSE
+	timer(IN := IN, PT:= PT, ET => ET,  Q =>Q);
+END_IF
+]]></ST>
+    </Implementation>
+    <Method Name="FB_Init" Id="{2dc7ceea-6356-4aaf-bb0d-e08ef20c3a73}">
+      <Declaration><![CDATA[//FB_Init is always available implicitly and it is used primarily for initialization.
+//The return value is not evaluated. For a specific influence, you can also declare the
+//methods explicitly and provide additional code there with the standard initialization
+//code. You can evaluate the return value.
+METHOD FB_Init: BOOL
+VAR_INPUT
+    bInitRetains: BOOL; // TRUE: the retain variables are initialized (reset warm / reset cold)
+    bInCopyCode: BOOL;  // TRUE: the instance will be copied to the copy code afterward (online change)   
+	enable0seconds :BOOL;
+END_VAR]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[THIS^.enable0seconds := enable0seconds;]]></ST>
+      </Implementation>
+    </Method>
+  </POU>
+</TcPlcObject>

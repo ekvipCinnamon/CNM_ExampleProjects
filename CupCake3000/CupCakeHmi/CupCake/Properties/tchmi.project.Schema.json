@@ -1,0 +1,5135 @@
+{
+  "$schema": "http://json-schema.org/draft-04/schema#",
+  "definitions": {
+    "Station": {
+      "frameworkControlNamespace": "TcHmi.Controls.Beckhoff",
+      "frameworkControlType": "TcHmi.Controls.System.TcHmiUserControl",
+      "frameworkInstanceOf": "TcHmi.Controls.System.TcHmiControl",
+      "frameworkUserControlConfig": "UserControls\\Station.usercontrol.json",
+      "type": "object",
+      "id": "tchmi:project#/definitions/Station"
+    },
+    "Cylinder2": {
+      "frameworkControlNamespace": "TcHmi.Controls.Beckhoff",
+      "frameworkControlType": "TcHmi.Controls.System.TcHmiUserControl",
+      "frameworkInstanceOf": "TcHmi.Controls.System.TcHmiControl",
+      "frameworkUserControlConfig": "UserControls\\Cylinder2.usercontrol.json",
+      "id": "tchmi:project#/definitions/Cylinder2",
+      "type": "object"
+    },
+    "PLC1.ARRAY_0..2_OF-TcSerializedSourceInfoType": {
+      "items": {
+        "$ref": "tchmi:project#/definitions/PLC1.TcSerializedSourceInfoType"
+      },
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 3
+    },
+    "PLC1.ARRAY_0..7_OF-BYTE": {
+      "items": {
+        "$ref": "tchmi:general#/definitions/BYTE"
+      },
+      "type": "array",
+      "minItems": 8,
+      "maxItems": 8
+    },
+    "PLC1.CNM_AbstractObject.Hashcode": {
+      "$ref": "tchmi:general#/definitions/UINT64"
+    },
+    "PLC1.CNM_AbstractObject.IComparator": {
+      "additionalProperties": {},
+      "attributes": {
+        "$extends": [
+          "tchmi:project#/definitions/PLC1.CNM_AbstractObject.IObject"
+        ],
+        "TcExtends": "CNM_AbstractObject.IObject",
+        "TcPlcInterfaceType": ""
+      },
+      "properties": {
+        "__GetInterfaceReference": {
+          "$ref": "tchmi:project#/definitions/PLC1.METHOD-RETURNING-BOOL-PARAMETERS-nInterfaceId-DINT--pRef-POINTER-TO-POINTER-TO-DWORD"
+        }
+      },
+      "type": "object"
+    },
+    "PLC1.CNM_AbstractObject.IObject": {
+      "additionalProperties": {},
+      "attributes": {
+        "$extends": [
+          "tchmi:project#/definitions/PLC1.IQueryInterface"
+        ],
+        "TcExtends": "IQueryInterface",
+        "TcPlcInterfaceType": ""
+      },
+      "properties": {
+        "__GetInterfaceReference": {
+          "$ref": "tchmi:project#/definitions/PLC1.METHOD-RETURNING-BOOL-PARAMETERS-nInterfaceId-DINT--pRef-POINTER-TO-POINTER-TO-DWORD"
+        }
+      },
+      "type": "object"
+    },
+    "PLC1.CNM_AbstractObject.ObjectName": {
+      "allOf": [
+        {
+          "maxLength": 255
+        },
+        {
+          "$ref": "tchmi:general#/definitions/String"
+        }
+      ]
+    },
+    "PLC1.CNM_CollectionInterfaces.IApplier": {
+      "additionalProperties": {},
+      "attributes": {
+        "$extends": [
+          "tchmi:project#/definitions/PLC1.CNM_AbstractObject.IObject"
+        ],
+        "TcExtends": "CNM_AbstractObject.IObject",
+        "TcPlcInterfaceType": ""
+      },
+      "properties": {
+        "__GetInterfaceReference": {
+          "$ref": "tchmi:project#/definitions/PLC1.METHOD-RETURNING-BOOL-PARAMETERS-nInterfaceId-DINT--pRef-POINTER-TO-POINTER-TO-DWORD"
+        }
+      },
+      "type": "object"
+    },
+    "PLC1.CNM_CollectionInterfaces.ICollection": {
+      "additionalProperties": {},
+      "attributes": {
+        "$extends": [
+          "tchmi:project#/definitions/PLC1.CNM_AbstractObject.IObject"
+        ],
+        "TcExtends": "CNM_AbstractObject.IObject",
+        "TcPlcInterfaceType": ""
+      },
+      "properties": {
+        "__GetInterfaceReference": {
+          "$ref": "tchmi:project#/definitions/PLC1.METHOD-RETURNING-BOOL-PARAMETERS-nInterfaceId-DINT--pRef-POINTER-TO-POINTER-TO-DWORD"
+        }
+      },
+      "type": "object"
+    },
+    "PLC1.CNM_CollectionInterfaces.IDoublyLinkedElement": {
+      "additionalProperties": {},
+      "attributes": {
+        "$extends": [
+          "tchmi:project#/definitions/PLC1.CNM_CollectionInterfaces.IObjectContainer"
+        ],
+        "TcExtends": "CNM_CollectionInterfaces.IObjectContainer",
+        "TcPlcInterfaceType": ""
+      },
+      "properties": {
+        "__GetInterfaceReference": {
+          "$ref": "tchmi:project#/definitions/PLC1.METHOD-RETURNING-BOOL-PARAMETERS-nInterfaceId-DINT--pRef-POINTER-TO-POINTER-TO-DWORD"
+        }
+      },
+      "type": "object"
+    },
+    "PLC1.CNM_CollectionInterfaces.IIterator": {
+      "additionalProperties": {},
+      "attributes": {
+        "$extends": [
+          "tchmi:project#/definitions/PLC1.CNM_CollectionInterfaces.IIterateable"
+        ],
+        "TcExtends": "CNM_CollectionInterfaces.IIterateable",
+        "TcPlcInterfaceType": ""
+      },
+      "properties": {
+        "__GetInterfaceReference": {
+          "$ref": "tchmi:project#/definitions/PLC1.METHOD-RETURNING-BOOL-PARAMETERS-nInterfaceId-DINT--pRef-POINTER-TO-POINTER-TO-DWORD"
+        }
+      },
+      "type": "object"
+    },
+    "PLC1.CNM_CollectionInterfaces.ILinkedListSorter": {
+      "additionalProperties": {},
+      "attributes": {
+        "$extends": [
+          "tchmi:project#/definitions/PLC1.CNM_CollectionInterfaces.IListSorter"
+        ],
+        "TcExtends": "CNM_CollectionInterfaces.IListSorter",
+        "TcPlcInterfaceType": ""
+      },
+      "properties": {
+        "__GetInterfaceReference": {
+          "$ref": "tchmi:project#/definitions/PLC1.METHOD-RETURNING-BOOL-PARAMETERS-nInterfaceId-DINT--pRef-POINTER-TO-POINTER-TO-DWORD"
+        }
+      },
+      "type": "object"
+    },
+    "PLC1.CNM_Collections.ForEachInstantStrategyExecutor": {
+      "additionalProperties": {},
+      "attributes": {
+        "$extends": [
+          "tchmi:project#/definitions/PLC1.CNM_AbstractObject.Object"
+        ],
+        "$implements": [
+          "tchmi:project#/definitions/PLC1.CNM_AbstractObject.IObject",
+          "tchmi:project#/definitions/PLC1.CNM_CollectionInterfaces.IInstantForEachStrategy"
+        ],
+        "TcExtends": "CNM_AbstractObject.Object",
+        "TcImplements": "CNM_AbstractObject.IObject;CNM_CollectionInterfaces.IInstantForEachStrategy",
+        "contains_no_copy": ""
+      },
+      "properties": {
+        "myHashcode": {
+          "allOf": [
+            {
+              "$ref": "tchmi:project#/definitions/PLC1.CNM_AbstractObject.Hashcode"
+            },
+            {
+              "attributes": {
+                "no_copy": ""
+              },
+              "comment": "unique hashcode of the object instance",
+              "propertyOrder": 1
+            }
+          ]
+        },
+        "objectName": {
+          "allOf": [
+            {
+              "$ref": "tchmi:project#/definitions/PLC1.CNM_AbstractObject.ObjectName"
+            },
+            {
+              "attributes": {
+                "instance-path": ""
+              },
+              "comment": "fully qualified name of the object instance",
+              "propertyOrder": 2
+            }
+          ]
+        },
+        "parallelIterator": {
+          "allOf": [
+            {
+              "$ref": "tchmi:project#/definitions/PLC1.CNM_CollectionInterfaces.IIterator"
+            },
+            {
+              "attributes": {
+                "no_copy": ""
+              },
+              "propertyOrder": 5
+            }
+          ]
+        },
+        "serialIterator": {
+          "allOf": [
+            {
+              "$ref": "tchmi:project#/definitions/PLC1.CNM_CollectionInterfaces.IIterator"
+            },
+            {
+              "attributes": {
+                "no_copy": ""
+              },
+              "propertyOrder": 4
+            }
+          ]
+        },
+        "usedCollection": {
+          "allOf": [
+            {
+              "$ref": "tchmi:project#/definitions/PLC1.CNM_CollectionInterfaces.ICollection"
+            },
+            {
+              "propertyOrder": 3
+            }
+          ]
+        }
+      },
+      "type": "object",
+      "required": [
+        "myHashcode",
+        "objectName",
+        "usedCollection",
+        "serialIterator",
+        "parallelIterator"
+      ]
+    },
+    "PLC1.CNM_Collections.ForEachStrategyExecutor": {
+      "additionalProperties": {},
+      "attributes": {
+        "$extends": [
+          "tchmi:project#/definitions/PLC1.CNM_AbstractObject.Object"
+        ],
+        "$implements": [
+          "tchmi:project#/definitions/PLC1.CNM_AbstractObject.IObject",
+          "tchmi:project#/definitions/PLC1.CNM_CollectionInterfaces.IForEachStrategy"
+        ],
+        "TcExtends": "CNM_AbstractObject.Object",
+        "TcImplements": "CNM_AbstractObject.IObject;CNM_CollectionInterfaces.IForEachStrategy",
+        "contains_no_copy": ""
+      },
+      "properties": {
+        "__FOREACHSTRATEGYEXECUTOR__PARALLEL__APPLIERINDEX": {
+          "allOf": [
+            {
+              "$ref": "tchmi:general#/definitions/UDINT"
+            },
+            {
+              "attributes": {
+                "implicit_inst_var": ""
+              },
+              "propertyOrder": 8
+            }
+          ]
+        },
+        "__FOREACHSTRATEGYEXECUTOR__PARALLEL__CURRENTAPPLIER": {
+          "allOf": [
+            {
+              "$ref": "tchmi:project#/definitions/PLC1.CNM_CollectionInterfaces.IApplier"
+            },
+            {
+              "attributes": {
+                "implicit_inst_var": ""
+              },
+              "propertyOrder": 10
+            }
+          ]
+        },
+        "__FOREACHSTRATEGYEXECUTOR__PARALLEL__CYCLEMANAGER": {
+          "allOf": [
+            {
+              "$ref": "tchmi:project#/definitions/PLC1.CNM_CycleManager.SimpleCycleManager"
+            },
+            {
+              "attributes": {
+                "implicit_inst_var": ""
+              },
+              "propertyOrder": 11
+            }
+          ]
+        },
+        "__FOREACHSTRATEGYEXECUTOR__PARALLEL__OBJECT": {
+          "allOf": [
+            {
+              "$ref": "tchmi:project#/definitions/PLC1.CNM_AbstractObject.IObject"
+            },
+            {
+              "attributes": {
+                "implicit_inst_var": ""
+              },
+              "propertyOrder": 7
+            }
+          ]
+        },
+        "__FOREACHSTRATEGYEXECUTOR__PARALLEL__STEP": {
+          "allOf": [
+            {
+              "$ref": "tchmi:general#/definitions/DINT"
+            },
+            {
+              "attributes": {
+                "implicit_inst_var": ""
+              },
+              "propertyOrder": 9
+            }
+          ]
+        },
+        "__FOREACHSTRATEGYEXECUTOR__SERIAL__APPLIERINDEX": {
+          "allOf": [
+            {
+              "$ref": "tchmi:general#/definitions/UDINT"
+            },
+            {
+              "attributes": {
+                "implicit_inst_var": ""
+              },
+              "propertyOrder": 13
+            }
+          ]
+        },
+        "__FOREACHSTRATEGYEXECUTOR__SERIAL__CURRENTAPPLIER": {
+          "allOf": [
+            {
+              "$ref": "tchmi:project#/definitions/PLC1.CNM_CollectionInterfaces.IApplier"
+            },
+            {
+              "attributes": {
+                "implicit_inst_var": ""
+              },
+              "propertyOrder": 17
+            }
+          ]
+        },
+        "__FOREACHSTRATEGYEXECUTOR__SERIAL__CYCLEMANAGER": {
+          "allOf": [
+            {
+              "$ref": "tchmi:project#/definitions/PLC1.CNM_CycleManager.SimpleCycleManager"
+            },
+            {
+              "attributes": {
+                "implicit_inst_var": ""
+              },
+              "propertyOrder": 18
+            }
+          ]
+        },
+        "__FOREACHSTRATEGYEXECUTOR__SERIAL__OBJECT": {
+          "allOf": [
+            {
+              "$ref": "tchmi:project#/definitions/PLC1.CNM_AbstractObject.IObject"
+            },
+            {
+              "attributes": {
+                "implicit_inst_var": ""
+              },
+              "propertyOrder": 12
+            }
+          ]
+        },
+        "__FOREACHSTRATEGYEXECUTOR__SERIAL__RETURNSTATE": {
+          "allOf": [
+            {
+              "$ref": "tchmi:project#/definitions/PLC1.CNM_ReturnTypes.SingleExecutionState"
+            },
+            {
+              "attributes": {
+                "implicit_inst_var": ""
+              },
+              "propertyOrder": 14
+            }
+          ]
+        },
+        "__FOREACHSTRATEGYEXECUTOR__SERIAL__RETURNSTATEAPPLY": {
+          "allOf": [
+            {
+              "$ref": "tchmi:project#/definitions/PLC1.CNM_ReturnTypes.SingleExecutionState"
+            },
+            {
+              "attributes": {
+                "implicit_inst_var": ""
+              },
+              "propertyOrder": 16
+            }
+          ]
+        },
+        "__FOREACHSTRATEGYEXECUTOR__SERIAL__RETURNSTATEOBJECTS": {
+          "allOf": [
+            {
+              "$ref": "tchmi:project#/definitions/PLC1.CNM_ReturnTypes.SingleExecutionState"
+            },
+            {
+              "attributes": {
+                "implicit_inst_var": ""
+              },
+              "propertyOrder": 15
+            }
+          ]
+        },
+        "instantExecutor": {
+          "allOf": [
+            {
+              "$ref": "tchmi:project#/definitions/PLC1.CNM_Collections.ForEachInstantStrategyExecutor"
+            },
+            {
+              "attributes": {
+                "no_Copy": ""
+              },
+              "propertyOrder": 6
+            }
+          ]
+        },
+        "myHashcode": {
+          "allOf": [
+            {
+              "$ref": "tchmi:project#/definitions/PLC1.CNM_AbstractObject.Hashcode"
+            },
+            {
+              "attributes": {
+                "no_copy": ""
+              },
+              "comment": "unique hashcode of the object instance",
+              "propertyOrder": 1
+            }
+          ]
+        },
+        "objectName": {
+          "allOf": [
+            {
+              "$ref": "tchmi:project#/definitions/PLC1.CNM_AbstractObject.ObjectName"
+            },
+            {
+              "attributes": {
+                "instance-path": ""
+              },
+              "comment": "fully qualified name of the object instance",
+              "propertyOrder": 2
+            }
+          ]
+        },
+        "parallelIterator": {
+          "allOf": [
+            {
+              "$ref": "tchmi:project#/definitions/PLC1.CNM_CollectionInterfaces.IIterator"
+            },
+            {
+              "attributes": {
+                "no_copy": ""
+              },
+              "propertyOrder": 5
+            }
+          ]
+        },
+        "serialIterator": {
+          "allOf": [
+            {
+              "$ref": "tchmi:project#/definitions/PLC1.CNM_CollectionInterfaces.IIterator"
+            },
+            {
+              "attributes": {
+                "no_copy": ""
+              },
+              "propertyOrder": 4
+            }
+          ]
+        },
+        "usedCollection": {
+          "allOf": [
+            {
+              "$ref": "tchmi:project#/definitions/PLC1.CNM_CollectionInterfaces.ICollection"
+            },
+            {
+              "propertyOrder": 3
+            }
+          ]
+        }
+      },
+      "type": "object",
+      "required": [
+        "myHashcode",
+        "objectName",
+        "usedCollection",
+        "serialIterator",
+        "parallelIterator",
+        "instantExecutor",
+        "__FOREACHSTRATEGYEXECUTOR__PARALLEL__OBJECT",
+        "__FOREACHSTRATEGYEXECUTOR__PARALLEL__APPLIERINDEX",
+        "__FOREACHSTRATEGYEXECUTOR__PARALLEL__STEP",
+        "__FOREACHSTRATEGYEXECUTOR__PARALLEL__CURRENTAPPLIER",
+        "__FOREACHSTRATEGYEXECUTOR__PARALLEL__CYCLEMANAGER",
+        "__FOREACHSTRATEGYEXECUTOR__SERIAL__OBJECT",
+        "__FOREACHSTRATEGYEXECUTOR__SERIAL__APPLIERINDEX",
+        "__FOREACHSTRATEGYEXECUTOR__SERIAL__RETURNSTATE",
+        "__FOREACHSTRATEGYEXECUTOR__SERIAL__RETURNSTATEOBJECTS",
+        "__FOREACHSTRATEGYEXECUTOR__SERIAL__RETURNSTATEAPPLY",
+        "__FOREACHSTRATEGYEXECUTOR__SERIAL__CURRENTAPPLIER",
+        "__FOREACHSTRATEGYEXECUTOR__SERIAL__CYCLEMANAGER"
+      ]
+    },
+    "PLC1.CNM_Collections.IListHelpers": {
+      "additionalProperties": {},
+      "attributes": {
+        "$extends": [
+          "tchmi:project#/definitions/PLC1.CNM_CollectionInterfaces.IList"
+        ],
+        "TcExtends": "CNM_CollectionInterfaces.IList",
+        "TcPlcInterfaceType": ""
+      },
+      "properties": {
+        "__GetInterfaceReference": {
+          "$ref": "tchmi:project#/definitions/PLC1.METHOD-RETURNING-BOOL-PARAMETERS-nInterfaceId-DINT--pRef-POINTER-TO-POINTER-TO-DWORD"
+        }
+      },
+      "type": "object"
+    },
+    "PLC1.CNM_Collections.InstantSortingStrategyExecutor": {
+      "additionalProperties": {},
+      "attributes": {
+        "$extends": [
+          "tchmi:project#/definitions/PLC1.CNM_AbstractObject.Object"
+        ],
+        "$implements": [
+          "tchmi:project#/definitions/PLC1.CNM_AbstractObject.IObject",
+          "tchmi:project#/definitions/PLC1.CNM_CollectionInterfaces.IInstantSortable"
+        ],
+        "TcExtends": "CNM_AbstractObject.Object",
+        "TcImplements": "CNM_AbstractObject.IObject;CNM_CollectionInterfaces.IInstantSortable"
+      },
+      "properties": {
+        "myHashcode": {
+          "allOf": [
+            {
+              "$ref": "tchmi:project#/definitions/PLC1.CNM_AbstractObject.Hashcode"
+            },
+            {
+              "attributes": {
+                "no_copy": ""
+              },
+              "comment": "unique hashcode of the object instance",
+              "propertyOrder": 1
+            }
+          ]
+        },
+        "objectName": {
+          "allOf": [
+            {
+              "$ref": "tchmi:project#/definitions/PLC1.CNM_AbstractObject.ObjectName"
+            },
+            {
+              "attributes": {
+                "instance-path": ""
+              },
+              "comment": "fully qualified name of the object instance",
+              "propertyOrder": 2
+            }
+          ]
+        },
+        "usedList": {
+          "allOf": [
+            {
+              "$ref": "tchmi:project#/definitions/PLC1.CNM_Collections.IListHelpers"
+            },
+            {
+              "propertyOrder": 3
+            }
+          ]
+        }
+      },
+      "type": "object",
+      "required": [
+        "myHashcode",
+        "objectName",
+        "usedList"
+      ]
+    },
+    "PLC1.CNM_Collections.InvertComparator": {
+      "additionalProperties": {},
+      "attributes": {
+        "$extends": [
+          "tchmi:project#/definitions/PLC1.CNM_AbstractObject.Object"
+        ],
+        "$implements": [
+          "tchmi:project#/definitions/PLC1.CNM_AbstractObject.IObject",
+          "tchmi:project#/definitions/PLC1.CNM_AbstractObject.IComparator"
+        ],
+        "TcExtends": "CNM_AbstractObject.Object",
+        "TcImplements": "CNM_AbstractObject.IObject;CNM_AbstractObject.IComparator"
+      },
+      "properties": {
+        "comparator": {
+          "allOf": [
+            {
+              "$ref": "tchmi:project#/definitions/PLC1.CNM_AbstractObject.IComparator"
+            },
+            {
+              "propertyOrder": 3
+            }
+          ]
+        },
+        "myHashcode": {
+          "allOf": [
+            {
+              "$ref": "tchmi:project#/definitions/PLC1.CNM_AbstractObject.Hashcode"
+            },
+            {
+              "attributes": {
+                "no_copy": ""
+              },
+              "comment": "unique hashcode of the object instance",
+              "propertyOrder": 1
+            }
+          ]
+        },
+        "objectName": {
+          "allOf": [
+            {
+              "$ref": "tchmi:project#/definitions/PLC1.CNM_AbstractObject.ObjectName"
+            },
+            {
+              "attributes": {
+                "instance-path": ""
+              },
+              "comment": "fully qualified name of the object instance",
+              "propertyOrder": 2
+            }
+          ]
+        }
+      },
+      "type": "object",
+      "required": [
+        "myHashcode",
+        "objectName",
+        "comparator"
+      ]
+    },
+    "PLC1.CNM_Collections.LinkedList": {
+      "additionalProperties": {},
+      "attributes": {
+        "$extends": [
+          "tchmi:project#/definitions/PLC1.CNM_Collections.AbstractList"
+        ],
+        "$implements": [
+          "tchmi:project#/definitions/PLC1.CNM_AbstractObject.IObject",
+          "tchmi:project#/definitions/PLC1.CNM_CollectionInterfaces.ICollection",
+          "tchmi:project#/definitions/PLC1.CNM_CollectionInterfaces.IList",
+          "tchmi:project#/definitions/PLC1.CNM_Collections.IListHelpers",
+          "tchmi:project#/definitions/PLC1.CNM_Collections.ILinkedListHelpers"
+        ],
+        "TcExtends": "CNM_Collections.AbstractList",
+        "TcImplements": "CNM_AbstractObject.IObject;CNM_CollectionInterfaces.ICollection;CNM_CollectionInterfaces.IList;CNM_Collections.IListHelpers;CNM_Collections.ILinkedListHelpers",
+        "VTableOffset": "7952168",
+        "VfInitVTableIndex": "23",
+        "enable_dynamic_creation": ""
+      },
+      "properties": {
+        "__ABSTRACTCOLLECTION____GETFOREACH__EXECUTOR": {
+          "allOf": [
+            {
+              "$ref": "tchmi:project#/definitions/PLC1.CNM_Collections.ForEachStrategyExecutor"
+            },
+            {
+              "attributes": {
+                "implicit_inst_var": ""
+              },
+              "propertyOrder": 5
+            }
+          ]
+        },
+        "__ABSTRACTLIST____GETSORT__SORTSTRATEGY": {
+          "allOf": [
+            {
+              "$ref": "tchmi:project#/definitions/PLC1.CNM_Collections.SortingStrategyExecutor"
+            },
+            {
+              "attributes": {
+                "implicit_inst_var": ""
+              },
+              "propertyOrder": 6
+            }
+          ]
+        },
+        "__LINKEDLIST__ITERATE__CURRENTELEMENT": {
+          "allOf": [
+            {
+              "$ref": "tchmi:project#/definitions/PLC1.CNM_CollectionInterfaces.IDoublyLinkedElement"
+            },
+            {
+              "attributes": {
+                "implicit_inst_var": ""
+              },
+              "propertyOrder": 13
+            }
+          ]
+        },
+        "__LINKEDLIST__ITERATE__CURRENTLISTVERSION": {
+          "allOf": [
+            {
+              "$ref": "tchmi:general#/definitions/LWORD"
+            },
+            {
+              "attributes": {
+                "implicit_inst_var": ""
+              },
+              "propertyOrder": 15
+            }
+          ]
+        },
+        "__LINKEDLIST__ITERATE__CYCLEMANAGER": {
+          "allOf": [
+            {
+              "$ref": "tchmi:project#/definitions/PLC1.CNM_CycleManager.SimpleCycleManager"
+            },
+            {
+              "attributes": {
+                "implicit_inst_var": ""
+              },
+              "propertyOrder": 14
+            }
+          ]
+        },
+        "__LINKEDLIST____GETSORTER__INSTSORTER": {
+          "allOf": [
+            {
+              "$ref": "tchmi:project#/definitions/PLC1.CNM_Collections.LinkedListMergeSorter"
+            },
+            {
+              "attributes": {
+                "implicit_inst_var": ""
+              },
+              "propertyOrder": 12
+            }
+          ]
+        },
+        "changesToCollection": {
+          "allOf": [
+            {
+              "$ref": "tchmi:general#/definitions/LWORD"
+            },
+            {
+              "comment": "counter that increases on every collection change",
+              "propertyOrder": 4
+            }
+          ]
+        },
+        "collectionSize": {
+          "allOf": [
+            {
+              "$ref": "tchmi:general#/definitions/UDINT"
+            },
+            {
+              "comment": "the amount of objects in the collection",
+              "propertyOrder": 3
+            }
+          ]
+        },
+        "headElement": {
+          "allOf": [
+            {
+              "$ref": "tchmi:project#/definitions/PLC1.CNM_CollectionInterfaces.IDoublyLinkedElement"
+            },
+            {
+              "propertyOrder": 7
+            }
+          ]
+        },
+        "injectedSorter": {
+          "allOf": [
+            {
+              "$ref": "tchmi:project#/definitions/PLC1.CNM_CollectionInterfaces.ILinkedListSorter"
+            },
+            {
+              "propertyOrder": 9
+            }
+          ]
+        },
+        "lastElement": {
+          "allOf": [
+            {
+              "$ref": "tchmi:project#/definitions/PLC1.CNM_CollectionInterfaces.IDoublyLinkedElement"
+            },
+            {
+              "propertyOrder": 8
+            }
+          ]
+        },
+        "listChangedDuringSort": {
+          "allOf": [
+            {
+              "$ref": "tchmi:general#/definitions/BOOL"
+            },
+            {
+              "comment": "true if the sorter were created inside this list, false if set from outside",
+              "propertyOrder": 10
+            }
+          ]
+        },
+        "listChangedIterate": {
+          "allOf": [
+            {
+              "$ref": "tchmi:general#/definitions/BOOL"
+            },
+            {
+              "propertyOrder": 11
+            }
+          ]
+        },
+        "myHashcode": {
+          "allOf": [
+            {
+              "$ref": "tchmi:project#/definitions/PLC1.CNM_AbstractObject.Hashcode"
+            },
+            {
+              "attributes": {
+                "no_copy": ""
+              },
+              "comment": "unique hashcode of the object instance",
+              "propertyOrder": 1
+            }
+          ]
+        },
+        "objectName": {
+          "allOf": [
+            {
+              "$ref": "tchmi:project#/definitions/PLC1.CNM_AbstractObject.ObjectName"
+            },
+            {
+              "attributes": {
+                "instance-path": ""
+              },
+              "comment": "fully qualified name of the object instance",
+              "propertyOrder": 2
+            }
+          ]
+        }
+      },
+      "type": "object",
+      "required": [
+        "myHashcode",
+        "objectName",
+        "collectionSize",
+        "changesToCollection",
+        "__ABSTRACTCOLLECTION____GETFOREACH__EXECUTOR",
+        "__ABSTRACTLIST____GETSORT__SORTSTRATEGY",
+        "headElement",
+        "lastElement",
+        "injectedSorter",
+        "listChangedDuringSort",
+        "listChangedIterate",
+        "__LINKEDLIST____GETSORTER__INSTSORTER",
+        "__LINKEDLIST__ITERATE__CURRENTELEMENT",
+        "__LINKEDLIST__ITERATE__CYCLEMANAGER",
+        "__LINKEDLIST__ITERATE__CURRENTLISTVERSION"
+      ]
+    },
+    "PLC1.CNM_Collections.LinkedListMergeSorter": {
+      "additionalProperties": {},
+      "attributes": {
+        "$extends": [
+          "tchmi:project#/definitions/PLC1.CNM_Collections.AbstractLinkedListSorter"
+        ],
+        "$implements": [
+          "tchmi:project#/definitions/PLC1.CNM_AbstractObject.IObject",
+          "tchmi:project#/definitions/PLC1.CNM_CollectionInterfaces.IListSorter",
+          "tchmi:project#/definitions/PLC1.CNM_CollectionInterfaces.ILinkedListSorter"
+        ],
+        "TcExtends": "CNM_Collections.AbstractLinkedListSorter",
+        "TcImplements": "CNM_AbstractObject.IObject;CNM_CollectionInterfaces.IListSorter;CNM_CollectionInterfaces.ILinkedListSorter",
+        "VTableOffset": "7951480",
+        "VfInitVTableIndex": "23",
+        "enable_dynamic_creation": ""
+      },
+      "properties": {
+        "__LINKEDLISTMERGESORTER__SORT__CYCLEMANAGER": {
+          "allOf": [
+            {
+              "$ref": "tchmi:project#/definitions/PLC1.CNM_CycleManager.SimpleCycleManager"
+            },
+            {
+              "attributes": {
+                "implicit_inst_var": ""
+              },
+              "propertyOrder": 10
+            }
+          ]
+        },
+        "__LINKEDLISTMERGESORTER__SORT__INDEX": {
+          "allOf": [
+            {
+              "$ref": "tchmi:general#/definitions/LWORD"
+            },
+            {
+              "attributes": {
+                "implicit_inst_var": ""
+              },
+              "propertyOrder": 17
+            }
+          ]
+        },
+        "__LINKEDLISTMERGESORTER__SORT__LASTLISTCHANGEINDEX": {
+          "allOf": [
+            {
+              "$ref": "tchmi:general#/definitions/LWORD"
+            },
+            {
+              "attributes": {
+                "implicit_inst_var": ""
+              },
+              "comment": "list version index, used to detect list changes during sorting",
+              "propertyOrder": 18
+            }
+          ]
+        },
+        "__LINKEDLISTMERGESORTER__SORT__LEFTELEMENTTOMERGE": {
+          "allOf": [
+            {
+              "$ref": "tchmi:project#/definitions/PLC1.CNM_CollectionInterfaces.IDoublyLinkedElement"
+            },
+            {
+              "attributes": {
+                "implicit_inst_var": ""
+              },
+              "propertyOrder": 11
+            }
+          ]
+        },
+        "__LINKEDLISTMERGESORTER__SORT__MERGESIZE": {
+          "allOf": [
+            {
+              "$ref": "tchmi:general#/definitions/LWORD"
+            },
+            {
+              "attributes": {
+                "implicit_inst_var": ""
+              },
+              "propertyOrder": 14
+            }
+          ]
+        },
+        "__LINKEDLISTMERGESORTER__SORT__MERGESIZELEFT": {
+          "allOf": [
+            {
+              "$ref": "tchmi:general#/definitions/LWORD"
+            },
+            {
+              "attributes": {
+                "implicit_inst_var": ""
+              },
+              "propertyOrder": 15
+            }
+          ]
+        },
+        "__LINKEDLISTMERGESORTER__SORT__MERGESIZERIGHT": {
+          "allOf": [
+            {
+              "$ref": "tchmi:general#/definitions/LWORD"
+            },
+            {
+              "attributes": {
+                "implicit_inst_var": ""
+              },
+              "propertyOrder": 16
+            }
+          ]
+        },
+        "__LINKEDLISTMERGESORTER__SORT__MERGESTHISRUN": {
+          "allOf": [
+            {
+              "$ref": "tchmi:general#/definitions/LWORD"
+            },
+            {
+              "attributes": {
+                "implicit_inst_var": ""
+              },
+              "comment": "How many merges were made during traversing list from left to right",
+              "propertyOrder": 13
+            }
+          ]
+        },
+        "__LINKEDLISTMERGESORTER__SORT__RIGHTELEMENTTOMERGE": {
+          "allOf": [
+            {
+              "$ref": "tchmi:project#/definitions/PLC1.CNM_CollectionInterfaces.IDoublyLinkedElement"
+            },
+            {
+              "attributes": {
+                "implicit_inst_var": ""
+              },
+              "propertyOrder": 12
+            }
+          ]
+        },
+        "elementComparator": {
+          "allOf": [
+            {
+              "$ref": "tchmi:project#/definitions/PLC1.CNM_AbstractObject.IComparator"
+            },
+            {
+              "comment": "The comparator used to sort, set by the List when setting sorter",
+              "propertyOrder": 3
+            }
+          ]
+        },
+        "listChangeIndex": {
+          "allOf": [
+            {
+              "$ref": "tchmi:project#/definitions/PLC1.REFERENCE-TO-LWORD"
+            },
+            {
+              "comment": "the current change index of the list",
+              "propertyOrder": 7
+            }
+          ]
+        },
+        "maxOperationsPerCycle": {
+          "allOf": [
+            {
+              "$ref": "tchmi:general#/definitions/UDINT"
+            },
+            {
+              "comment": "The maximum of comparisons that the sorter allows, may be overwruled by the bounds",
+              "propertyOrder": 4
+            }
+          ]
+        },
+        "myHashcode": {
+          "allOf": [
+            {
+              "$ref": "tchmi:project#/definitions/PLC1.CNM_AbstractObject.Hashcode"
+            },
+            {
+              "attributes": {
+                "no_copy": ""
+              },
+              "comment": "unique hashcode of the object instance",
+              "propertyOrder": 1
+            }
+          ]
+        },
+        "objectName": {
+          "allOf": [
+            {
+              "$ref": "tchmi:project#/definitions/PLC1.CNM_AbstractObject.ObjectName"
+            },
+            {
+              "attributes": {
+                "instance-path": ""
+              },
+              "comment": "fully qualified name of the object instance",
+              "propertyOrder": 2
+            }
+          ]
+        },
+        "reverseComparator": {
+          "allOf": [
+            {
+              "$ref": "tchmi:project#/definitions/PLC1.CNM_Collections.InvertComparator"
+            },
+            {
+              "comment": "Comparator used for inverse Sort",
+              "propertyOrder": 6
+            }
+          ]
+        },
+        "sorterHead": {
+          "allOf": [
+            {
+              "$ref": "tchmi:project#/definitions/PLC1.CNM_CollectionInterfaces.IDoublyLinkedElement"
+            },
+            {
+              "propertyOrder": 8
+            }
+          ]
+        },
+        "sorterLast": {
+          "allOf": [
+            {
+              "$ref": "tchmi:project#/definitions/PLC1.CNM_CollectionInterfaces.IDoublyLinkedElement"
+            },
+            {
+              "propertyOrder": 9
+            }
+          ]
+        },
+        "upperCompareBound": {
+          "allOf": [
+            {
+              "$ref": "tchmi:general#/definitions/UDINT"
+            },
+            {
+              "comment": "The maximum of compares done per cycle to prevent very long lists to take up to much time",
+              "propertyOrder": 5
+            }
+          ]
+        }
+      },
+      "type": "object",
+      "required": [
+        "myHashcode",
+        "objectName",
+        "elementComparator",
+        "maxOperationsPerCycle",
+        "upperCompareBound",
+        "reverseComparator",
+        "sorterHead",
+        "sorterLast",
+        "__LINKEDLISTMERGESORTER__SORT__CYCLEMANAGER",
+        "__LINKEDLISTMERGESORTER__SORT__LEFTELEMENTTOMERGE",
+        "__LINKEDLISTMERGESORTER__SORT__RIGHTELEMENTTOMERGE",
+        "__LINKEDLISTMERGESORTER__SORT__MERGESTHISRUN",
+        "__LINKEDLISTMERGESORTER__SORT__MERGESIZE",
+        "__LINKEDLISTMERGESORTER__SORT__MERGESIZELEFT",
+        "__LINKEDLISTMERGESORTER__SORT__MERGESIZERIGHT",
+        "__LINKEDLISTMERGESORTER__SORT__INDEX",
+        "__LINKEDLISTMERGESORTER__SORT__LASTLISTCHANGEINDEX"
+      ]
+    },
+    "PLC1.CNM_Collections.SortingStrategyExecutor": {
+      "additionalProperties": {},
+      "attributes": {
+        "$extends": [
+          "tchmi:project#/definitions/PLC1.CNM_AbstractObject.Object"
+        ],
+        "$implements": [
+          "tchmi:project#/definitions/PLC1.CNM_AbstractObject.IObject",
+          "tchmi:project#/definitions/PLC1.CNM_CollectionInterfaces.ISortable"
+        ],
+        "TcExtends": "CNM_AbstractObject.Object",
+        "TcImplements": "CNM_AbstractObject.IObject;CNM_CollectionInterfaces.ISortable"
+      },
+      "properties": {
+        "instantStrategy": {
+          "allOf": [
+            {
+              "$ref": "tchmi:project#/definitions/PLC1.CNM_Collections.InstantSortingStrategyExecutor"
+            },
+            {
+              "propertyOrder": 4
+            }
+          ]
+        },
+        "myHashcode": {
+          "allOf": [
+            {
+              "$ref": "tchmi:project#/definitions/PLC1.CNM_AbstractObject.Hashcode"
+            },
+            {
+              "attributes": {
+                "no_copy": ""
+              },
+              "comment": "unique hashcode of the object instance",
+              "propertyOrder": 1
+            }
+          ]
+        },
+        "objectName": {
+          "allOf": [
+            {
+              "$ref": "tchmi:project#/definitions/PLC1.CNM_AbstractObject.ObjectName"
+            },
+            {
+              "attributes": {
+                "instance-path": ""
+              },
+              "comment": "fully qualified name of the object instance",
+              "propertyOrder": 2
+            }
+          ]
+        },
+        "usedList": {
+          "allOf": [
+            {
+              "$ref": "tchmi:project#/definitions/PLC1.CNM_Collections.IListHelpers"
+            },
+            {
+              "propertyOrder": 3
+            }
+          ]
+        }
+      },
+      "type": "object",
+      "required": [
+        "myHashcode",
+        "objectName",
+        "usedList",
+        "instantStrategy"
+      ]
+    },
+    "PLC1.CNM_CommandInterfaces.ICommand": {
+      "additionalProperties": {},
+      "attributes": {
+        "$extends": [
+          "tchmi:project#/definitions/PLC1.CNM_AbstractObject.IObject"
+        ],
+        "TcExtends": "CNM_AbstractObject.IObject",
+        "TcPlcInterfaceType": ""
+      },
+      "properties": {
+        "__GetInterfaceReference": {
+          "$ref": "tchmi:project#/definitions/PLC1.METHOD-RETURNING-BOOL-PARAMETERS-nInterfaceId-DINT--pRef-POINTER-TO-POINTER-TO-DWORD"
+        }
+      },
+      "type": "object"
+    },
+    "PLC1.CNM_ConcreteMessages.MessageServiceProvider": {
+      "additionalProperties": {},
+      "attributes": {
+        "$extends": [
+          "tchmi:project#/definitions/PLC1.CNM_ProductionMetrics.CNM_Collections.CNM_CycleManager.CNM_MessageInterfaces.AbstractMessageServiceProvider"
+        ],
+        "$implements": [
+          "tchmi:project#/definitions/PLC1.CNM_AbstractObject.IObject",
+          "tchmi:project#/definitions/PLC1.CNM_ProductionMetrics.CNM_Collections.CNM_CycleManager.CNM_MessageInterfaces.IMessageServiceProvider"
+        ],
+        "TcExtends": "CNM_ProductionMetrics.CNM_Collections.CNM_CycleManager.CNM_MessageInterfaces.AbstractMessageServiceProvider",
+        "TcImplements": "CNM_AbstractObject.IObject;CNM_ProductionMetrics.CNM_Collections.CNM_CycleManager.CNM_MessageInterfaces.IMessageServiceProvider"
+      },
+      "properties": {
+        "myHashcode": {
+          "allOf": [
+            {
+              "$ref": "tchmi:project#/definitions/PLC1.CNM_AbstractObject.Hashcode"
+            },
+            {
+              "attributes": {
+                "no_copy": ""
+              },
+              "comment": "unique hashcode of the object instance",
+              "propertyOrder": 1
+            }
+          ]
+        },
+        "myInjectedMessageService": {
+          "allOf": [
+            {
+              "$ref": "tchmi:project#/definitions/PLC1.CNM_ProductionMetrics.CNM_Collections.CNM_CycleManager.CNM_MessageInterfaces.IMessageService"
+            },
+            {
+              "propertyOrder": 3
+            }
+          ]
+        },
+        "objectName": {
+          "allOf": [
+            {
+              "$ref": "tchmi:project#/definitions/PLC1.CNM_AbstractObject.ObjectName"
+            },
+            {
+              "attributes": {
+                "instance-path": ""
+              },
+              "comment": "fully qualified name of the object instance",
+              "propertyOrder": 2
+            }
+          ]
+        }
+      },
+      "type": "object",
+      "required": [
+        "myHashcode",
+        "objectName",
+        "myInjectedMessageService"
+      ]
+    },
+    "PLC1.CNM_ConcreteMessages.TcError": {
+      "additionalProperties": {},
+      "attributes": {
+        "$extends": [
+          "tchmi:project#/definitions/PLC1.CNM_ConcreteMessages.AbstractMessage"
+        ],
+        "$implements": [
+          "tchmi:project#/definitions/PLC1.CNM_AbstractObject.IObject",
+          "tchmi:project#/definitions/PLC1.CNM_ProductionMetrics.CNM_Collections.CNM_CycleManager.CNM_MessageInterfaces.IMessage",
+          "tchmi:project#/definitions/PLC1.CNM_ProductionMetrics.CNM_Collections.CNM_CycleManager.CNM_MessageInterfaces.IMessageDto",
+          "tchmi:project#/definitions/PLC1...."
+        ],
+        "TcExtends": "CNM_ConcreteMessages.AbstractMessage",
+        "TcImplements": "CNM_AbstractObject.IObject;CNM_ProductionMetrics.CNM_Collections.CNM_CycleManager.CNM_MessageInterfaces.IMessage;CNM_ProductionMetrics.CNM_Collections.CNM_CycleManager.CNM_MessageInterfaces.IMessageDto;..."
+      },
+      "properties": {
+        "clearArguments": {
+          "allOf": [
+            {
+              "$ref": "tchmi:general#/definitions/BOOL"
+            },
+            {
+              "propertyOrder": 6
+            }
+          ]
+        },
+        "myAlarm": {
+          "allOf": [
+            {
+              "$ref": "tchmi:project#/definitions/PLC1.CNM_ProductionMetrics.CNM_ConcreteMessages.Tc3_EventLogger.FB_TcAlarm"
+            },
+            {
+              "propertyOrder": 5
+            }
+          ]
+        },
+        "myEvent": {
+          "allOf": [
+            {
+              "$ref": "tchmi:project#/definitions/PLC1.TcEventEntry"
+            },
+            {
+              "comment": "event data of the message",
+              "propertyOrder": 3
+            }
+          ]
+        },
+        "myHashcode": {
+          "allOf": [
+            {
+              "$ref": "tchmi:project#/definitions/PLC1.CNM_AbstractObject.Hashcode"
+            },
+            {
+              "attributes": {
+                "no_copy": ""
+              },
+              "comment": "unique hashcode of the object instance",
+              "propertyOrder": 1
+            }
+          ]
+        },
+        "myMessageServiceProvider": {
+          "allOf": [
+            {
+              "$ref": "tchmi:project#/definitions/PLC1.CNM_ConcreteMessages.MessageServiceProvider"
+            },
+            {
+              "propertyOrder": 4
+            }
+          ]
+        },
+        "objectName": {
+          "allOf": [
+            {
+              "$ref": "tchmi:project#/definitions/PLC1.CNM_AbstractObject.ObjectName"
+            },
+            {
+              "attributes": {
+                "instance-path": ""
+              },
+              "comment": "fully qualified name of the object instance",
+              "propertyOrder": 2
+            }
+          ]
+        }
+      },
+      "type": "object",
+      "required": [
+        "myHashcode",
+        "objectName",
+        "myEvent",
+        "myMessageServiceProvider",
+        "myAlarm",
+        "clearArguments"
+      ]
+    },
+    "PLC1.CNM_CupcakeDevices.Cylinder": {
+      "additionalProperties": {},
+      "attributes": {
+        "$extends": [
+          "tchmi:project#/definitions/PLC1.CNM_OpModeHandler.AbstractCyclicNode"
+        ],
+        "$implements": [
+          "tchmi:project#/definitions/PLC1.CNM_AbstractObject.IObject",
+          "tchmi:project#/definitions/PLC1.CNM_OpModeHandlerInterfaces.INode",
+          "tchmi:project#/definitions/PLC1.CNM_OpModeHandler.INodeInitialization",
+          "tchmi:project#/definitions/PLC1.CNM_OpModeHandler.INodeApi",
+          "tchmi:project#/definitions/PLC1.CNM_OpModeHandlerInterfaces.ICyclicNode",
+          "tchmi:project#/definitions/PLC1.CNM_CupcakeDevices.ICylinder"
+        ],
+        "TcExtends": "CNM_OpModeHandler.AbstractCyclicNode",
+        "TcImplements": "CNM_AbstractObject.IObject;CNM_OpModeHandlerInterfaces.INode;CNM_OpModeHandler.INodeInitialization;CNM_OpModeHandler.INodeApi;CNM_OpModeHandlerInterfaces.ICyclicNode;CNM_CupcakeDevices.ICylinder"
+      },
+      "properties": {
+        "__ABSTRACTNODE____GETMESSAGESERVICE__MYMESSAGESERVICE": {
+          "allOf": [
+            {
+              "$ref": "tchmi:project#/definitions/PLC1.CNM_OpModeHandler.NodeMessageService"
+            },
+            {
+              "attributes": {
+                "implicit_inst_var": ""
+              },
+              "propertyOrder": 8
+            }
+          ]
+        },
+        "__CYLINDER__EXTEND__CYCLEMANAGER": {
+          "allOf": [
+            {
+              "$ref": "tchmi:project#/definitions/PLC1.CNM_CycleManager.SimpleCycleManager"
+            },
+            {
+              "attributes": {
+                "implicit_inst_var": ""
+              },
+              "propertyOrder": 23
+            }
+          ]
+        },
+        "__CYLINDER__EXTEND__ERRORTIMEOUT": {
+          "allOf": [
+            {
+              "$ref": "tchmi:project#/definitions/PLC1.CNM_ConcreteMessages.TcError"
+            },
+            {
+              "attributes": {
+                "implicit_inst_var": ""
+              },
+              "propertyOrder": 25
+            }
+          ]
+        },
+        "__CYLINDER__EXTEND__TIMEOUT": {
+          "allOf": [
+            {
+              "$ref": "tchmi:project#/definitions/PLC1.CNM_CupcakeDevices.ExtendedTon"
+            },
+            {
+              "attributes": {
+                "implicit_inst_var": ""
+              },
+              "propertyOrder": 24
+            }
+          ]
+        },
+        "__CYLINDER__RETRACT__CYCLEMANAGER": {
+          "allOf": [
+            {
+              "$ref": "tchmi:project#/definitions/PLC1.CNM_CycleManager.SimpleCycleManager"
+            },
+            {
+              "attributes": {
+                "implicit_inst_var": ""
+              },
+              "propertyOrder": 26
+            }
+          ]
+        },
+        "__CYLINDER__RETRACT__ERRORTIMEOUT": {
+          "allOf": [
+            {
+              "$ref": "tchmi:project#/definitions/PLC1.CNM_ConcreteMessages.TcError"
+            },
+            {
+              "attributes": {
+                "implicit_inst_var": ""
+              },
+              "propertyOrder": 28
+            }
+          ]
+        },
+        "__CYLINDER__RETRACT__TIMEOUT": {
+          "allOf": [
+            {
+              "$ref": "tchmi:project#/definitions/PLC1.CNM_CupcakeDevices.ExtendedTon"
+            },
+            {
+              "attributes": {
+                "implicit_inst_var": ""
+              },
+              "propertyOrder": 27
+            }
+          ]
+        },
+        "__CYLINDER__RUN__COMMAND": {
+          "allOf": [
+            {
+              "$ref": "tchmi:project#/definitions/PLC1.CNM_CommandInterfaces.ICommand"
+            },
+            {
+              "attributes": {
+                "implicit_inst_var": ""
+              },
+              "propertyOrder": 30
+            }
+          ]
+        },
+        "__CYLINDER__RUN__STEP": {
+          "allOf": [
+            {
+              "$ref": "tchmi:general#/definitions/DINT"
+            },
+            {
+              "attributes": {
+                "implicit_inst_var": ""
+              },
+              "propertyOrder": 29
+            }
+          ]
+        },
+        "activeModeId": {
+          "allOf": [
+            {
+              "$ref": "tchmi:general#/definitions/UDINT"
+            },
+            {
+              "propertyOrder": 6
+            }
+          ]
+        },
+        "debounceTimerExtended": {
+          "allOf": [
+            {
+              "$ref": "tchmi:project#/definitions/PLC1.CNM_CupcakeDevices.ExtendedTon"
+            },
+            {
+              "propertyOrder": 15
+            }
+          ]
+        },
+        "debounceTimerRetracted": {
+          "allOf": [
+            {
+              "$ref": "tchmi:project#/definitions/PLC1.CNM_CupcakeDevices.ExtendedTon"
+            },
+            {
+              "propertyOrder": 14
+            }
+          ]
+        },
+        "enableExtend": {
+          "allOf": [
+            {
+              "$ref": "tchmi:general#/definitions/BOOL"
+            },
+            {
+              "comment": "manual commands enabled",
+              "propertyOrder": 20
+            }
+          ]
+        },
+        "enableRetract": {
+          "allOf": [
+            {
+              "$ref": "tchmi:general#/definitions/BOOL"
+            },
+            {
+              "comment": "manual commands enabled",
+              "propertyOrder": 19
+            }
+          ]
+        },
+        "externalEnable": {
+          "allOf": [
+            {
+              "$ref": "tchmi:project#/definitions/PLC1.CNM_CupcakeDevices.CylinderEnable"
+            },
+            {
+              "comment": "enable manager",
+              "propertyOrder": 22
+            }
+          ]
+        },
+        "getSubnodeName": {
+          "$ref": "tchmi:project#/definitions/PLC1.METHOD-RETURNING-CNM_AbstractObject.ObjectName-PARAMETERS-index-UDINT"
+        },
+        "hasError": {
+          "$ref": "tchmi:project#/definitions/PLC1.PROPERTY-GET-SET-BOOL"
+        },
+        "hmiInfo": {
+          "allOf": [
+            {
+              "$ref": "tchmi:project#/definitions/PLC1.CNM_OpModeHandler.HmiInfoStruct"
+            },
+            {
+              "attributes": {
+                "TcHmiSymbol.Show": ""
+              },
+              "propertyOrder": 3
+            }
+          ]
+        },
+        "hmiState": {
+          "allOf": [
+            {
+              "$ref": "tchmi:project#/definitions/PLC1.CNM_OpModeHandlerInterfaces.HmiStates"
+            },
+            {
+              "attributes": {
+                "TcHmiSymbol.Show": ""
+              },
+              "propertyOrder": 4
+            }
+          ]
+        },
+        "isInHome": {
+          "$ref": "tchmi:project#/definitions/PLC1.PROPERTY-GET-SET-BOOL"
+        },
+        "isWaitingForStep": {
+          "$ref": "tchmi:project#/definitions/PLC1.PROPERTY-GET-SET-BOOL"
+        },
+        "manualCmdsEnabled": {
+          "allOf": [
+            {
+              "$ref": "tchmi:general#/definitions/BOOL"
+            },
+            {
+              "propertyOrder": 9
+            }
+          ]
+        },
+        "manualCommand": {
+          "allOf": [
+            {
+              "$ref": "tchmi:project#/definitions/PLC1.CNM_CupcakeDevices.CylinderCmds"
+            },
+            {
+              "propertyOrder": 18
+            }
+          ]
+        },
+        "myAttempts": {
+          "allOf": [
+            {
+              "$ref": "tchmi:project#/definitions/PLC1.CNM_CupcakeDevices.CylinderSingleAttempts"
+            },
+            {
+              "propertyOrder": 17
+            }
+          ]
+        },
+        "myCommands": {
+          "allOf": [
+            {
+              "$ref": "tchmi:project#/definitions/PLC1.CNM_CupcakeDevices.CylinderCommands"
+            },
+            {
+              "propertyOrder": 16
+            }
+          ]
+        },
+        "myHashcode": {
+          "allOf": [
+            {
+              "$ref": "tchmi:project#/definitions/PLC1.CNM_AbstractObject.Hashcode"
+            },
+            {
+              "attributes": {
+                "no_copy": ""
+              },
+              "comment": "unique hashcode of the object instance",
+              "propertyOrder": 1
+            }
+          ]
+        },
+        "nodeState": {
+          "$ref": "tchmi:project#/definitions/PLC1.PROPERTY-GET-CNM_ReturnTypes.SingleExecutionState"
+        },
+        "objectName": {
+          "allOf": [
+            {
+              "$ref": "tchmi:project#/definitions/PLC1.CNM_AbstractObject.ObjectName"
+            },
+            {
+              "attributes": {
+                "instance-path": ""
+              },
+              "comment": "fully qualified name of the object instance",
+              "propertyOrder": 2
+            }
+          ]
+        },
+        "sensorExtended": {
+          "allOf": [
+            {
+              "$ref": "tchmi:general#/definitions/BOOL"
+            },
+            {
+              "propertyOrder": 13
+            }
+          ]
+        },
+        "sensorRetracted": {
+          "allOf": [
+            {
+              "$ref": "tchmi:general#/definitions/BOOL"
+            },
+            {
+              "propertyOrder": 12
+            }
+          ]
+        },
+        "settings": {
+          "allOf": [
+            {
+              "$ref": "tchmi:project#/definitions/PLC1.CNM_CupcakeDevices.CylinderSettings"
+            },
+            {
+              "comment": "settings",
+              "propertyOrder": 21
+            }
+          ]
+        },
+        "stepSignal": {
+          "allOf": [
+            {
+              "$ref": "tchmi:general#/definitions/BOOL"
+            },
+            {
+              "propertyOrder": 7
+            }
+          ]
+        },
+        "valveExtend": {
+          "allOf": [
+            {
+              "$ref": "tchmi:general#/definitions/BOOL"
+            },
+            {
+              "propertyOrder": 11
+            }
+          ]
+        },
+        "valveRetract": {
+          "allOf": [
+            {
+              "$ref": "tchmi:general#/definitions/BOOL"
+            },
+            {
+              "propertyOrder": 10
+            }
+          ]
+        },
+        "waitForStepSignal": {
+          "allOf": [
+            {
+              "$ref": "tchmi:general#/definitions/BOOL"
+            },
+            {
+              "propertyOrder": 5
+            }
+          ]
+        }
+      },
+      "type": "object",
+      "required": [
+        "myHashcode",
+        "objectName",
+        "hmiInfo",
+        "hmiState",
+        "waitForStepSignal",
+        "activeModeId",
+        "stepSignal",
+        "__ABSTRACTNODE____GETMESSAGESERVICE__MYMESSAGESERVICE",
+        "manualCmdsEnabled",
+        "valveRetract",
+        "valveExtend",
+        "sensorRetracted",
+        "sensorExtended",
+        "debounceTimerRetracted",
+        "debounceTimerExtended",
+        "myCommands",
+        "myAttempts",
+        "manualCommand",
+        "enableRetract",
+        "enableExtend",
+        "settings",
+        "externalEnable",
+        "__CYLINDER__EXTEND__CYCLEMANAGER",
+        "__CYLINDER__EXTEND__TIMEOUT",
+        "__CYLINDER__EXTEND__ERRORTIMEOUT",
+        "__CYLINDER__RETRACT__CYCLEMANAGER",
+        "__CYLINDER__RETRACT__TIMEOUT",
+        "__CYLINDER__RETRACT__ERRORTIMEOUT",
+        "__CYLINDER__RUN__STEP",
+        "__CYLINDER__RUN__COMMAND"
+      ]
+    },
+    "PLC1.CNM_CupcakeDevices.CylinderCommands": {
+      "additionalProperties": {},
+      "attributes": {
+        "$extends": [
+          "tchmi:project#/definitions/PLC1.CNM_AbstractObject.Object"
+        ],
+        "$implements": [
+          "tchmi:project#/definitions/PLC1.CNM_AbstractObject.IObject",
+          "tchmi:project#/definitions/PLC1.CNM_CupcakeDevices.ICylinderCommands"
+        ],
+        "TcExtends": "CNM_AbstractObject.Object",
+        "TcImplements": "CNM_AbstractObject.IObject;CNM_CupcakeDevices.ICylinderCommands"
+      },
+      "properties": {
+        "extendCmd": {
+          "allOf": [
+            {
+              "$ref": "tchmi:project#/definitions/PLC1.CNM_CupcakeDevices.CylinderMoveToWorkCmd"
+            },
+            {
+              "propertyOrder": 4
+            }
+          ]
+        },
+        "myHashcode": {
+          "allOf": [
+            {
+              "$ref": "tchmi:project#/definitions/PLC1.CNM_AbstractObject.Hashcode"
+            },
+            {
+              "attributes": {
+                "no_copy": ""
+              },
+              "comment": "unique hashcode of the object instance",
+              "propertyOrder": 1
+            }
+          ]
+        },
+        "objectName": {
+          "allOf": [
+            {
+              "$ref": "tchmi:project#/definitions/PLC1.CNM_AbstractObject.ObjectName"
+            },
+            {
+              "attributes": {
+                "instance-path": ""
+              },
+              "comment": "fully qualified name of the object instance",
+              "propertyOrder": 2
+            }
+          ]
+        },
+        "retractCmd": {
+          "allOf": [
+            {
+              "$ref": "tchmi:project#/definitions/PLC1.CNM_CupcakeDevices.CylinderMoveToHomeCmd"
+            },
+            {
+              "comment": "commands",
+              "propertyOrder": 3
+            }
+          ]
+        }
+      },
+      "type": "object",
+      "required": [
+        "myHashcode",
+        "objectName",
+        "retractCmd",
+        "extendCmd"
+      ]
+    },
+    "PLC1.CNM_CupcakeDevices.CylinderEnable": {
+      "additionalProperties": {},
+      "attributes": {
+        "$extends": [
+          "tchmi:project#/definitions/PLC1.CNM_AbstractObject.Object"
+        ],
+        "$implements": [
+          "tchmi:project#/definitions/PLC1.CNM_AbstractObject.IObject",
+          "tchmi:project#/definitions/PLC1.CNM_CupcakeDevices.ICylinderEnable"
+        ],
+        "TcExtends": "CNM_AbstractObject.Object",
+        "TcImplements": "CNM_AbstractObject.IObject;CNM_CupcakeDevices.ICylinderEnable"
+      },
+      "properties": {
+        "extendEnabled": {
+          "allOf": [
+            {
+              "$ref": "tchmi:general#/definitions/BOOL"
+            },
+            {
+              "propertyOrder": 4
+            }
+          ]
+        },
+        "myHashcode": {
+          "allOf": [
+            {
+              "$ref": "tchmi:project#/definitions/PLC1.CNM_AbstractObject.Hashcode"
+            },
+            {
+              "attributes": {
+                "no_copy": ""
+              },
+              "comment": "unique hashcode of the object instance",
+              "propertyOrder": 1
+            }
+          ]
+        },
+        "objectName": {
+          "allOf": [
+            {
+              "$ref": "tchmi:project#/definitions/PLC1.CNM_AbstractObject.ObjectName"
+            },
+            {
+              "attributes": {
+                "instance-path": ""
+              },
+              "comment": "fully qualified name of the object instance",
+              "propertyOrder": 2
+            }
+          ]
+        },
+        "retractEnabled": {
+          "allOf": [
+            {
+              "$ref": "tchmi:general#/definitions/BOOL"
+            },
+            {
+              "propertyOrder": 3
+            }
+          ]
+        }
+      },
+      "type": "object",
+      "required": [
+        "myHashcode",
+        "objectName",
+        "retractEnabled",
+        "extendEnabled"
+      ]
+    },
+    "PLC1.CNM_CupcakeDevices.CylinderHomeCondition": {
+      "attributes": {
+        "qualified_only": "",
+        "strict": "",
+        "to_string": ""
+      },
+      "type": "integer",
+      "enum": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "options": [
+        {
+          "value": 0,
+          "label": "ALWAYS_FALSE"
+        },
+        {
+          "value": 1,
+          "label": "RETRACTED"
+        },
+        {
+          "value": 2,
+          "label": "EXTENDED"
+        },
+        {
+          "value": 3,
+          "label": "RETRACTED_OR_EXTENDED"
+        },
+        {
+          "value": 4,
+          "label": "ALWAYS_TRUE"
+        }
+      ]
+    },
+    "PLC1.CNM_CupcakeDevices.CylinderMoveToHomeCmd": {
+      "additionalProperties": {},
+      "attributes": {
+        "$extends": [
+          "tchmi:project#/definitions/PLC1.CNM_AbstractObject.Object"
+        ],
+        "$implements": [
+          "tchmi:project#/definitions/PLC1.CNM_AbstractObject.IObject",
+          "tchmi:project#/definitions/PLC1.CNM_CommandInterfaces.ICommand"
+        ],
+        "TcExtends": "CNM_AbstractObject.Object",
+        "TcImplements": "CNM_AbstractObject.IObject;CNM_CommandInterfaces.ICommand"
+      },
+      "properties": {
+        "cylinder": {
+          "allOf": [
+            {
+              "$ref": "tchmi:project#/definitions/PLC1.CNM_CupcakeDevices.ICylinder"
+            },
+            {
+              "propertyOrder": 3
+            }
+          ]
+        },
+        "myHashcode": {
+          "allOf": [
+            {
+              "$ref": "tchmi:project#/definitions/PLC1.CNM_AbstractObject.Hashcode"
+            },
+            {
+              "attributes": {
+                "no_copy": ""
+              },
+              "comment": "unique hashcode of the object instance",
+              "propertyOrder": 1
+            }
+          ]
+        },
+        "objectName": {
+          "allOf": [
+            {
+              "$ref": "tchmi:project#/definitions/PLC1.CNM_AbstractObject.ObjectName"
+            },
+            {
+              "attributes": {
+                "instance-path": ""
+              },
+              "comment": "fully qualified name of the object instance",
+              "propertyOrder": 2
+            }
+          ]
+        }
+      },
+      "type": "object",
+      "required": [
+        "myHashcode",
+        "objectName",
+        "cylinder"
+      ]
+    },
+    "PLC1.CNM_CupcakeDevices.CylinderMoveToWorkCmd": {
+      "additionalProperties": {},
+      "attributes": {
+        "$extends": [
+          "tchmi:project#/definitions/PLC1.CNM_AbstractObject.Object"
+        ],
+        "$implements": [
+          "tchmi:project#/definitions/PLC1.CNM_AbstractObject.IObject",
+          "tchmi:project#/definitions/PLC1.CNM_CommandInterfaces.ICommand"
+        ],
+        "TcExtends": "CNM_AbstractObject.Object",
+        "TcImplements": "CNM_AbstractObject.IObject;CNM_CommandInterfaces.ICommand"
+      },
+      "properties": {
+        "cylinder": {
+          "allOf": [
+            {
+              "$ref": "tchmi:project#/definitions/PLC1.CNM_CupcakeDevices.ICylinder"
+            },
+            {
+              "propertyOrder": 3
+            }
+          ]
+        },
+        "myHashcode": {
+          "allOf": [
+            {
+              "$ref": "tchmi:project#/definitions/PLC1.CNM_AbstractObject.Hashcode"
+            },
+            {
+              "attributes": {
+                "no_copy": ""
+              },
+              "comment": "unique hashcode of the object instance",
+              "propertyOrder": 1
+            }
+          ]
+        },
+        "objectName": {
+          "allOf": [
+            {
+              "$ref": "tchmi:project#/definitions/PLC1.CNM_AbstractObject.ObjectName"
+            },
+            {
+              "attributes": {
+                "instance-path": ""
+              },
+              "comment": "fully qualified name of the object instance",
+              "propertyOrder": 2
+            }
+          ]
+        }
+      },
+      "type": "object",
+      "required": [
+        "myHashcode",
+        "objectName",
+        "cylinder"
+      ]
+    },
+    "PLC1.CNM_CupcakeDevices.CylinderSettings": {
+      "additionalProperties": {},
+      "properties": {
+        "abortModeOnError": {
+          "allOf": [
+            {
+              "$ref": "tchmi:general#/definitions/BOOL"
+            },
+            {
+              "propertyOrder": 8
+            }
+          ]
+        },
+        "debounceExtend": {
+          "allOf": [
+            {
+              "$ref": "tchmi:general#/definitions/TIME"
+            },
+            {
+              "propertyOrder": 5
+            }
+          ]
+        },
+        "debounceRetract": {
+          "allOf": [
+            {
+              "$ref": "tchmi:general#/definitions/TIME"
+            },
+            {
+              "propertyOrder": 4
+            }
+          ]
+        },
+        "homeCondition": {
+          "allOf": [
+            {
+              "$ref": "tchmi:project#/definitions/PLC1.CNM_CupcakeDevices.CylinderHomeCondition"
+            },
+            {
+              "propertyOrder": 1
+            }
+          ]
+        },
+        "keepOutputsOnDisable": {
+          "allOf": [
+            {
+              "$ref": "tchmi:general#/definitions/BOOL"
+            },
+            {
+              "propertyOrder": 7
+            }
+          ]
+        },
+        "switchOffOnError": {
+          "allOf": [
+            {
+              "$ref": "tchmi:general#/definitions/BOOL"
+            },
+            {
+              "propertyOrder": 6
+            }
+          ]
+        },
+        "timeOutExtend": {
+          "allOf": [
+            {
+              "$ref": "tchmi:general#/definitions/TIME"
+            },
+            {
+              "propertyOrder": 3
+            }
+          ]
+        },
+        "timeOutRetract": {
+          "allOf": [
+            {
+              "$ref": "tchmi:general#/definitions/TIME"
+            },
+            {
+              "propertyOrder": 2
+            }
+          ]
+        }
+      },
+      "type": "object",
+      "required": [
+        "homeCondition",
+        "timeOutRetract",
+        "timeOutExtend",
+        "debounceRetract",
+        "debounceExtend",
+        "switchOffOnError",
+        "keepOutputsOnDisable",
+        "abortModeOnError"
+      ]
+    },
+    "PLC1.CNM_CupcakeDevices.CylinderSingleAttempts": {
+      "additionalProperties": {},
+      "attributes": {
+        "$extends": [
+          "tchmi:project#/definitions/PLC1.CNM_AbstractObject.Object"
+        ],
+        "$implements": [
+          "tchmi:project#/definitions/PLC1.CNM_AbstractObject.IObject",
+          "tchmi:project#/definitions/PLC1.CNM_CupcakeDevices.ICylinderSingleAttempts"
+        ],
+        "TcExtends": "CNM_AbstractObject.Object",
+        "TcImplements": "CNM_AbstractObject.IObject;CNM_CupcakeDevices.ICylinderSingleAttempts"
+      },
+      "properties": {
+        "myHashcode": {
+          "allOf": [
+            {
+              "$ref": "tchmi:project#/definitions/PLC1.CNM_AbstractObject.Hashcode"
+            },
+            {
+              "attributes": {
+                "no_copy": ""
+              },
+              "comment": "unique hashcode of the object instance",
+              "propertyOrder": 1
+            }
+          ]
+        },
+        "objectName": {
+          "allOf": [
+            {
+              "$ref": "tchmi:project#/definitions/PLC1.CNM_AbstractObject.ObjectName"
+            },
+            {
+              "attributes": {
+                "instance-path": ""
+              },
+              "comment": "fully qualified name of the object instance",
+              "propertyOrder": 2
+            }
+          ]
+        },
+        "switchOffCmd": {
+          "allOf": [
+            {
+              "$ref": "tchmi:project#/definitions/PLC1.CNM_CupcakeDevices.CylinderSwitchOffAttempt"
+            },
+            {
+              "propertyOrder": 3
+            }
+          ]
+        }
+      },
+      "type": "object",
+      "required": [
+        "myHashcode",
+        "objectName",
+        "switchOffCmd"
+      ]
+    },
+    "PLC1.CNM_CupcakeDevices.CylinderSwitchOffAttempt": {
+      "additionalProperties": {},
+      "attributes": {
+        "$extends": [
+          "tchmi:project#/definitions/PLC1.CNM_AbstractObject.Object"
+        ],
+        "$implements": [
+          "tchmi:project#/definitions/PLC1.CNM_AbstractObject.IObject",
+          "tchmi:project#/definitions/PLC1.CNM_CommandInterfaces.ISingleAttempt"
+        ],
+        "TcExtends": "CNM_AbstractObject.Object",
+        "TcImplements": "CNM_AbstractObject.IObject;CNM_CommandInterfaces.ISingleAttempt"
+      },
+      "properties": {
+        "cylinder": {
+          "allOf": [
+            {
+              "$ref": "tchmi:project#/definitions/PLC1.CNM_CupcakeDevices.ICylinder"
+            },
+            {
+              "propertyOrder": 3
+            }
+          ]
+        },
+        "myHashcode": {
+          "allOf": [
+            {
+              "$ref": "tchmi:project#/definitions/PLC1.CNM_AbstractObject.Hashcode"
+            },
+            {
+              "attributes": {
+                "no_copy": ""
+              },
+              "comment": "unique hashcode of the object instance",
+              "propertyOrder": 1
+            }
+          ]
+        },
+        "objectName": {
+          "allOf": [
+            {
+              "$ref": "tchmi:project#/definitions/PLC1.CNM_AbstractObject.ObjectName"
+            },
+            {
+              "attributes": {
+                "instance-path": ""
+              },
+              "comment": "fully qualified name of the object instance",
+              "propertyOrder": 2
+            }
+          ]
+        }
+      },
+      "type": "object",
+      "required": [
+        "myHashcode",
+        "objectName",
+        "cylinder"
+      ]
+    },
+    "PLC1.CNM_CupcakeDevices.ExtendedTon": {
+      "additionalProperties": {},
+      "properties": {
+        "ET": {
+          "allOf": [
+            {
+              "$ref": "tchmi:general#/definitions/TIME"
+            },
+            {
+              "propertyOrder": 3
+            }
+          ]
+        },
+        "IN": {
+          "allOf": [
+            {
+              "$ref": "tchmi:general#/definitions/BOOL"
+            },
+            {
+              "propertyOrder": 1
+            }
+          ]
+        },
+        "PT": {
+          "allOf": [
+            {
+              "$ref": "tchmi:general#/definitions/TIME"
+            },
+            {
+              "propertyOrder": 2
+            }
+          ]
+        },
+        "Q": {
+          "allOf": [
+            {
+              "$ref": "tchmi:general#/definitions/BOOL"
+            },
+            {
+              "propertyOrder": 4
+            }
+          ]
+        },
+        "enable0seconds": {
+          "allOf": [
+            {
+              "$ref": "tchmi:general#/definitions/BOOL"
+            },
+            {
+              "propertyOrder": 5
+            }
+          ]
+        },
+        "timer": {
+          "allOf": [
+            {
+              "$ref": "tchmi:project#/definitions/PLC1.Tc2_Standard.TON"
+            },
+            {
+              "propertyOrder": 6
+            }
+          ]
+        }
+      },
+      "type": "object",
+      "required": [
+        "IN",
+        "PT",
+        "ET",
+        "Q",
+        "enable0seconds",
+        "timer"
+      ]
+    },
+    "PLC1.CNM_CupcakeDevices.ICylinder": {
+      "additionalProperties": {},
+      "attributes": {
+        "$extends": [
+          "tchmi:project#/definitions/PLC1.CNM_AbstractObject.IObject"
+        ],
+        "TcExtends": "CNM_AbstractObject.IObject",
+        "TcPlcInterfaceType": ""
+      },
+      "properties": {
+        "__GetInterfaceReference": {
+          "$ref": "tchmi:project#/definitions/PLC1.METHOD-RETURNING-BOOL-PARAMETERS-nInterfaceId-DINT--pRef-POINTER-TO-POINTER-TO-DWORD"
+        }
+      },
+      "type": "object"
+    },
+    "PLC1.CNM_CycleManager.CycleManagerConfigurator": {
+      "additionalProperties": {},
+      "attributes": {
+        "$implements": [
+          "tchmi:project#/definitions/PLC1.CNM_ProductionMetrics.CNM_Collections.CNM_CycleManagerInterfaces.ICycleManagerConfigurationScope"
+        ],
+        "TcImplements": "CNM_ProductionMetrics.CNM_Collections.CNM_CycleManagerInterfaces.ICycleManagerConfigurationScope"
+      },
+      "properties": {
+        "__CYCLEMANAGERCONFIGURATOR____GETSTEP__CONF": {
+          "allOf": [
+            {
+              "$ref": "tchmi:project#/definitions/PLC1.CNM_CycleManager.CycleManagerStepConfigurator"
+            },
+            {
+              "attributes": {
+                "implicit_inst_var": ""
+              },
+              "propertyOrder": 5
+            }
+          ]
+        },
+        "cycleManagerDefault": {
+          "allOf": [
+            {
+              "$ref": "tchmi:project#/definitions/PLC1.CNM_ProductionMetrics.CNM_Collections.CNM_CycleManagerInterfaces.ICycleManagerDefaultParameters"
+            },
+            {
+              "propertyOrder": 1
+            }
+          ]
+        },
+        "cycleManagerStep": {
+          "allOf": [
+            {
+              "$ref": "tchmi:project#/definitions/PLC1.CNM_CycleManager.ICycleManagerStepParameters"
+            },
+            {
+              "propertyOrder": 2
+            }
+          ]
+        },
+        "defaultConfigurator": {
+          "allOf": [
+            {
+              "$ref": "tchmi:project#/definitions/PLC1.CNM_CycleManager.CycleManagerDefaultConfigurator"
+            },
+            {
+              "propertyOrder": 4
+            }
+          ]
+        },
+        "stepConfigurator": {
+          "allOf": [
+            {
+              "$ref": "tchmi:project#/definitions/PLC1.CNM_CycleManager.CycleManagerStepConfigurator"
+            },
+            {
+              "propertyOrder": 3
+            }
+          ]
+        }
+      },
+      "type": "object",
+      "required": [
+        "cycleManagerDefault",
+        "cycleManagerStep",
+        "stepConfigurator",
+        "defaultConfigurator",
+        "__CYCLEMANAGERCONFIGURATOR____GETSTEP__CONF"
+      ]
+    },
+    "PLC1.CNM_CycleManager.CycleManagerDefaultConfigurator": {
+      "additionalProperties": {},
+      "attributes": {
+        "$implements": [
+          "tchmi:project#/definitions/PLC1.CNM_ProductionMetrics.CNM_Collections.CNM_CycleManagerInterfaces.ISequenceConfiguration",
+          "tchmi:project#/definitions/PLC1.CNM_ProductionMetrics.CNM_Collections.CNM_CycleManagerInterfaces.IStopRequestConfiguration"
+        ],
+        "TcImplements": "CNM_ProductionMetrics.CNM_Collections.CNM_CycleManagerInterfaces.ISequenceConfiguration;CNM_ProductionMetrics.CNM_Collections.CNM_CycleManagerInterfaces.IStopRequestConfiguration"
+      },
+      "properties": {
+        "parameters": {
+          "allOf": [
+            {
+              "$ref": "tchmi:project#/definitions/PLC1.CNM_ProductionMetrics.CNM_Collections.CNM_CycleManagerInterfaces.ICycleManagerDefaultParameters"
+            },
+            {
+              "propertyOrder": 1
+            }
+          ]
+        },
+        "pauserator": {
+          "allOf": [
+            {
+              "$ref": "tchmi:project#/definitions/PLC1.CNM_CycleManager.CycleManagerDefaultPausing"
+            },
+            {
+              "propertyOrder": 3
+            }
+          ]
+        },
+        "steperator": {
+          "allOf": [
+            {
+              "$ref": "tchmi:project#/definitions/PLC1.CNM_CycleManager.CycleManagerDefaultStepping"
+            },
+            {
+              "propertyOrder": 2
+            }
+          ]
+        }
+      },
+      "type": "object",
+      "required": [
+        "parameters",
+        "steperator",
+        "pauserator"
+      ]
+    },
+    "PLC1.CNM_CycleManager.CycleManagerDefaultPausing": {
+      "additionalProperties": {},
+      "attributes": {
+        "$implements": [
+          "tchmi:project#/definitions/PLC1.CNM_ProductionMetrics.CNM_Collections.CNM_CycleManagerInterfaces.IPauseConfiguration"
+        ],
+        "TcImplements": "CNM_ProductionMetrics.CNM_Collections.CNM_CycleManagerInterfaces.IPauseConfiguration"
+      },
+      "properties": {
+        "parameters": {
+          "allOf": [
+            {
+              "$ref": "tchmi:project#/definitions/PLC1.CNM_ProductionMetrics.CNM_Collections.CNM_CycleManagerInterfaces.ICycleManagerDefaultParameters"
+            },
+            {
+              "propertyOrder": 1
+            }
+          ]
+        }
+      },
+      "type": "object",
+      "required": [
+        "parameters"
+      ]
+    },
+    "PLC1.CNM_CycleManager.CycleManagerDefaultStepping": {
+      "additionalProperties": {},
+      "attributes": {
+        "$implements": [
+          "tchmi:project#/definitions/PLC1.CNM_ProductionMetrics.CNM_Collections.CNM_CycleManagerInterfaces.ISteppingConfiguration"
+        ],
+        "TcImplements": "CNM_ProductionMetrics.CNM_Collections.CNM_CycleManagerInterfaces.ISteppingConfiguration"
+      },
+      "properties": {
+        "parameters": {
+          "allOf": [
+            {
+              "$ref": "tchmi:project#/definitions/PLC1.CNM_ProductionMetrics.CNM_Collections.CNM_CycleManagerInterfaces.ICycleManagerDefaultParameters"
+            },
+            {
+              "propertyOrder": 1
+            }
+          ]
+        }
+      },
+      "type": "object",
+      "required": [
+        "parameters"
+      ]
+    },
+    "PLC1.CNM_CycleManager.CycleManagerStepConfigurator": {
+      "additionalProperties": {},
+      "attributes": {
+        "$implements": [
+          "tchmi:project#/definitions/PLC1.CNM_ProductionMetrics.CNM_Collections.CNM_CycleManagerInterfaces.IStepConfiguration",
+          "tchmi:project#/definitions/PLC1.CNM_ProductionMetrics.CNM_Collections.CNM_CycleManagerInterfaces.IStopRequestConfiguration"
+        ],
+        "TcImplements": "CNM_ProductionMetrics.CNM_Collections.CNM_CycleManagerInterfaces.IStepConfiguration;CNM_ProductionMetrics.CNM_Collections.CNM_CycleManagerInterfaces.IStopRequestConfiguration"
+      },
+      "properties": {
+        "parameters": {
+          "allOf": [
+            {
+              "$ref": "tchmi:project#/definitions/PLC1.CNM_CycleManager.ICycleManagerStepParameters"
+            },
+            {
+              "propertyOrder": 1
+            }
+          ]
+        },
+        "pauserator": {
+          "allOf": [
+            {
+              "$ref": "tchmi:project#/definitions/PLC1.CNM_CycleManager.CycleManagerStepPausing"
+            },
+            {
+              "propertyOrder": 2
+            }
+          ]
+        },
+        "steperator": {
+          "allOf": [
+            {
+              "$ref": "tchmi:project#/definitions/PLC1.CNM_CycleManager.CycleManagerStepStepping"
+            },
+            {
+              "propertyOrder": 3
+            }
+          ]
+        }
+      },
+      "type": "object",
+      "required": [
+        "parameters",
+        "pauserator",
+        "steperator"
+      ]
+    },
+    "PLC1.CNM_CycleManager.CycleManagerStepPausing": {
+      "additionalProperties": {},
+      "attributes": {
+        "$implements": [
+          "tchmi:project#/definitions/PLC1.CNM_ProductionMetrics.CNM_Collections.CNM_CycleManagerInterfaces.IPauseConfiguration"
+        ],
+        "TcImplements": "CNM_ProductionMetrics.CNM_Collections.CNM_CycleManagerInterfaces.IPauseConfiguration"
+      },
+      "properties": {
+        "parameters": {
+          "allOf": [
+            {
+              "$ref": "tchmi:project#/definitions/PLC1.CNM_CycleManager.ICycleManagerStepParameters"
+            },
+            {
+              "propertyOrder": 1
+            }
+          ]
+        }
+      },
+      "type": "object",
+      "required": [
+        "parameters"
+      ]
+    },
+    "PLC1.CNM_CycleManager.CycleManagerStepStepping": {
+      "additionalProperties": {},
+      "attributes": {
+        "$implements": [
+          "tchmi:project#/definitions/PLC1.CNM_ProductionMetrics.CNM_Collections.CNM_CycleManagerInterfaces.ISteppingConfiguration"
+        ],
+        "TcImplements": "CNM_ProductionMetrics.CNM_Collections.CNM_CycleManagerInterfaces.ISteppingConfiguration"
+      },
+      "properties": {
+        "parameters": {
+          "allOf": [
+            {
+              "$ref": "tchmi:project#/definitions/PLC1.CNM_CycleManager.ICycleManagerStepParameters"
+            },
+            {
+              "propertyOrder": 1
+            }
+          ]
+        }
+      },
+      "type": "object",
+      "required": [
+        "parameters"
+      ]
+    },
+    "PLC1.CNM_CycleManager.ICycleManagerStepParameters": {
+      "additionalProperties": {},
+      "attributes": {
+        "$extends": [
+          "tchmi:project#/definitions/PLC1.IQueryInterface"
+        ],
+        "TcExtends": "IQueryInterface",
+        "TcPlcInterfaceType": ""
+      },
+      "properties": {
+        "__GetInterfaceReference": {
+          "$ref": "tchmi:project#/definitions/PLC1.METHOD-RETURNING-BOOL-PARAMETERS-nInterfaceId-DINT--pRef-POINTER-TO-POINTER-TO-DWORD"
+        }
+      },
+      "type": "object"
+    },
+    "PLC1.CNM_CycleManager.SimpleCycleManager": {
+      "additionalProperties": {},
+      "attributes": {
+        "$extends": [
+          "tchmi:project#/definitions/PLC1.CNM_CycleManager.AbstractCycleManager"
+        ],
+        "$implements": [
+          "tchmi:project#/definitions/PLC1.CNM_AbstractObject.IObject",
+          "tchmi:project#/definitions/PLC1.CNM_ProductionMetrics.CNM_Collections.CNM_CycleManager.CNM_AssertionInterfaceLib.IAssertor",
+          "tchmi:project#/definitions/PLC1.CNM_ProductionMetrics.CNM_Collections.CNM_CycleManager.CNM_AssertionInterfaceLib.IAssertCallBack",
+          "tchmi:project#/definitions/PLC1...."
+        ],
+        "TcExtends": "CNM_CycleManager.AbstractCycleManager",
+        "TcImplements": "CNM_AbstractObject.IObject;CNM_ProductionMetrics.CNM_Collections.CNM_CycleManager.CNM_AssertionInterfaceLib.IAssertor;CNM_ProductionMetrics.CNM_Collections.CNM_CycleManager.CNM_AssertionInterfaceLib.IAssertCallBack;..."
+      },
+      "properties": {
+        "STEP_ABORT": {
+          "allOf": [
+            {
+              "$ref": "tchmi:general#/definitions/DINT"
+            },
+            {
+              "propertyOrder": 41
+            }
+          ]
+        },
+        "STEP_ERROR": {
+          "allOf": [
+            {
+              "$ref": "tchmi:general#/definitions/DINT"
+            },
+            {
+              "propertyOrder": 40
+            }
+          ]
+        },
+        "STEP_IDLE": {
+          "allOf": [
+            {
+              "$ref": "tchmi:general#/definitions/DINT"
+            },
+            {
+              "propertyOrder": 38
+            }
+          ]
+        },
+        "STEP_INIT": {
+          "allOf": [
+            {
+              "$ref": "tchmi:general#/definitions/DINT"
+            },
+            {
+              "propertyOrder": 39
+            }
+          ]
+        },
+        "STEP_PAUSE": {
+          "allOf": [
+            {
+              "$ref": "tchmi:general#/definitions/DINT"
+            },
+            {
+              "propertyOrder": 42
+            }
+          ]
+        },
+        "STEP_SUCCESS": {
+          "allOf": [
+            {
+              "$ref": "tchmi:general#/definitions/DINT"
+            },
+            {
+              "propertyOrder": 43
+            }
+          ]
+        },
+        "__ABSTRACTCYCLEMANAGER____GETCONFIGURATION__CONFIGURATOR": {
+          "allOf": [
+            {
+              "$ref": "tchmi:project#/definitions/PLC1.CNM_CycleManager.CycleManagerConfigurator"
+            },
+            {
+              "attributes": {
+                "implicit_inst_var": ""
+              },
+              "propertyOrder": 44
+            }
+          ]
+        },
+        "currentState": {
+          "allOf": [
+            {
+              "$ref": "tchmi:project#/definitions/PLC1.CNM_ReturnTypes.SingleExecutionState"
+            },
+            {
+              "propertyOrder": 25
+            }
+          ]
+        },
+        "currentStep": {
+          "allOf": [
+            {
+              "$ref": "tchmi:general#/definitions/DINT"
+            },
+            {
+              "propertyOrder": 20
+            }
+          ]
+        },
+        "execute": {
+          "allOf": [
+            {
+              "$ref": "tchmi:general#/definitions/BOOL"
+            },
+            {
+              "comment": "control bit to start or abort the cycle manager",
+              "propertyOrder": 45
+            }
+          ]
+        },
+        "externalExecute": {
+          "allOf": [
+            {
+              "$ref": "tchmi:general#/definitions/BOOL"
+            },
+            {
+              "propertyOrder": 24
+            }
+          ]
+        },
+        "firstCycle": {
+          "allOf": [
+            {
+              "$ref": "tchmi:general#/definitions/BOOL"
+            },
+            {
+              "propertyOrder": 32
+            }
+          ]
+        },
+        "gotHereByError": {
+          "allOf": [
+            {
+              "$ref": "tchmi:general#/definitions/BOOL"
+            },
+            {
+              "propertyOrder": 28
+            }
+          ]
+        },
+        "lastExecute": {
+          "allOf": [
+            {
+              "$ref": "tchmi:general#/definitions/BOOL"
+            },
+            {
+              "propertyOrder": 23
+            }
+          ]
+        },
+        "lastStep": {
+          "allOf": [
+            {
+              "$ref": "tchmi:general#/definitions/DINT"
+            },
+            {
+              "propertyOrder": 19
+            }
+          ]
+        },
+        "lastStepBeforePause": {
+          "allOf": [
+            {
+              "$ref": "tchmi:general#/definitions/DINT"
+            },
+            {
+              "propertyOrder": 18
+            }
+          ]
+        },
+        "myHashcode": {
+          "allOf": [
+            {
+              "$ref": "tchmi:project#/definitions/PLC1.CNM_AbstractObject.Hashcode"
+            },
+            {
+              "attributes": {
+                "no_copy": ""
+              },
+              "comment": "unique hashcode of the object instance",
+              "propertyOrder": 1
+            }
+          ]
+        },
+        "nextStep": {
+          "allOf": [
+            {
+              "$ref": "tchmi:general#/definitions/DINT"
+            },
+            {
+              "propertyOrder": 21
+            }
+          ]
+        },
+        "nextStepSpecifiedByUser": {
+          "allOf": [
+            {
+              "$ref": "tchmi:general#/definitions/BOOL"
+            },
+            {
+              "propertyOrder": 22
+            }
+          ]
+        },
+        "objectName": {
+          "allOf": [
+            {
+              "$ref": "tchmi:project#/definitions/PLC1.CNM_AbstractObject.ObjectName"
+            },
+            {
+              "attributes": {
+                "instance-path": ""
+              },
+              "comment": "fully qualified name of the object instance",
+              "propertyOrder": 2
+            }
+          ]
+        },
+        "pause": {
+          "allOf": [
+            {
+              "$ref": "tchmi:general#/definitions/BOOL"
+            },
+            {
+              "comment": "if true and Pausing Enabled and busy will proceed with PAUSE",
+              "propertyOrder": 47
+            }
+          ]
+        },
+        "registeredCommand": {
+          "allOf": [
+            {
+              "$ref": "tchmi:general#/definitions/BOOL"
+            },
+            {
+              "propertyOrder": 35
+            }
+          ]
+        },
+        "registeredEnter": {
+          "allOf": [
+            {
+              "$ref": "tchmi:general#/definitions/BOOL"
+            },
+            {
+              "comment": "used for cycle time optimizations",
+              "propertyOrder": 34
+            }
+          ]
+        },
+        "registeredEval": {
+          "allOf": [
+            {
+              "$ref": "tchmi:general#/definitions/BOOL"
+            },
+            {
+              "propertyOrder": 36
+            }
+          ]
+        },
+        "registeredLeave": {
+          "allOf": [
+            {
+              "$ref": "tchmi:general#/definitions/BOOL"
+            },
+            {
+              "propertyOrder": 37
+            }
+          ]
+        },
+        "resume": {
+          "allOf": [
+            {
+              "$ref": "tchmi:general#/definitions/BOOL"
+            },
+            {
+              "comment": "if true, will acknowledge error and return to previous step",
+              "propertyOrder": 48
+            }
+          ]
+        },
+        "sequenceErrorStep": {
+          "allOf": [
+            {
+              "$ref": "tchmi:general#/definitions/DINT"
+            },
+            {
+              "propertyOrder": 3
+            }
+          ]
+        },
+        "sequencePauseEnabled": {
+          "allOf": [
+            {
+              "$ref": "tchmi:general#/definitions/BOOL"
+            },
+            {
+              "propertyOrder": 4
+            }
+          ]
+        },
+        "sequenceRequireSuccessStep": {
+          "allOf": [
+            {
+              "$ref": "tchmi:general#/definitions/BOOL"
+            },
+            {
+              "propertyOrder": 10
+            }
+          ]
+        },
+        "sequenceStepWidth": {
+          "allOf": [
+            {
+              "$ref": "tchmi:general#/definitions/DINT"
+            },
+            {
+              "propertyOrder": 9
+            }
+          ]
+        },
+        "sequenceSteppingEnabled": {
+          "allOf": [
+            {
+              "$ref": "tchmi:general#/definitions/BOOL"
+            },
+            {
+              "propertyOrder": 5
+            }
+          ]
+        },
+        "sequenceStopRequestMode": {
+          "allOf": [
+            {
+              "$ref": "tchmi:project#/definitions/PLC1.CNM_ProductionMetrics.CNM_Collections.CNM_CycleManagerInterfaces.StepStopRequestMode"
+            },
+            {
+              "propertyOrder": 7
+            }
+          ]
+        },
+        "sequenceTimeOut": {
+          "allOf": [
+            {
+              "$ref": "tchmi:general#/definitions/TIME"
+            },
+            {
+              "propertyOrder": 6
+            }
+          ]
+        },
+        "sequenceTimeoutStep": {
+          "allOf": [
+            {
+              "$ref": "tchmi:general#/definitions/DINT"
+            },
+            {
+              "propertyOrder": 8
+            }
+          ]
+        },
+        "stepControl": {
+          "allOf": [
+            {
+              "$ref": "tchmi:general#/definitions/BOOL"
+            },
+            {
+              "comment": "must be TRUE if stepping is enabled to proceed steps automatically",
+              "propertyOrder": 49
+            }
+          ]
+        },
+        "stepCurrentStopRequestMode": {
+          "allOf": [
+            {
+              "$ref": "tchmi:project#/definitions/PLC1.CNM_ProductionMetrics.CNM_Collections.CNM_CycleManagerInterfaces.StepStopRequestMode"
+            },
+            {
+              "propertyOrder": 15
+            }
+          ]
+        },
+        "stepErrorStep": {
+          "allOf": [
+            {
+              "$ref": "tchmi:general#/definitions/DINT"
+            },
+            {
+              "propertyOrder": 11
+            }
+          ]
+        },
+        "stepLastCycle": {
+          "allOf": [
+            {
+              "$ref": "tchmi:general#/definitions/DINT"
+            },
+            {
+              "propertyOrder": 29
+            }
+          ]
+        },
+        "stepPauseEnabled": {
+          "allOf": [
+            {
+              "$ref": "tchmi:general#/definitions/BOOL"
+            },
+            {
+              "propertyOrder": 12
+            }
+          ]
+        },
+        "stepStepWidth": {
+          "allOf": [
+            {
+              "$ref": "tchmi:general#/definitions/DINT"
+            },
+            {
+              "propertyOrder": 17
+            }
+          ]
+        },
+        "stepSteppingEnabled": {
+          "allOf": [
+            {
+              "$ref": "tchmi:general#/definitions/BOOL"
+            },
+            {
+              "propertyOrder": 13
+            }
+          ]
+        },
+        "stepTimeOut": {
+          "allOf": [
+            {
+              "$ref": "tchmi:general#/definitions/TIME"
+            },
+            {
+              "propertyOrder": 14
+            }
+          ]
+        },
+        "stepTimeoutStep": {
+          "allOf": [
+            {
+              "$ref": "tchmi:general#/definitions/DINT"
+            },
+            {
+              "propertyOrder": 16
+            }
+          ]
+        },
+        "stopRequest": {
+          "allOf": [
+            {
+              "$ref": "tchmi:general#/definitions/BOOL"
+            },
+            {
+              "comment": "used for StopRequest evaluation if configured",
+              "propertyOrder": 46
+            }
+          ]
+        },
+        "timeoutTimer": {
+          "allOf": [
+            {
+              "$ref": "tchmi:project#/definitions/PLC1.Tc2_Standard.TON"
+            },
+            {
+              "propertyOrder": 33
+            }
+          ]
+        },
+        "wasError": {
+          "allOf": [
+            {
+              "$ref": "tchmi:general#/definitions/BOOL"
+            },
+            {
+              "propertyOrder": 26
+            }
+          ]
+        },
+        "wasNotSuccess": {
+          "allOf": [
+            {
+              "$ref": "tchmi:general#/definitions/BOOL"
+            },
+            {
+              "propertyOrder": 30
+            }
+          ]
+        },
+        "wasSuccess": {
+          "allOf": [
+            {
+              "$ref": "tchmi:general#/definitions/BOOL"
+            },
+            {
+              "propertyOrder": 31
+            }
+          ]
+        },
+        "wasTimeoutError": {
+          "allOf": [
+            {
+              "$ref": "tchmi:general#/definitions/BOOL"
+            },
+            {
+              "propertyOrder": 27
+            }
+          ]
+        }
+      },
+      "type": "object",
+      "required": [
+        "myHashcode",
+        "objectName",
+        "sequenceErrorStep",
+        "sequencePauseEnabled",
+        "sequenceSteppingEnabled",
+        "sequenceTimeOut",
+        "sequenceStopRequestMode",
+        "sequenceTimeoutStep",
+        "sequenceStepWidth",
+        "sequenceRequireSuccessStep",
+        "stepErrorStep",
+        "stepPauseEnabled",
+        "stepSteppingEnabled",
+        "stepTimeOut",
+        "stepCurrentStopRequestMode",
+        "stepTimeoutStep",
+        "stepStepWidth",
+        "lastStepBeforePause",
+        "lastStep",
+        "currentStep",
+        "nextStep",
+        "nextStepSpecifiedByUser",
+        "lastExecute",
+        "externalExecute",
+        "currentState",
+        "wasError",
+        "wasTimeoutError",
+        "gotHereByError",
+        "stepLastCycle",
+        "wasNotSuccess",
+        "wasSuccess",
+        "firstCycle",
+        "timeoutTimer",
+        "registeredEnter",
+        "registeredCommand",
+        "registeredEval",
+        "registeredLeave",
+        "STEP_IDLE",
+        "STEP_INIT",
+        "STEP_ERROR",
+        "STEP_ABORT",
+        "STEP_PAUSE",
+        "STEP_SUCCESS",
+        "__ABSTRACTCYCLEMANAGER____GETCONFIGURATION__CONFIGURATOR",
+        "execute",
+        "stopRequest",
+        "pause",
+        "resume",
+        "stepControl"
+      ]
+    },
+    "PLC1.CNM_OpModeHandler.HmiInfoStruct": {
+      "additionalProperties": {},
+      "attributes": {
+        "TcHmiSymbol.Show": ""
+      },
+      "properties": {
+        "nodeName": {
+          "allOf": [
+            {
+              "$ref": "tchmi:project#/definitions/PLC1.CNM_OpModeHandler.HmiKeyString"
+            },
+            {
+              "comment": "contains the locale key for the node name for the hmi",
+              "propertyOrder": 2
+            }
+          ]
+        },
+        "self": {
+          "allOf": [
+            {
+              "$ref": "tchmi:general#/definitions/LWORD"
+            },
+            {
+              "comment": "the value of the node interface to itself (the hmi cannot read the binary value of an interface, so we pass it as binary type)",
+              "propertyOrder": 4
+            }
+          ]
+        },
+        "subnodeCount": {
+          "allOf": [
+            {
+              "$ref": "tchmi:general#/definitions/UDINT"
+            },
+            {
+              "comment": "specifies the number of subnodes, will be set during initialization",
+              "propertyOrder": 1
+            }
+          ]
+        },
+        "template": {
+          "allOf": [
+            {
+              "$ref": "tchmi:project#/definitions/PLC1.CNM_OpModeHandler.HmiKeyString"
+            },
+            {
+              "comment": "contains the HMI control template for the node",
+              "propertyOrder": 3
+            }
+          ]
+        }
+      },
+      "type": "object",
+      "required": [
+        "subnodeCount",
+        "nodeName",
+        "template",
+        "self"
+      ]
+    },
+    "PLC1.CNM_OpModeHandler.HmiKeyString": {
+      "$ref": "tchmi:project#/definitions/PLC1.STRING-128"
+    },
+    "PLC1.CNM_OpModeHandler.NodeMessageService": {
+      "additionalProperties": {},
+      "attributes": {
+        "$extends": [
+          "tchmi:project#/definitions/PLC1.CNM_AbstractObject.Object"
+        ],
+        "$implements": [
+          "tchmi:project#/definitions/PLC1.CNM_AbstractObject.IObject",
+          "tchmi:project#/definitions/PLC1.CNM_OpModeHandlerInterfaces.INodeMessageService"
+        ],
+        "TcExtends": "CNM_AbstractObject.Object",
+        "TcImplements": "CNM_AbstractObject.IObject;CNM_OpModeHandlerInterfaces.INodeMessageService"
+      },
+      "properties": {
+        "activeAlarmList": {
+          "allOf": [
+            {
+              "$ref": "tchmi:project#/definitions/PLC1.CNM_Collections.LinkedList"
+            },
+            {
+              "comment": "the list with active alarms",
+              "propertyOrder": 5
+            }
+          ]
+        },
+        "myHashcode": {
+          "allOf": [
+            {
+              "$ref": "tchmi:project#/definitions/PLC1.CNM_AbstractObject.Hashcode"
+            },
+            {
+              "attributes": {
+                "no_copy": ""
+              },
+              "comment": "unique hashcode of the object instance",
+              "propertyOrder": 1
+            }
+          ]
+        },
+        "node": {
+          "allOf": [
+            {
+              "$ref": "tchmi:project#/definitions/PLC1.CNM_OpModeHandlerInterfaces.INode"
+            },
+            {
+              "comment": "the node this service belongs to",
+              "propertyOrder": 4
+            }
+          ]
+        },
+        "objectName": {
+          "allOf": [
+            {
+              "$ref": "tchmi:project#/definitions/PLC1.CNM_AbstractObject.ObjectName"
+            },
+            {
+              "attributes": {
+                "instance-path": ""
+              },
+              "comment": "fully qualified name of the object instance",
+              "propertyOrder": 2
+            }
+          ]
+        },
+        "rootMessageService": {
+          "allOf": [
+            {
+              "$ref": "tchmi:project#/definitions/PLC1.CNM_ProductionMetrics.CNM_Collections.CNM_CycleManager.CNM_MessageInterfaces.IMessageService"
+            },
+            {
+              "comment": "the message service where we should forward alarms to",
+              "propertyOrder": 3
+            }
+          ]
+        }
+      },
+      "type": "object",
+      "required": [
+        "myHashcode",
+        "objectName",
+        "rootMessageService",
+        "node",
+        "activeAlarmList"
+      ]
+    },
+    "PLC1.CNM_OpModeHandlerInterfaces.HmiStates": {
+      "attributes": {
+        "qualified_only": "",
+        "strict": "",
+        "to_string": ""
+      },
+      "type": "integer",
+      "enum": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "options": [
+        {
+          "value": 0,
+          "label": "STOPPED"
+        },
+        {
+          "value": 1,
+          "label": "HOME"
+        },
+        {
+          "value": 2,
+          "label": "RUNNING"
+        },
+        {
+          "value": 3,
+          "label": "PAUSE"
+        },
+        {
+          "value": 4,
+          "label": "STOP_PENDING"
+        },
+        {
+          "value": 5,
+          "label": "OFFLINE"
+        }
+      ]
+    },
+    "PLC1.CNM_OpModeHandlerInterfaces.INode": {
+      "additionalProperties": {},
+      "attributes": {
+        "$extends": [
+          "tchmi:project#/definitions/PLC1.CNM_AbstractObject.IObject"
+        ],
+        "TcExtends": "CNM_AbstractObject.IObject",
+        "TcPlcInterfaceType": ""
+      },
+      "properties": {
+        "__GetInterfaceReference": {
+          "$ref": "tchmi:project#/definitions/PLC1.METHOD-RETURNING-BOOL-PARAMETERS-nInterfaceId-DINT--pRef-POINTER-TO-POINTER-TO-DWORD"
+        },
+        "hasError": {
+          "$ref": "tchmi:project#/definitions/PLC1.PROPERTY-GET-SET-BOOL"
+        },
+        "isInHome": {
+          "$ref": "tchmi:project#/definitions/PLC1.PROPERTY-GET-SET-BOOL"
+        },
+        "isWaitingForStep": {
+          "$ref": "tchmi:project#/definitions/PLC1.PROPERTY-GET-SET-BOOL"
+        },
+        "nodeState": {
+          "$ref": "tchmi:project#/definitions/PLC1.PROPERTY-GET-CNM_ReturnTypes.SingleExecutionState"
+        }
+      },
+      "type": "object"
+    },
+    "PLC1.CNM_ProductionMetrics.CNM_Collections.CNM_CycleManager.CNM_MessageInterfaces.IMessageService": {
+      "additionalProperties": {},
+      "attributes": {
+        "$extends": [
+          "tchmi:project#/definitions/PLC1.CNM_AbstractObject.IObject"
+        ],
+        "TcExtends": "CNM_AbstractObject.IObject",
+        "TcPlcInterfaceType": ""
+      },
+      "properties": {
+        "__GetInterfaceReference": {
+          "$ref": "tchmi:project#/definitions/PLC1.METHOD-RETURNING-BOOL-PARAMETERS-nInterfaceId-DINT--pRef-POINTER-TO-POINTER-TO-DWORD"
+        }
+      },
+      "type": "object"
+    },
+    "PLC1.CNM_ProductionMetrics.CNM_Collections.CNM_CycleManagerInterfaces.ICycleManagerDefaultParameters": {
+      "additionalProperties": {},
+      "attributes": {
+        "$extends": [
+          "tchmi:project#/definitions/PLC1.IQueryInterface"
+        ],
+        "TcExtends": "IQueryInterface",
+        "TcPlcInterfaceType": ""
+      },
+      "properties": {
+        "__GetInterfaceReference": {
+          "$ref": "tchmi:project#/definitions/PLC1.METHOD-RETURNING-BOOL-PARAMETERS-nInterfaceId-DINT--pRef-POINTER-TO-POINTER-TO-DWORD"
+        }
+      },
+      "type": "object"
+    },
+    "PLC1.CNM_ProductionMetrics.CNM_Collections.CNM_CycleManagerInterfaces.StepStopRequestMode": {
+      "attributes": {
+        "qualified_only": "",
+        "strict": "",
+        "to_string": ""
+      },
+      "type": "integer",
+      "enum": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "options": [
+        {
+          "value": 0,
+          "label": "IGNORE"
+        },
+        {
+          "value": 1,
+          "label": "AFTER_SUCCESSFUL_STEP"
+        },
+        {
+          "value": 2,
+          "label": "ON_BUSY"
+        },
+        {
+          "value": 3,
+          "label": "IMMEDIATE"
+        }
+      ]
+    },
+    "PLC1.CNM_ProductionMetrics.CNM_ConcreteMessages.Tc3_EventLogger.FB_AsyncStrResult": {
+      "additionalProperties": {},
+      "attributes": {
+        "VTableOffset": "7967304",
+        "VfInitVTableIndex": "8",
+        "conditionalshow_all_locals": "",
+        "enable_dynamic_creation": "",
+        "no_explicit_call": "do not call this POU directly"
+      },
+      "properties": {
+        "bBusy": {
+          "$ref": "tchmi:project#/definitions/PLC1.PROPERTY-GET-BOOL"
+        },
+        "bError": {
+          "$ref": "tchmi:project#/definitions/PLC1.PROPERTY-GET-BOOL"
+        },
+        "hrErrorCode": {
+          "$ref": "tchmi:project#/definitions/PLC1.PROPERTY-GET-HRESULT"
+        },
+        "nStringSize": {
+          "$ref": "tchmi:project#/definitions/PLC1.PROPERTY-GET-UDINT"
+        },
+        "sResult": {
+          "allOf": [
+            {
+              "attributes": {
+                "TcEncoding": "UTF-8"
+              }
+            },
+            {
+              "$ref": "tchmi:project#/definitions/PLC1.PROPERTY-GET-STRING-255"
+            }
+          ]
+        }
+      },
+      "type": "object"
+    },
+    "PLC1.CNM_ProductionMetrics.CNM_ConcreteMessages.Tc3_EventLogger.FB_SourceInfoData": {
+      "additionalProperties": {},
+      "attributes": {
+        "$implements": [
+          "tchmi:project#/definitions/PLC1.ITcSourceInfo"
+        ],
+        "TcImplements": "ITcSourceInfo",
+        "c++_compatible": "",
+        "no_explicit_call": "do not call this POU directly"
+      },
+      "properties": {
+        "_bCutInstancePathByLastInst": {
+          "allOf": [
+            {
+              "$ref": "tchmi:general#/definitions/BOOL"
+            },
+            {
+              "propertyOrder": 2
+            }
+          ]
+        },
+        "_stSourceInfo": {
+          "allOf": [
+            {
+              "$ref": "tchmi:project#/definitions/PLC1.CNM_ProductionMetrics.CNM_ConcreteMessages.Tc3_EventLogger.ST_SourceInfo"
+            },
+            {
+              "propertyOrder": 3
+            }
+          ]
+        },
+        "aSourceInfoData": {
+          "allOf": [
+            {
+              "$ref": "tchmi:project#/definitions/PLC1.ARRAY_0..2_OF-TcSerializedSourceInfoType"
+            },
+            {
+              "propertyOrder": 8
+            }
+          ]
+        },
+        "bGuidExists": {
+          "allOf": [
+            {
+              "$ref": "tchmi:general#/definitions/BOOL"
+            },
+            {
+              "propertyOrder": 5
+            }
+          ]
+        },
+        "bIdExists": {
+          "allOf": [
+            {
+              "$ref": "tchmi:general#/definitions/BOOL"
+            },
+            {
+              "propertyOrder": 4
+            }
+          ]
+        },
+        "bSourceNameIsEqualDefault": {
+          "allOf": [
+            {
+              "$ref": "tchmi:general#/definitions/BOOL"
+            },
+            {
+              "propertyOrder": 6
+            }
+          ]
+        },
+        "bSourceNameShouldBeDefault": {
+          "allOf": [
+            {
+              "$ref": "tchmi:general#/definitions/BOOL"
+            },
+            {
+              "propertyOrder": 7
+            }
+          ]
+        },
+        "hrInit": {
+          "allOf": [
+            {
+              "$ref": "tchmi:general#/definitions/HRESULT"
+            },
+            {
+              "propertyOrder": 1
+            }
+          ]
+        },
+        "m_refCnt": {
+          "allOf": [
+            {
+              "$ref": "tchmi:general#/definitions/UDINT"
+            },
+            {
+              "attributes": {
+                "conditionalshow": ""
+              },
+              "propertyOrder": 9
+            }
+          ]
+        },
+        "nSourceId": {
+          "$ref": "tchmi:project#/definitions/PLC1.PROPERTY-GET-SET-UDINT"
+        },
+        "sSourceName": {
+          "allOf": [
+            {
+              "attributes": {
+                "TcEncoding": "UTF-8"
+              }
+            },
+            {
+              "$ref": "tchmi:project#/definitions/PLC1.PROPERTY-GET-SET-STRING-255"
+            }
+          ]
+        }
+      },
+      "type": "object",
+      "required": [
+        "hrInit",
+        "_bCutInstancePathByLastInst",
+        "_stSourceInfo",
+        "bIdExists",
+        "bGuidExists",
+        "bSourceNameIsEqualDefault",
+        "bSourceNameShouldBeDefault",
+        "aSourceInfoData",
+        "m_refCnt"
+      ]
+    },
+    "PLC1.CNM_ProductionMetrics.CNM_ConcreteMessages.Tc3_EventLogger.FB_TcAlarm": {
+      "additionalProperties": {},
+      "attributes": {
+        "$extends": [
+          "tchmi:project#/definitions/PLC1.CNM_ProductionMetrics.CNM_ConcreteMessages.Tc3_EventLogger.FB_TcEventBase"
+        ],
+        "$implements": [
+          "tchmi:project#/definitions/PLC1.CNM_ProductionMetrics.CNM_ConcreteMessages.Tc3_EventLogger.I_ArgumentsChangeListener"
+        ],
+        "TcExtends": "CNM_ProductionMetrics.CNM_ConcreteMessages.Tc3_EventLogger.FB_TcEventBase",
+        "TcImplements": "CNM_ProductionMetrics.CNM_ConcreteMessages.Tc3_EventLogger.I_ArgumentsChangeListener",
+        "conditionalshow_all_locals": "",
+        "no_explicit_call": "do not call this POU directly",
+        "reflection": ""
+      },
+      "properties": {
+        "__FB_TCEVENTBASE__REQUESTEVENTCLASSNAME__BBUSY": {
+          "allOf": [
+            {
+              "$ref": "tchmi:general#/definitions/BOOL"
+            },
+            {
+              "attributes": {
+                "conditionalshow": "",
+                "implicit_inst_var": ""
+              },
+              "propertyOrder": 3
+            }
+          ]
+        },
+        "__FB_TCEVENTBASE__REQUESTEVENTCLASSNAME__FBRESULT": {
+          "allOf": [
+            {
+              "$ref": "tchmi:project#/definitions/PLC1.CNM_ProductionMetrics.CNM_ConcreteMessages.Tc3_EventLogger.FB_AsyncStrResult"
+            },
+            {
+              "attributes": {
+                "conditionalshow": "",
+                "implicit_inst_var": ""
+              },
+              "propertyOrder": 2
+            }
+          ]
+        },
+        "__FB_TCEVENTBASE__REQUESTEVENTTEXT__BBUSY": {
+          "allOf": [
+            {
+              "$ref": "tchmi:general#/definitions/BOOL"
+            },
+            {
+              "attributes": {
+                "conditionalshow": "",
+                "implicit_inst_var": ""
+              },
+              "propertyOrder": 5
+            }
+          ]
+        },
+        "__FB_TCEVENTBASE__REQUESTEVENTTEXT__FBRESULT": {
+          "allOf": [
+            {
+              "$ref": "tchmi:project#/definitions/PLC1.CNM_ProductionMetrics.CNM_ConcreteMessages.Tc3_EventLogger.FB_AsyncStrResult"
+            },
+            {
+              "attributes": {
+                "conditionalshow": "",
+                "implicit_inst_var": ""
+              },
+              "propertyOrder": 4
+            }
+          ]
+        },
+        "bActive": {
+          "$ref": "tchmi:project#/definitions/PLC1.PROPERTY-GET-BOOL"
+        },
+        "bRaised": {
+          "$ref": "tchmi:project#/definitions/PLC1.PROPERTY-GET-BOOL"
+        },
+        "eConfirmationState": {
+          "$ref": "tchmi:project#/definitions/PLC1.PROPERTY-GET-TcEventConfirmationState"
+        },
+        "eSeverity": {
+          "$ref": "tchmi:project#/definitions/PLC1.PROPERTY-GET-TcEventSeverity"
+        },
+        "fbSourceInfo": {
+          "allOf": [
+            {
+              "$ref": "tchmi:project#/definitions/PLC1.CNM_ProductionMetrics.CNM_ConcreteMessages.Tc3_EventLogger.FB_TcSourceInfo"
+            },
+            {
+              "attributes": {
+                "conditionalshow": ""
+              },
+              "propertyOrder": 1
+            }
+          ]
+        },
+        "ipSourceInfo": {
+          "$ref": "tchmi:project#/definitions/PLC1.PROPERTY-GET-CNM_ProductionMetrics.CNM_ConcreteMessages.Tc3_EventLogger.I_TcSourceInfo"
+        },
+        "nEventId": {
+          "$ref": "tchmi:project#/definitions/PLC1.PROPERTY-GET-UDINT"
+        },
+        "nTimeCleared": {
+          "allOf": [
+            {
+              "attributes": {
+                "TcDisplayTypeGUID": "18071995-0000-0000-0000-000000000046"
+              }
+            },
+            {
+              "$ref": "tchmi:project#/definitions/PLC1.PROPERTY-GET-ULINT"
+            }
+          ]
+        },
+        "nTimeConfirmed": {
+          "allOf": [
+            {
+              "attributes": {
+                "TcDisplayTypeGUID": "18071995-0000-0000-0000-000000000046"
+              }
+            },
+            {
+              "$ref": "tchmi:project#/definitions/PLC1.PROPERTY-GET-ULINT"
+            }
+          ]
+        },
+        "nTimeRaised": {
+          "allOf": [
+            {
+              "attributes": {
+                "TcDisplayTypeGUID": "18071995-0000-0000-0000-000000000046"
+              }
+            },
+            {
+              "$ref": "tchmi:project#/definitions/PLC1.PROPERTY-GET-ULINT"
+            }
+          ]
+        },
+        "nUniqueId": {
+          "$ref": "tchmi:project#/definitions/PLC1.PROPERTY-GET-UDINT"
+        },
+        "sEventClassName": {
+          "allOf": [
+            {
+              "attributes": {
+                "TcEncoding": "UTF-8"
+              }
+            },
+            {
+              "$ref": "tchmi:project#/definitions/PLC1.PROPERTY-GET-STRING-255"
+            }
+          ]
+        },
+        "sEventText": {
+          "allOf": [
+            {
+              "attributes": {
+                "TcEncoding": "UTF-8"
+              }
+            },
+            {
+              "$ref": "tchmi:project#/definitions/PLC1.PROPERTY-GET-STRING-255"
+            }
+          ]
+        }
+      },
+      "type": "object",
+      "required": [
+        "fbSourceInfo",
+        "__FB_TCEVENTBASE__REQUESTEVENTCLASSNAME__FBRESULT",
+        "__FB_TCEVENTBASE__REQUESTEVENTCLASSNAME__BBUSY",
+        "__FB_TCEVENTBASE__REQUESTEVENTTEXT__FBRESULT",
+        "__FB_TCEVENTBASE__REQUESTEVENTTEXT__BBUSY"
+      ]
+    },
+    "PLC1.CNM_ProductionMetrics.CNM_ConcreteMessages.Tc3_EventLogger.FB_TcSourceInfo": {
+      "additionalProperties": {},
+      "attributes": {
+        "$implements": [
+          "tchmi:project#/definitions/PLC1.CNM_ProductionMetrics.CNM_ConcreteMessages.Tc3_EventLogger.I_TcSourceInfo"
+        ],
+        "TcImplements": "CNM_ProductionMetrics.CNM_ConcreteMessages.Tc3_EventLogger.I_TcSourceInfo",
+        "no_explicit_call": "do not call this POU directly"
+      },
+      "properties": {
+        "fbSrcData": {
+          "allOf": [
+            {
+              "$ref": "tchmi:project#/definitions/PLC1.CNM_ProductionMetrics.CNM_ConcreteMessages.Tc3_EventLogger.FB_SourceInfoData"
+            },
+            {
+              "attributes": {
+                "conditionalshow": ""
+              },
+              "propertyOrder": 1
+            }
+          ]
+        },
+        "nId": {
+          "$ref": "tchmi:project#/definitions/PLC1.PROPERTY-GET-SET-UDINT"
+        },
+        "sName": {
+          "allOf": [
+            {
+              "attributes": {
+                "TcEncoding": "UTF-8"
+              }
+            },
+            {
+              "$ref": "tchmi:project#/definitions/PLC1.PROPERTY-GET-SET-STRING-255"
+            }
+          ]
+        }
+      },
+      "type": "object",
+      "required": [
+        "fbSrcData"
+      ]
+    },
+    "PLC1.CNM_ProductionMetrics.CNM_ConcreteMessages.Tc3_EventLogger.I_TcSourceInfo": {
+      "additionalProperties": {},
+      "attributes": {
+        "TcPlcInterfaceType": ""
+      },
+      "properties": {
+        "nId": {
+          "$ref": "tchmi:project#/definitions/PLC1.PROPERTY-GET-UDINT"
+        },
+        "sName": {
+          "$ref": "tchmi:project#/definitions/PLC1.PROPERTY-GET-STRING-255"
+        }
+      },
+      "type": "object"
+    },
+    "PLC1.CNM_ProductionMetrics.CNM_ConcreteMessages.Tc3_EventLogger.ST_SourceInfo": {
+      "additionalProperties": {},
+      "properties": {
+        "guid": {
+          "allOf": [
+            {
+              "$ref": "tchmi:project#/definitions/PLC1.GUID"
+            },
+            {
+              "propertyOrder": 1
+            }
+          ]
+        },
+        "nId": {
+          "allOf": [
+            {
+              "$ref": "tchmi:general#/definitions/UDINT"
+            },
+            {
+              "comment": "eg.the PLC instance object ID as owner of the event object",
+              "propertyOrder": 2
+            }
+          ]
+        },
+        "sName": {
+          "allOf": [
+            {
+              "$ref": "tchmi:project#/definitions/PLC1.STRING-278"
+            },
+            {
+              "attributes": {
+                "TcEncoding": "UTF-8"
+              },
+              "comment": "eg.the symbol name of the function block which created the event",
+              "propertyOrder": 3
+            }
+          ]
+        }
+      },
+      "type": "object",
+      "required": [
+        "guid",
+        "nId",
+        "sName"
+      ]
+    },
+    "PLC1.CNM_ReturnTypes.SingleExecutionState": {
+      "attributes": {
+        "qualified_only": "",
+        "to_string": ""
+      },
+      "type": "integer",
+      "enum": [
+        -1,
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "options": [
+        {
+          "value": -1,
+          "label": "ERROR"
+        },
+        {
+          "value": 0,
+          "label": "SUCCESS"
+        },
+        {
+          "value": 1,
+          "label": "IDLE"
+        },
+        {
+          "value": 2,
+          "label": "BUSY"
+        },
+        {
+          "value": 3,
+          "label": "ABORTED"
+        },
+        {
+          "value": 4,
+          "label": "PAUSED"
+        }
+      ]
+    },
+    "PLC1.GUID": {
+      "additionalProperties": {},
+      "properties": {
+        "Data1": {
+          "allOf": [
+            {
+              "$ref": "tchmi:general#/definitions/DWORD"
+            },
+            {
+              "propertyOrder": 1
+            }
+          ]
+        },
+        "Data2": {
+          "allOf": [
+            {
+              "$ref": "tchmi:general#/definitions/WORD"
+            },
+            {
+              "propertyOrder": 2
+            }
+          ]
+        },
+        "Data3": {
+          "allOf": [
+            {
+              "$ref": "tchmi:general#/definitions/WORD"
+            },
+            {
+              "propertyOrder": 3
+            }
+          ]
+        },
+        "Data4": {
+          "allOf": [
+            {
+              "$ref": "tchmi:project#/definitions/PLC1.ARRAY_0..7_OF-BYTE"
+            },
+            {
+              "propertyOrder": 4
+            }
+          ]
+        }
+      },
+      "type": "object",
+      "required": [
+        "Data1",
+        "Data2",
+        "Data3",
+        "Data4"
+      ]
+    },
+    "PLC1.METHOD-RETURNING-BOOL-PARAMETERS-nInterfaceId-DINT--pRef-POINTER-TO-POINTER-TO-DWORD": {
+      "allOf": [
+        {
+          "$ref": "tchmi:general#/definitions/BOOL"
+        },
+        {
+          "additionalProperties": {},
+          "properties": {
+            "nInterfaceId": {
+              "$ref": "tchmi:general#/definitions/DINT"
+            },
+            "pRef": {
+              "$ref": "tchmi:general#/definitions/DWORD"
+            }
+          },
+          "type": "object",
+          "required": [
+            "nInterfaceId",
+            "pRef"
+          ],
+          "function": true
+        }
+      ]
+    },
+    "PLC1.METHOD-RETURNING-CNM_AbstractObject.ObjectName-PARAMETERS-index-UDINT": {
+      "allOf": [
+        {
+          "allOf": [
+            {
+              "$ref": "tchmi:project#/definitions/PLC1.CNM_AbstractObject.ObjectName"
+            },
+            {
+              "comment": "short summary\r\n=================\r\nThis method returns the variable name for a subnode at a given array index of the internal array list.\r\nIt is required for the HMI connection to construct the node tree from the PLC on HMI side.\r\nIt is also intended to be called from the HMI via remote procedure call.\r\n\r\n.. <legal notes>\r\n\r\nlegal notes\r\n=================\r\n| SPDX-FileCopyrightText: © 2024 ekvip automation GmbH <info@ekvip.de>\r\n| SPDX-License-Identifier: Apache-2.0\r\n| For details check: Apache-2.0_\r\n\r\n.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0\r\n\r\n.. </legal notes>"
+            }
+          ]
+        },
+        {
+          "additionalProperties": {},
+          "properties": {
+            "index": {
+              "allOf": [
+                {
+                  "$ref": "tchmi:general#/definitions/UDINT"
+                },
+                {
+                  "comment": "index of a subnode in the subnode array list"
+                }
+              ]
+            }
+          },
+          "type": "object",
+          "required": [
+            "index"
+          ],
+          "function": true
+        }
+      ]
+    },
+    "PLC1.PROPERTY-GET-BOOL": {
+      "allOf": [
+        {
+          "$ref": "tchmi:general#/definitions/BOOL"
+        },
+        {
+          "function": true
+        }
+      ]
+    },
+    "PLC1.PROPERTY-GET-CNM_ProductionMetrics.CNM_ConcreteMessages.Tc3_EventLogger.I_TcSourceInfo": {
+      "allOf": [
+        {
+          "$ref": "tchmi:project#/definitions/PLC1.CNM_ProductionMetrics.CNM_ConcreteMessages.Tc3_EventLogger.I_TcSourceInfo"
+        },
+        {
+          "function": true
+        }
+      ]
+    },
+    "PLC1.PROPERTY-GET-CNM_ReturnTypes.SingleExecutionState": {
+      "allOf": [
+        {
+          "$ref": "tchmi:project#/definitions/PLC1.CNM_ReturnTypes.SingleExecutionState"
+        },
+        {
+          "function": true
+        }
+      ]
+    },
+    "PLC1.PROPERTY-GET-HRESULT": {
+      "allOf": [
+        {
+          "$ref": "tchmi:general#/definitions/HRESULT"
+        },
+        {
+          "function": true
+        }
+      ]
+    },
+    "PLC1.PROPERTY-GET-SET-BOOL": {
+      "allOf": [
+        {
+          "$ref": "tchmi:general#/definitions/BOOL"
+        },
+        {
+          "$ref": "tchmi:general#/definitions/BOOL",
+          "function": true
+        }
+      ]
+    },
+    "PLC1.PROPERTY-GET-SET-STRING-255": {
+      "allOf": [
+        {
+          "$ref": "tchmi:project#/definitions/PLC1.STRING-255"
+        },
+        {
+          "$ref": "tchmi:project#/definitions/PLC1.STRING-255",
+          "function": true
+        }
+      ]
+    },
+    "PLC1.PROPERTY-GET-SET-UDINT": {
+      "allOf": [
+        {
+          "$ref": "tchmi:general#/definitions/UDINT"
+        },
+        {
+          "$ref": "tchmi:general#/definitions/UDINT",
+          "function": true
+        }
+      ]
+    },
+    "PLC1.PROPERTY-GET-STRING-255": {
+      "allOf": [
+        {
+          "$ref": "tchmi:project#/definitions/PLC1.STRING-255"
+        },
+        {
+          "function": true
+        }
+      ]
+    },
+    "PLC1.PROPERTY-GET-TcEventConfirmationState": {
+      "allOf": [
+        {
+          "$ref": "tchmi:project#/definitions/PLC1.TcEventConfirmationState"
+        },
+        {
+          "function": true
+        }
+      ]
+    },
+    "PLC1.PROPERTY-GET-TcEventSeverity": {
+      "allOf": [
+        {
+          "$ref": "tchmi:project#/definitions/PLC1.TcEventSeverity"
+        },
+        {
+          "function": true
+        }
+      ]
+    },
+    "PLC1.PROPERTY-GET-UDINT": {
+      "allOf": [
+        {
+          "$ref": "tchmi:general#/definitions/UDINT"
+        },
+        {
+          "function": true
+        }
+      ]
+    },
+    "PLC1.PROPERTY-GET-ULINT": {
+      "allOf": [
+        {
+          "$ref": "tchmi:general#/definitions/ULINT"
+        },
+        {
+          "function": true
+        }
+      ]
+    },
+    "PLC1.REFERENCE-TO-LWORD": {
+      "allOf": [
+        {
+          "allowImplicitAccess": false
+        },
+        {
+          "$ref": "tchmi:general#/definitions/LWORD"
+        }
+      ]
+    },
+    "PLC1.STRING-128": {
+      "allOf": [
+        {
+          "maxLength": 128
+        },
+        {
+          "$ref": "tchmi:general#/definitions/String"
+        }
+      ]
+    },
+    "PLC1.STRING-255": {
+      "allOf": [
+        {
+          "maxLength": 255
+        },
+        {
+          "$ref": "tchmi:general#/definitions/String"
+        }
+      ]
+    },
+    "PLC1.STRING-278": {
+      "allOf": [
+        {
+          "maxLength": 278
+        },
+        {
+          "$ref": "tchmi:general#/definitions/String"
+        }
+      ]
+    },
+    "PLC1.Tc2_Standard.TON": {
+      "additionalProperties": {},
+      "properties": {
+        "ET": {
+          "allOf": [
+            {
+              "$ref": "tchmi:general#/definitions/TIME"
+            },
+            {
+              "comment": "elapsed time",
+              "propertyOrder": 4
+            }
+          ]
+        },
+        "IN": {
+          "allOf": [
+            {
+              "$ref": "tchmi:general#/definitions/BOOL"
+            },
+            {
+              "comment": "starts timer with rising edge, resets timer with falling edge",
+              "propertyOrder": 1
+            }
+          ]
+        },
+        "M": {
+          "allOf": [
+            {
+              "$ref": "tchmi:general#/definitions/BOOL"
+            },
+            {
+              "propertyOrder": 5
+            }
+          ]
+        },
+        "PT": {
+          "allOf": [
+            {
+              "$ref": "tchmi:general#/definitions/TIME"
+            },
+            {
+              "comment": "time to pass, before Q is set",
+              "propertyOrder": 2
+            }
+          ]
+        },
+        "Q": {
+          "allOf": [
+            {
+              "$ref": "tchmi:general#/definitions/BOOL"
+            },
+            {
+              "comment": "gets TRUE, delay time (PT) after a rising edge at IN",
+              "propertyOrder": 3
+            }
+          ]
+        },
+        "StartTime": {
+          "allOf": [
+            {
+              "$ref": "tchmi:general#/definitions/TIME"
+            },
+            {
+              "propertyOrder": 6
+            }
+          ]
+        }
+      },
+      "type": "object",
+      "required": [
+        "IN",
+        "PT",
+        "Q",
+        "ET",
+        "M",
+        "StartTime"
+      ]
+    },
+    "PLC1.TcEventConfirmationState": {
+      "attributes": {
+        "plcAttribute_qualified_only": "",
+        "plcAttribute_strict": ""
+      },
+      "type": "integer",
+      "enum": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "options": [
+        {
+          "value": 0,
+          "label": "NotSupported"
+        },
+        {
+          "value": 1,
+          "label": "NotRequired"
+        },
+        {
+          "value": 2,
+          "label": "WaitForConfirmation"
+        },
+        {
+          "value": 3,
+          "label": "Confirmed"
+        },
+        {
+          "value": 4,
+          "label": "Reset"
+        }
+      ]
+    },
+    "PLC1.TcEventEntry": {
+      "additionalProperties": {},
+      "properties": {
+        "eFlags": {
+          "allOf": [
+            {
+              "$ref": "tchmi:project#/definitions/PLC1.TcEventEntryFlags"
+            },
+            {
+              "propertyOrder": 4
+            }
+          ]
+        },
+        "eSeverity": {
+          "allOf": [
+            {
+              "$ref": "tchmi:project#/definitions/PLC1.TcEventSeverity"
+            },
+            {
+              "propertyOrder": 3
+            }
+          ]
+        },
+        "nEventId": {
+          "allOf": [
+            {
+              "$ref": "tchmi:general#/definitions/UDINT"
+            },
+            {
+              "propertyOrder": 2
+            }
+          ]
+        },
+        "uuidEventClass": {
+          "allOf": [
+            {
+              "$ref": "tchmi:project#/definitions/PLC1.GUID"
+            },
+            {
+              "propertyOrder": 1
+            }
+          ]
+        }
+      },
+      "type": "object",
+      "required": [
+        "uuidEventClass",
+        "nEventId",
+        "eSeverity",
+        "eFlags"
+      ]
+    },
+    "PLC1.TcEventEntryFlags": {
+      "attributes": {
+        "plcAttribute_qualified_only": ""
+      },
+      "type": "integer",
+      "enum": [
+        0,
+        1
+      ],
+      "options": [
+        {
+          "value": 0,
+          "label": "None"
+        },
+        {
+          "value": 1,
+          "label": "WithConfirmation"
+        }
+      ]
+    },
+    "PLC1.TcEventSeverity": {
+      "attributes": {
+        "plcAttribute_qualified_only": "",
+        "plcAttribute_strict": ""
+      },
+      "type": "integer",
+      "enum": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "options": [
+        {
+          "value": 0,
+          "label": "TCEVENTSEVERITY_Verbose"
+        },
+        {
+          "value": 1,
+          "label": "TCEVENTSEVERITY_Info"
+        },
+        {
+          "value": 2,
+          "label": "TCEVENTSEVERITY_Warning"
+        },
+        {
+          "value": 3,
+          "label": "TCEVENTSEVERITY_Error"
+        },
+        {
+          "value": 4,
+          "label": "TCEVENTSEVERITY_Critical"
+        }
+      ]
+    },
+    "PLC1.TcSerializedSourceInfoType": {
+      "additionalProperties": {},
+      "properties": {
+        "cbData": {
+          "allOf": [
+            {
+              "$ref": "tchmi:general#/definitions/UDINT"
+            },
+            {
+              "propertyOrder": 3
+            }
+          ]
+        },
+        "eType": {
+          "allOf": [
+            {
+              "$ref": "tchmi:project#/definitions/PLC1.TcSourceInfoType"
+            },
+            {
+              "propertyOrder": 1
+            }
+          ]
+        },
+        "obData": {
+          "allOf": [
+            {
+              "$ref": "tchmi:general#/definitions/UDINT"
+            },
+            {
+              "propertyOrder": 2
+            }
+          ]
+        }
+      },
+      "type": "object",
+      "required": [
+        "eType",
+        "obData",
+        "cbData"
+      ]
+    },
+    "PLC1.TcSourceInfoType": {
+      "attributes": {
+        "plcAttribute_qualified_only": "",
+        "plcAttribute_strict": ""
+      },
+      "type": "integer",
+      "enum": [
+        0,
+        1,
+        2,
+        4
+      ],
+      "options": [
+        {
+          "value": 0,
+          "label": "Undefined"
+        },
+        {
+          "value": 1,
+          "label": "Id"
+        },
+        {
+          "value": 2,
+          "label": "Guid"
+        },
+        {
+          "value": 4,
+          "label": "Name"
+        }
+      ]
+    },
+    "PLC1.CNM_CupcakeDevices.CylinderCmds": {
+      "attributes": {
+        "qualified_only": "",
+        "strict": "",
+        "to_string": ""
+      },
+      "type": "integer",
+      "enum": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "options": [
+        {
+          "value": 0,
+          "label": "NO_CMD"
+        },
+        {
+          "value": 1,
+          "label": "EXTEND"
+        },
+        {
+          "value": 2,
+          "label": "RETRACT"
+        },
+        {
+          "value": 3,
+          "label": "SWITCH_OFF"
+        }
+      ]
+    },
+    "PLC1.CNM_CupcakeDevices.CylinderHmiStruct": {
+      "additionalProperties": {},
+      "properties": {
+        "enableExtend": {
+          "allOf": [
+            {
+              "$ref": "tchmi:general#/definitions/BOOL"
+            },
+            {
+              "propertyOrder": 6
+            }
+          ]
+        },
+        "enableRetract": {
+          "allOf": [
+            {
+              "$ref": "tchmi:general#/definitions/BOOL"
+            },
+            {
+              "propertyOrder": 7
+            }
+          ]
+        },
+        "isExtended": {
+          "allOf": [
+            {
+              "$ref": "tchmi:general#/definitions/BOOL"
+            },
+            {
+              "propertyOrder": 3
+            }
+          ]
+        },
+        "isRetracted": {
+          "allOf": [
+            {
+              "$ref": "tchmi:general#/definitions/BOOL"
+            },
+            {
+              "propertyOrder": 2
+            }
+          ]
+        },
+        "manualCommand": {
+          "allOf": [
+            {
+              "$ref": "tchmi:project#/definitions/PLC1.CNM_CupcakeDevices.CylinderCmds"
+            },
+            {
+              "propertyOrder": 1
+            }
+          ]
+        },
+        "valveExtend": {
+          "allOf": [
+            {
+              "$ref": "tchmi:general#/definitions/BOOL"
+            },
+            {
+              "propertyOrder": 5
+            }
+          ]
+        },
+        "valveRetract": {
+          "allOf": [
+            {
+              "$ref": "tchmi:general#/definitions/BOOL"
+            },
+            {
+              "propertyOrder": 4
+            }
+          ]
+        }
+      },
+      "type": "object",
+      "required": [
+        "manualCommand",
+        "isRetracted",
+        "isExtended",
+        "valveRetract",
+        "valveExtend",
+        "enableExtend",
+        "enableRetract"
+      ]
+    },
+    "PLC1.CNM_CupcakeDevices.DriveCmds": {
+      "attributes": {
+        "qualified_only": "",
+        "strict": "",
+        "to_string": ""
+      },
+      "type": "integer",
+      "enum": [
+        0,
+        1,
+        2
+      ],
+      "options": [
+        {
+          "value": 0,
+          "label": "NO_CMD"
+        },
+        {
+          "value": 1,
+          "label": "MOVE_ABS"
+        },
+        {
+          "value": 2,
+          "label": "MOVE_REL"
+        }
+      ]
+    },
+    "PLC1.CNM_CupcakeDevices.DriveHmiStruct": {
+      "additionalProperties": {},
+      "properties": {
+        "currentPosition": {
+          "allOf": [
+            {
+              "$ref": "tchmi:general#/definitions/LREAL"
+            },
+            {
+              "propertyOrder": 10
+            }
+          ]
+        },
+        "jogEnabled": {
+          "allOf": [
+            {
+              "$ref": "tchmi:general#/definitions/BOOL"
+            },
+            {
+              "propertyOrder": 1
+            }
+          ]
+        },
+        "jogNegative": {
+          "allOf": [
+            {
+              "$ref": "tchmi:general#/definitions/BOOL"
+            },
+            {
+              "propertyOrder": 5
+            }
+          ]
+        },
+        "jogPositive": {
+          "allOf": [
+            {
+              "$ref": "tchmi:general#/definitions/BOOL"
+            },
+            {
+              "propertyOrder": 4
+            }
+          ]
+        },
+        "manualCommand": {
+          "allOf": [
+            {
+              "$ref": "tchmi:project#/definitions/PLC1.CNM_CupcakeDevices.DriveCmds"
+            },
+            {
+              "propertyOrder": 8
+            }
+          ]
+        },
+        "moveAbsoluteEnabled": {
+          "allOf": [
+            {
+              "$ref": "tchmi:general#/definitions/BOOL"
+            },
+            {
+              "propertyOrder": 2
+            }
+          ]
+        },
+        "moveAbsolutePosition": {
+          "allOf": [
+            {
+              "$ref": "tchmi:project#/definitions/PLC1.CNM_RecipeHandling.Length"
+            },
+            {
+              "propertyOrder": 6
+            }
+          ]
+        },
+        "moveRelativeEnabled": {
+          "allOf": [
+            {
+              "$ref": "tchmi:general#/definitions/BOOL"
+            },
+            {
+              "propertyOrder": 3
+            }
+          ]
+        },
+        "moveRelativePosition": {
+          "allOf": [
+            {
+              "$ref": "tchmi:project#/definitions/PLC1.CNM_RecipeHandling.Length"
+            },
+            {
+              "propertyOrder": 7
+            }
+          ]
+        },
+        "stopMovement": {
+          "allOf": [
+            {
+              "$ref": "tchmi:general#/definitions/BOOL"
+            },
+            {
+              "propertyOrder": 9
+            }
+          ]
+        }
+      },
+      "type": "object",
+      "required": [
+        "jogEnabled",
+        "moveAbsoluteEnabled",
+        "moveRelativeEnabled",
+        "jogPositive",
+        "jogNegative",
+        "moveAbsolutePosition",
+        "moveRelativePosition",
+        "manualCommand",
+        "stopMovement",
+        "currentPosition"
+      ]
+    },
+    "PLC1.CNM_RecipeHandling.Length": {
+      "additionalProperties": {},
+      "attributes": {
+        "$extends": [
+          "tchmi:project#/definitions/PLC1.CNM_RecipeHandling.MetricParameter"
+        ],
+        "TcExtends": "CNM_RecipeHandling.MetricParameter"
+      },
+      "properties": {
+        "prefix": {
+          "allOf": [
+            {
+              "$ref": "tchmi:project#/definitions/PLC1.CNM_RecipeHandling.MetricPrefixes"
+            },
+            {
+              "propertyOrder": 2
+            }
+          ]
+        },
+        "unit": {
+          "allOf": [
+            {
+              "$ref": "tchmi:project#/definitions/PLC1.CNM_RecipeHandling.LengthUnit"
+            },
+            {
+              "comment": "the length unit",
+              "propertyOrder": 3
+            }
+          ]
+        },
+        "value": {
+          "allOf": [
+            {
+              "$ref": "tchmi:general#/definitions/LREAL"
+            },
+            {
+              "propertyOrder": 1
+            }
+          ]
+        }
+      },
+      "type": "object",
+      "required": [
+        "value",
+        "prefix",
+        "unit"
+      ]
+    },
+    "PLC1.CNM_RecipeHandling.LengthUnit": {
+      "attributes": {
+        "qualified_only": "",
+        "to_string": ""
+      },
+      "type": "integer",
+      "enum": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "options": [
+        {
+          "value": 0,
+          "label": "METER"
+        },
+        {
+          "value": 1,
+          "label": "US_MIL"
+        },
+        {
+          "value": 2,
+          "label": "US_INCH"
+        },
+        {
+          "value": 3,
+          "label": "US_FOOT"
+        },
+        {
+          "value": 4,
+          "label": "US_YARD"
+        },
+        {
+          "value": 5,
+          "label": "US_MILE"
+        }
+      ]
+    },
+    "PLC1.CNM_RecipeHandling.MetricPrefixes": {
+      "attributes": {
+        "qualified_only": "",
+        "to_string": ""
+      },
+      "type": "integer",
+      "enum": [
+        -30,
+        -27,
+        -24,
+        -21,
+        -18,
+        -15,
+        -12,
+        -9,
+        -6,
+        -3,
+        -2,
+        -1,
+        0,
+        1,
+        2,
+        3,
+        6,
+        9,
+        12,
+        15,
+        18,
+        21,
+        24,
+        27,
+        30
+      ],
+      "options": [
+        {
+          "value": -30,
+          "label": "QUEKTO"
+        },
+        {
+          "value": -27,
+          "label": "RONTO"
+        },
+        {
+          "value": -24,
+          "label": "YOKTO"
+        },
+        {
+          "value": -21,
+          "label": "ZEPTO"
+        },
+        {
+          "value": -18,
+          "label": "ATTO"
+        },
+        {
+          "value": -15,
+          "label": "FEMTO"
+        },
+        {
+          "value": -12,
+          "label": "PIKO"
+        },
+        {
+          "value": -9,
+          "label": "NANO"
+        },
+        {
+          "value": -6,
+          "label": "MIKRO"
+        },
+        {
+          "value": -3,
+          "label": "MILLI"
+        },
+        {
+          "value": -2,
+          "label": "ZENTI"
+        },
+        {
+          "value": -1,
+          "label": "DEZI"
+        },
+        {
+          "value": 0,
+          "label": "NONE"
+        },
+        {
+          "value": 1,
+          "label": "DEKA"
+        },
+        {
+          "value": 2,
+          "label": "HEKTO"
+        },
+        {
+          "value": 3,
+          "label": "KILO"
+        },
+        {
+          "value": 6,
+          "label": "MEGA"
+        },
+        {
+          "value": 9,
+          "label": "GIGA"
+        },
+        {
+          "value": 12,
+          "label": "TERA"
+        },
+        {
+          "value": 15,
+          "label": "PETA"
+        },
+        {
+          "value": 18,
+          "label": "EXA"
+        },
+        {
+          "value": 21,
+          "label": "ZETTA"
+        },
+        {
+          "value": 24,
+          "label": "YOTTA"
+        },
+        {
+          "value": 27,
+          "label": "RONNA"
+        },
+        {
+          "value": 30,
+          "label": "QUETTA"
+        }
+      ]
+    },
+    "Drive": {
+      "frameworkControlNamespace": "TcHmi.Controls.Beckhoff",
+      "frameworkControlType": "TcHmi.Controls.System.TcHmiUserControl",
+      "frameworkInstanceOf": "TcHmi.Controls.System.TcHmiControl",
+      "frameworkUserControlConfig": "UserControls\\Drive.usercontrol.json",
+      "id": "tchmi:project#/definitions/Drive",
+      "type": "object"
+    },
+    "Sensor": {
+      "frameworkControlNamespace": "TcHmi.Controls.Beckhoff",
+      "frameworkControlType": "TcHmi.Controls.System.TcHmiUserControl",
+      "frameworkInstanceOf": "TcHmi.Controls.System.TcHmiControl",
+      "frameworkUserControlConfig": "UserControls\\Sensor.usercontrol.json",
+      "id": "tchmi:project#/definitions/Sensor",
+      "type": "object"
+    },
+    "PLC1.CNM_CupcakeDevices.DigitalSensorHmiStruct": {
+      "additionalProperties": {},
+      "properties": {
+        "debouncedInput": {
+          "allOf": [
+            {
+              "$ref": "tchmi:general#/definitions/BOOL"
+            },
+            {
+              "propertyOrder": 2
+            }
+          ]
+        },
+        "rawInput": {
+          "allOf": [
+            {
+              "$ref": "tchmi:general#/definitions/BOOL"
+            },
+            {
+              "propertyOrder": 1
+            }
+          ]
+        }
+      },
+      "type": "object",
+      "required": [
+        "rawInput",
+        "debouncedInput"
+      ]
+    }
+  }
+}

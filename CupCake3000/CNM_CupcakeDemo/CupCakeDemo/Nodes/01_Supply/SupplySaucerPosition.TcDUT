@@ -1,0 +1,35 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1">
+  <DUT Name="SupplySaucerPosition" Id="{ca3f0a24-e0fc-4e00-81ad-e45bbb00266a}">
+    <Declaration><![CDATA[(* 
+
+## Short Summary
+
+The enumeration lists the possible teached position of the supply saucer.
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2024 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+
+*)
+
+{attribute 'qualified_only'}
+{attribute 'strict'}
+{attribute 'to_string'}
+TYPE SupplySaucerPosition :
+(
+	HOME := 0,
+	LOADING 
+);
+END_TYPE
+]]></Declaration>
+  </DUT>
+</TcPlcObject>

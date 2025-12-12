@@ -1,0 +1,102 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1">
+  <Itf Name="ILiftTransferUnitCommands" Id="{d015e8df-2b7b-4af3-81d2-35d143569d89}">
+    <Declaration><![CDATA[(*
+## Short Summary
+
+This interface provides executable commands to set the lift to a given position (down - middle - up).  
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2024 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+
+*)
+
+INTERFACE ILiftTransferUnitCommands
+]]></Declaration>
+    <Property Name="liftDown" Id="{e1a26713-d1f7-4fe9-a642-45653d71cec3}">
+      <Declaration><![CDATA[(* 
+## short summary
+
+This command can be used to lower the transfer unit (pass through position)..
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2025 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+
+*)
+
+PROPERTY liftDown : CNM_CommandInterfaces.ICommand]]></Declaration>
+      <Get Name="Get" Id="{0571f1a5-1803-4d02-9492-da73f5e90a63}">
+        <Declaration><![CDATA[]]></Declaration>
+      </Get>
+    </Property>
+    <Property Name="liftMiddle" Id="{38c2a52c-c266-4926-900f-330b606eace3}">
+      <Declaration><![CDATA[(* 
+## short summary
+
+This command can be used to center the transfer unit in stop position.
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2025 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+
+*)
+
+PROPERTY liftMiddle : CNM_CommandInterfaces.ICommand
+]]></Declaration>
+      <Get Name="Get" Id="{480a331a-d632-479a-94b3-8d14d898f518}">
+        <Declaration><![CDATA[]]></Declaration>
+      </Get>
+    </Property>
+    <Property Name="liftUp" Id="{2aeec5fc-f4cc-429e-acff-a6b65fc52aa4}">
+      <Declaration><![CDATA[(* 
+## short summary
+
+This command can be used to lift the cross conveyor.
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2025 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+
+*)
+
+PROPERTY liftUp : CNM_CommandInterfaces.ICommand]]></Declaration>
+      <Get Name="Get" Id="{5f9d9c59-95a2-44e2-9113-39add344549f}">
+        <Declaration><![CDATA[]]></Declaration>
+      </Get>
+    </Property>
+  </Itf>
+</TcPlcObject>

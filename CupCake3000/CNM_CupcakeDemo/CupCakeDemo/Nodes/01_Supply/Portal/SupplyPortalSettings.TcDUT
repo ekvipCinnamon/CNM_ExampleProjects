@@ -1,0 +1,38 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1">
+  <DUT Name="SupplyPortalSettings" Id="{4b63dbdb-e527-4604-91e5-72a1fb7c51ff}">
+    <Declaration><![CDATA[(* 
+
+## Short Summary
+
+The settings for the supply portal. Values can be edited via HMI.
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2024 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+
+*)
+
+TYPE SupplyPortalSettings :
+STRUCT
+	portalPositions :ARRAY[SupplyPortalPositions.HOME..SupplyPortalPositions.DROP] OF XYZRPosition := [
+		(X := (value := 0.0), Y := (value := 0.0), Z := (value := 0.0), Rot := (value := 0.0) ),				//HOME
+		(X := (value := -550.0), Y := (value := 0.0), Z := (value := 0.0), Rot := (value := 0.0) ),             //WAIT_DROP
+		(X := (value := 690.0), Y := (value := -435.0), Z := (value := 0.0), Rot := (value := 37.0) ),          //WAIT_PICK
+		(X := (value := -550.0), Y := (value := 465.0), Z := (value := 0.0), Rot := (value := 0.0) ),           //PREPOS_DROP
+		(X := (value := 690.0), Y := (value := -435.0), Z := (value := -260.0), Rot := (value := 37.0) ),       //PICK
+		(X := (value := -550.0), Y := (value := 465.0), Z := (value := -265.0), Rot := (value := 0.0) )         //DROP
+	];
+END_STRUCT
+END_TYPE
+]]></Declaration>
+  </DUT>
+</TcPlcObject>

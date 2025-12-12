@@ -1,0 +1,5 @@
+{
+    "connectionString": "Data Source=c:\\Users\\_username_\\DebugDb.db",
+    "databaseProviderName": "Sqlite",
+    "hmiInstancePath": "MAIN.hmi"
+}

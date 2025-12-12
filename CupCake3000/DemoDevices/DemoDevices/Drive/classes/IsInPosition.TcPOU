@@ -1,0 +1,16 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1">
+  <POU Name="IsInPosition" Id="{c2bb6f2f-02b3-4aba-a57c-a235c907335f}" SpecialFunc="None">
+    <Declaration><![CDATA[FUNCTION IsInPosition : BOOL
+VAR_INPUT
+	target :LREAL;
+	current :LREAL;
+	tolerance :LREAL;
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[IsInPosition := ((current > (target - tolerance)) AND (current < (target + tolerance)));  
+]]></ST>
+    </Implementation>
+  </POU>
+</TcPlcObject>

@@ -1,0 +1,493 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1">
+  <POU Name="BranchingUnit" Id="{1a53978c-674c-4f84-a283-ab7bab365b48}" SpecialFunc="None">
+    <Declaration><![CDATA[(* 
+
+## Short Summary
+
+The branching units ensure that cupcakes are distributed from the main conveyor to one of the feeding stations. 
+They each consist of a side conveyor, a sensor on the conveyor, and a lift transfer unit for branching.
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2024 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+
+*)
+
+FUNCTION_BLOCK BranchingUnit EXTENDS CNM_OpModeHandling.AbstractCyclicNode
+VAR
+	conveyor :CNM_CupcakeDevices.SimpleMotor(THIS^);
+	conveyorSensor :CNM_CupcakeDevices.DigitalSensor(THIS^);
+	crossTransfer :CNM_CupcakeDevices.LiftTransferUnit(THIS^);
+	tabletRecycling :BOOL := TRUE;
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[]]></ST>
+    </Implementation>
+    <Method Name="branchToThis" Id="{7dc3a9a0-7ac1-4387-8362-2464f82bbecd}">
+      <Declaration><![CDATA[(* 
+
+## Short Summary
+
+This method stops a cupcake and transfers it to the side conveyor of this branching unit.
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2024 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+
+*)
+
+METHOD branchToThis :CNM_ReturnTypes.SingleExecutionState
+VAR_INPUT
+	execute :BOOL;
+END_VAR
+VAR_INST
+	cycleManager :CNM_CycleManager.SimpleCycleManager;
+	wait :CNM_CupcakeDevices.WaitCommand;
+END_VAR
+VAR CONSTANT
+	STOPPER_TO_MIDDLE :DINT := CNM_ReturnTypes.DefaultSteps.STEP.INIT + 1;
+	WAIT_FOR_CUPCAKE :DINT := STOPPER_TO_MIDDLE + 1;
+	LIFT_CUPCAKE :DINT := WAIT_FOR_CUPCAKE + 1;
+	TRANSFER_CUPCAKE :DINT := LIFT_CUPCAKE + 1;
+	WAIT_CUPCAKE_GONE :DINT := TRANSFER_CUPCAKE + 1;
+	REMOVE_TABLET :DINT := WAIT_CUPCAKE_GONE + 1;
+	WAIT_TABLET_ON_LIFT :DINT := REMOVE_TABLET + 1;
+	LOWER_LIFT :DINT := WAIT_TABLET_ON_LIFT + 1;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[cycleManager(execute := execute);
+CASE cycleManager.step.current OF
+CNM_ReturnTypes.DefaultSteps.STEP.INIT:
+	cycleManager.proceed();
+STOPPER_TO_MIDDLE:
+	cycleManager.executeCommand(THIS^.crossTransfer.commands.liftMiddle);
+WAIT_FOR_CUPCAKE:
+	cycleManager.executeCommand(THIS^.crossTransfer.stopperSensor.commands.waitTrue(T#15S));
+LIFT_CUPCAKE:
+	cycleManager.executeCommand(THIS^.crossTransfer.commands.liftUp);
+	cycleManager.leave(THIS^.conveyor.attempts.start);
+TRANSFER_CUPCAKE:
+	THIS^.crossTransfer.conveyorDirection := CNM_CupcakeDevices.LtuConveyorDirection.FORWARD;
+	THIS^.conveyor.direction := CNM_CupcakeDevices.SimpleMotorDirection.FORWARD;
+	cycleManager.enter(THIS^.crossTransfer.attempts.startConveyor);
+	cycleManager.executeCommand(THIS^.crossTransfer.stopperSensor.commands.waitFalse(T#5S));
+WAIT_CUPCAKE_GONE:
+	cycleManager.step.next := SEL(THIS^.tabletRecycling, CNM_ReturnTypes.DefaultSteps.STEP.SUCCESS, REMOVE_TABLET);
+	wait.waitTime := T#2S;
+	cycleManager.enter(THIS^.crossTransfer.attempts.stopConveyor);
+	cycleManager.executeCommand(THIS^.conveyorSensor.commands.waitFalse(T#5S));
+	cycleManager.executeCommand(wait);
+	cycleManager.leave(THIS^.conveyor.attempts.stop);
+REMOVE_TABLET:
+	THIS^.crossTransfer.conveyorDirection := CNM_CupcakeDevices.LtuConveyorDirection.BACKWARD;
+	THIS^.conveyor.direction := CNM_CupcakeDevices.SimpleMotorDirection.BACKWARD;
+	cycleManager.enter(THIS^.conveyor.attempts.start);
+	cycleManager.enter(THIS^.crossTransfer.attempts.startConveyor);
+	cycleManager.executeCommand(THIS^.crossTransfer.stopperSensor.commands.waitTrue(T#10S));
+WAIT_TABLET_ON_LIFT:
+	wait.waitTime := T#500MS;
+	cycleManager.executeCommand(wait);
+LOWER_LIFT:	
+	cycleManager.enter(THIS^.crossTransfer.attempts.stopConveyor);
+	cycleManager.enter(THIS^.conveyor.attempts.stop);
+	cycleManager.step.next := CNM_ReturnTypes.DefaultSteps.STEP.SUCCESS; 
+	cycleManager.executeCommand(THIS^.crossTransfer.commands.liftDown);
+END_CASE
+
+branchToThis := cycleManager.state;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Property Name="className" Id="{cedf5be5-f7b4-451f-9227-f3e00114768d}">
+      <Declaration><![CDATA[(*
+
+## Short Summary
+
+This abstract property returns the class name of the concrete object, 
+which is useful for logging/debugging purpose.
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2022 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+
+*)
+PROPERTY className :CNM_AbstractObject.ClassName
+]]></Declaration>
+      <Get Name="Get" Id="{d27c9aaa-8ab8-4519-a421-6ba31b38ef56}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[className := 'BranchingUnit';
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Method Name="disable" Id="{dfeefd0a-d976-42ca-b67c-f7d6c539221f}">
+      <Declaration><![CDATA[(* 
+## Short Summary
+
+This method disables a node (E.g. axes should be disabled). It can take mutliple cycles. It has to be implemented for every node/device.
+The execute input needs a rising edge to execute the method.
+If there is nothing to disable, just return a 'SUCCESS' state.
+
+This method is called automatically by the operation mode handler.
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2024 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+
+*)
+METHOD disable : CNM_ReturnTypes.SingleExecutionState
+VAR_INPUT
+	execute	: BOOL;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[disable := CNM_ReturnTypes.SingleExecutionState.SUCCESS;]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="enable" Id="{60650bc1-8fcb-4525-8df3-f14c1d0a1db5}">
+      <Declaration><![CDATA[(* 
+## Short Summary
+
+This method enables a node. It can take mutliple cycles. It has to be implemented for every node/device.
+The intention is to enable devices here, e.g. axes, laser, dispenser etc.
+The execute input needs a rising edge to execute the method.
+If there is nothing to enable, just return a 'SUCCESS' state.
+
+This method is called automatically by the operation mode handler.
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2024 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+
+*)
+METHOD enable : CNM_ReturnTypes.SingleExecutionState
+VAR_INPUT
+	execute	: BOOL;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[enable := CNM_ReturnTypes.SingleExecutionState.SUCCESS;]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="FB_init" Id="{16b7b480-c50a-4a9a-b23c-09ec56929753}">
+      <Declaration><![CDATA[(*
+
+## Short Summary
+
+The constructor ``FB_init`` is needed to create an unique hash code.
+The hash code is a pseudo random number create with a xorshift_ algorithm.
+It can be overwritten on derivations, because it will be called implicit, ``SUPER^.FB_init()`` is not required.
+For more information check: `Behavoir with derived function blocks`_
+
+.. _Behavoir with derived function blocks: https://infosys.beckhoff.com/content/1033/tc3_plc_intro/5482088715.html?id=6983869892358031022
+.. _xorshift: https://en.wikipedia.org/wiki/Xorshift
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2022 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+
+parameters
+=================
+
+*)
+METHOD FB_init : BOOL
+VAR_INPUT
+	(* if TRUE, the retain variables are initialized (warm start / cold start)*)
+	bInitRetains	: BOOL;
+	(* if TRUE, the instance afterwards gets moved into the copy code (online change) *)
+	bInCopyCode	: BOOL;
+	parentNode :CNM_OpModeHandling.INodeInitialization;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[THIS^.conveyor.hmiInfo.nodeName := 'Conveyor';
+THIS^.conveyorSensor.hmiInfo.nodeName := 'Conveyor Sensor';
+THIS^.crossTransfer.hmiInfo.nodeName := 'Lift Transfer Unit';
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="initialize" Id="{92858f36-b08b-4f2f-8773-07da1186ec77}">
+      <Declaration><![CDATA[(* 
+## Short Summary
+
+This method contains instructions and sequences for the init mode. 
+This mode is intended for initializing a machine, e.g. loading product type data from recipes, establish a connection to global production systems (MES).
+If the node should do nothing, return a 'SUCCESS'.
+It should run until all initializations are done or the mode is stopped immedtiately or a stop request is raised (THIS^.modeControl.stopRequest). 
+This method is called automatically by the operation mode handler.
+
+.. attention: If this method returns the state 'ERROR', the operation mode handler automatically disables the whole machine! 
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2024 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+
+*)
+METHOD initialize : CNM_ReturnTypes.SingleExecutionState
+VAR_INPUT
+	execute	: BOOL;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[initialize := CNM_ReturnTypes.SingleExecutionState.SUCCESS;]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="letPass" Id="{3c5a8d75-3b79-4fd6-a260-bfa1160d4fe7}">
+      <Declaration><![CDATA[(* 
+
+## Short Summary
+
+Lowers the LTU and lets the cupcake pass through via the main conveyor.
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2024 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+
+*)
+
+
+METHOD letPass :CNM_ReturnTypes.SingleExecutionState
+VAR_INPUT
+	execute :BOOL;
+END_VAR
+VAR_INST
+	cycleManager :CNM_CycleManager.SimpleCycleManager;
+END_VAR
+VAR CONSTANT
+	LOWER_STOPPER :DINT := CNM_ReturnTypes.DefaultSteps.STEP.INIT + 1;
+	TURN_OFF_CONVEYOR :DINT := LOWER_STOPPER + 1;
+END_VAR]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[cycleManager(execute := execute);
+CASE cycleManager.step.current OF
+CNM_ReturnTypes.DefaultSteps.STEP.INIT:
+	cycleManager.proceed();
+LOWER_STOPPER:
+	cycleManager.executeCommand(THIS^.crossTransfer.commands.liftDown);
+TURN_OFF_CONVEYOR:
+	cycleManager.enter(THIS^.crossTransfer.attempts.stopConveyor);
+	cycleManager.proceedWith(CNM_ReturnTypes.defaultSteps.STEP.SUCCESS);	
+END_CASE
+
+letPass := cycleManager.state;]]></ST>
+      </Implementation>
+    </Method>
+    <Property Name="recycleTablet" Id="{e812a850-8d93-439b-9589-3369feb6382a}">
+      <Declaration><![CDATA[(* 
+
+## Short Summary
+
+If this is set to true, the tablet will return back to the main conveyor after branching. 
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2024 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+
+*)
+
+PROPERTY recycleTablet : BOOL
+]]></Declaration>
+      <Set Name="Set" Id="{14c4bd74-fca3-4d77-b27c-7013a4d60392}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[THIS^.tabletRecycling := recycleTablet;
+]]></ST>
+        </Implementation>
+      </Set>
+    </Property>
+    <Method Name="run" Id="{4d22a8c4-6ffc-43d9-8cbc-66c747b7c678}">
+      <Declaration><![CDATA[(* 
+## Short Summary
+
+This method will be called in every cycle for a node. It can be used to implement hardware drivers/measurements/monitoring.
+
+..attention: the returned SingleExecutionState will be evaluated cyclically wihtin the node tree. 
+In case a node returns an ERROR state, the whole machine will be disabled. 
+Return ERROR only for fatal or critical errors and handle other errors within the node.
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2025 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+	
+*)
+METHOD run : CNM_ReturnTypes.SingleExecutionState
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[THIS^.isInHome := TRUE;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="stopImmediate" Id="{1169f5bc-4217-47ed-a274-978b0367c7cf}">
+      <Declaration><![CDATA[(* 
+## Short Summary
+
+This method executes stops all movements of a node. It has to be overwritten for every node. 
+If the node should do nothing, return a 'SUCCESS'.
+It should stop axes/cylinders/process (e.g. laser welding, dispensing) endless until the manual mode is stopped via stop request or immediate stop.
+This method is called automatically by the operation mode handler before disabling the machine or if the operator selects an immediate stop.
+
+.. attention: If this method returns the state 'ERROR', the operation mode handler automatically disables the whole machine! 
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2024 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+
+*)
+METHOD stopImmediate : CNM_OpModeHandling.CNM_ReturnTypes.SingleExecutionState
+VAR_INPUT
+	execute	: BOOL;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[THIS^.conveyor.stop();
+THIS^.crossTransfer.attempts.stopConveyor.invoke();
+stopImmediate := CNM_ReturnTypes.SingleExecutionState.SUCCESS;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="toHome" Id="{ac14ac15-c677-4115-ba44-efd4d48eb91c}">
+      <Declaration><![CDATA[(* 
+
+## Short Summary
+
+Stops the side and LTU conveyors and sets the lift to the middle position. 
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2024 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+
+*)
+
+METHOD toHome :CNM_ReturnTypes.SingleExecutionState
+VAR_INPUT
+	execute :BOOL;
+END_VAR
+VAR_INST
+	cycleManager :CNM_CycleManager.SimpleCycleManager;
+END_VAR
+VAR CONSTANT
+	TO_HOME :DINT := CNM_ReturnTypes.DefaultSteps.STEP.INIT + 1;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[cycleManager(execute := execute);
+CASE cycleManager.step.current OF
+CNM_ReturnTypes.DefaultSteps.STEP.INIT:
+	cycleManager.proceed();
+TO_HOME:
+	cycleManager.enter(THIS^.conveyor.attempts.stop);
+	cycleManager.enter(THIS^.crossTransfer.attempts.stopConveyor);
+	cycleManager.step.next := CNM_ReturnTypes.DefaultSteps.STEP.SUCCESS;
+	cycleManager.executeCommand(THIS^.crossTransfer.commands.liftMiddle);
+END_CASE
+
+toHome := cycleManager.state;
+]]></ST>
+      </Implementation>
+    </Method>
+  </POU>
+</TcPlcObject>

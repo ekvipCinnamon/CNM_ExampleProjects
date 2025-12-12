@@ -1,0 +1,14 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1">
+  <DUT Name="XYZRPosition" Id="{795d2fb3-10c2-41df-b0f9-7374a301f6a0}">
+    <Declaration><![CDATA[TYPE XYZRPosition :
+STRUCT
+	X 		:CNM_RecipeHandling.Length;
+	Y 		:CNM_RecipeHandling.Length;
+	Z 		:CNM_RecipeHandling.Length;
+	Rot 	:CNM_RecipeHandling.Length;
+END_STRUCT
+END_TYPE
+]]></Declaration>
+  </DUT>
+</TcPlcObject>

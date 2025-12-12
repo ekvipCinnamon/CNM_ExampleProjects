@@ -1,0 +1,27 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1">
+  <DUT Name="LtuSettings" Id="{904d94dc-6788-49d8-b839-df6c52267875}">
+    <Declaration><![CDATA[(*
+## Short Summary
+
+A structure that provides configuration parameters for the LiftTransferUnit class.
+
+.. <legal notes>
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2025 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+.. </legal notes>
+*)
+
+TYPE LtuSettings :
+STRUCT
+	resetOutputsOnDisable :BOOL := TRUE;
+	inPositionWindowLift :REAL := 0.1;
+END_STRUCT
+END_TYPE
+]]></Declaration>
+  </DUT>
+</TcPlcObject>

@@ -1,0 +1,39 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1">
+  <DUT Name="SupplyPortalPositions" Id="{b71ca1f2-7049-4928-bfc3-69b9226d8f7b}">
+    <Declaration><![CDATA[(* 
+
+## Short Summary
+
+The enumeration lists the possible teached position of the portal.
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2024 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+
+*)
+
+{attribute 'qualified_only'}
+{attribute 'strict'}
+{attribute 'to_string'}
+TYPE SupplyPortalPositions :
+(
+	HOME := 0,	
+	WAIT_DROP,	// the waiting position for dropping the cupcakes to the baking saucer when the gantry has a cupcake but the drop is currently not requested by the baking unit
+	WAIT_PICK,  // the pre position for picking a cupcake - also the waiting position  
+	PREPOS_DROP, // the pre position for droping a cupcake to the baking unit  
+	PICK,	
+	DROP
+);
+END_TYPE
+]]></Declaration>
+  </DUT>
+</TcPlcObject>

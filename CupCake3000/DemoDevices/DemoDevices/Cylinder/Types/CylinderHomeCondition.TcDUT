@@ -1,0 +1,36 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1">
+  <DUT Name="CylinderHomeCondition" Id="{d0ab296e-3465-49ab-be4f-eca65f948c29}">
+    <Declaration><![CDATA[(*
+## Short Summary
+
+This enum defines the possible options to define the base position (home position) of a cylinder instance. 
+
+.. <legal notes>
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2025 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+.. </legal notes>
+*)
+
+{attribute 'qualified_only'}
+{attribute 'strict'}
+{attribute 'to_string'}
+TYPE CylinderHomeCondition :
+(
+	ALWAYS_FALSE := 0,
+	(* piston fully in *)
+	RETRACTED,
+	(* piston fully out *)
+	EXTENDED,
+	(* piston fully in or fully out *)
+	RETRACTED_OR_EXTENDED,
+	ALWAYS_TRUE
+);
+END_TYPE
+]]></Declaration>
+  </DUT>
+</TcPlcObject>

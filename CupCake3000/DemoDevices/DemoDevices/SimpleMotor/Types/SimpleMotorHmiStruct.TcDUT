@@ -1,0 +1,30 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1">
+  <DUT Name="SimpleMotorHmiStruct" Id="{bc2cda5d-d666-41be-8227-1759994a16aa}">
+    <Declaration><![CDATA[(*
+## Short Summary
+
+The structure contains the interface definition betwwen PLC and HMI for motors. 
+
+.. <legal notes>
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2025 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+.. </legal notes>
+*)
+
+TYPE SimpleMotorHmiStruct :
+STRUCT
+	startEnabled :BOOL;
+	stopEnabled :BOOL;
+	manualAttempt :SimpleMotorAttempts;
+	direction :SimpleMotorDirection;
+	isRunning :BOOL;
+END_STRUCT
+END_TYPE
+]]></Declaration>
+  </DUT>
+</TcPlcObject>

@@ -1,0 +1,491 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1">
+  <POU Name="QueueUnit" Id="{fcc981ec-a6ba-4638-bed9-f762a21b0ce4}" SpecialFunc="None">
+    <Declaration><![CDATA[(* 
+
+## Short Summary
+
+The queue is for buffering cupcakes and transfering them to the distribution unit.
+
+
+### description
+
+Once the cupcakes have been decorated, they are pushed from the round table onto the conveyor belt of the buffer section. 
+A property signals to the glazing unit that the buffer section is full. Various light barriers are used to check 
+the buffer's capacity utilization. The cupcakes are separated and forwarded to the distribution unit as soon as the camera space is free. 
+The property ‘nextPosFree’ can be written to from outside.
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2024 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+
+*)
+
+FUNCTION_BLOCK QueueUnit EXTENDS CNM_OpModeHandling.AbstractModeNode
+VAR
+	conveyor :CNM_CupcakeDevices.SimpleMotor(THIS^);
+	stopper :CNM_CupcakeDevices.Cylinder(THIS^);
+	entrySensor :CNM_CupcakeDevices.DigitalSensor(THIS^);
+	stopperSensor :CNM_CupcakeDevices.DigitalSensor(THIS^);
+	positionAfterStopperFree :BOOL;
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[]]></ST>
+    </Implementation>
+    <Property Name="className" Id="{ca3084f7-af7b-4280-8f38-d157324d38df}">
+      <Declaration><![CDATA[(*
+
+## Short Summary
+
+This abstract property returns the class name of the concrete object, 
+which is useful for logging/debugging purpose.
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2022 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+
+*)
+PROPERTY className :CNM_AbstractObject.ClassName
+]]></Declaration>
+      <Get Name="Get" Id="{783c8ad3-f1a8-4ae1-864e-5dc76e1d1813}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[className := 'QueueUnit';]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Method Name="disable" Id="{2c703ce9-80cd-444b-9e1c-2ce50856ffc8}">
+      <Declaration><![CDATA[(* 
+## Short Summary
+
+This method disables a node (E.g. axes should be disabled). It can take mutliple cycles. It has to be implemented for every node/device.
+The execute input needs a rising edge to execute the method.
+If there is nothing to disable, just return a 'SUCCESS' state.
+
+This method is called automatically by the operation mode handler.
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2024 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+
+*)
+METHOD disable : CNM_ReturnTypes.SingleExecutionState
+VAR_INPUT
+	execute	: BOOL;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[disable := CNM_ReturnTypes.SingleExecutionState.SUCCESS;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="enable" Id="{f416f22a-74b1-4c87-8b51-44245b72c8c8}">
+      <Declaration><![CDATA[(* 
+## Short Summary
+
+This method enables a node. It can take mutliple cycles. It has to be implemented for every node/device.
+The intention is to enable devices here, e.g. axes, laser, dispenser etc.
+The execute input needs a rising edge to execute the method.
+If there is nothing to enable, just return a 'SUCCESS' state.
+
+This method is called automatically by the operation mode handler.
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2024 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+
+*)
+METHOD enable : CNM_ReturnTypes.SingleExecutionState
+VAR_INPUT
+	execute	: BOOL;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[enable := CNM_ReturnTypes.SingleExecutionState.SUCCESS;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="FB_init" Id="{7987724e-d386-4b69-9e56-a8ccc408773e}">
+      <Declaration><![CDATA[(*
+
+## Short Summary
+
+The constructor ``FB_init`` is needed to create an unique hash code.
+The hash code is a pseudo random number create with a xorshift_ algorithm.
+It can be overwritten on derivations, because it will be called implicit, ``SUPER^.FB_init()`` is not required.
+For more information check: `Behavoir with derived function blocks`_
+
+.. _Behavoir with derived function blocks: https://infosys.beckhoff.com/content/1033/tc3_plc_intro/5482088715.html?id=6983869892358031022
+.. _xorshift: https://en.wikipedia.org/wiki/Xorshift
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2022 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+
+parameters
+=================
+
+*)
+METHOD FB_init : BOOL
+VAR_INPUT
+	(* if TRUE, the retain variables are initialized (warm start / cold start)*)
+	bInitRetains	: BOOL;
+	(* if TRUE, the instance afterwards gets moved into the copy code (online change) *)
+	bInCopyCode	: BOOL;
+	parentNode :CNM_OpModeHandling.INodeInitialization;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[THIS^.conveyor.hmiInfo.nodeName := 'Conveyor';
+THIS^.stopper.hmiInfo.nodeName := 'Stopper';
+THIS^.entrySensor.hmiInfo.nodeName := 'Entry Sensor';
+THIS^.stopperSensor.hmiInfo.nodeName := 'Stopper Sensor';
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="initialize" Id="{700229cc-f27e-4767-87f1-7872451cbf0e}">
+      <Declaration><![CDATA[(* 
+## Short Summary
+
+This method contains instructions and sequences for the init mode. 
+This mode is intended for initializing a machine, e.g. loading product type data from recipes, establish a connection to global production systems (MES).
+If the node should do nothing, return a 'SUCCESS'.
+It should run until all initializations are done or the mode is stopped immedtiately or a stop request is raised (THIS^.modeControl.stopRequest). 
+This method is called automatically by the operation mode handler.
+
+.. attention: If this method returns the state 'ERROR', the operation mode handler automatically disables the whole machine! 
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2024 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+
+*)
+METHOD initialize : CNM_ReturnTypes.SingleExecutionState
+VAR_INPUT
+	execute	: BOOL;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[initialize := CNM_ReturnTypes.SingleExecutionState.SUCCESS;]]></ST>
+      </Implementation>
+    </Method>
+    <Property Name="nextPosFree" Id="{fc876fe4-1457-441b-b397-b7de3748a6d6}">
+      <Declaration><![CDATA[(* 
+
+## Short Summary
+
+This property only has a setter and can be used to block the first cupcake in the queue from leaving the unit, e.g. when the camera position of the distribution is occupied.
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2024 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+
+*)
+
+PROPERTY nextPosFree :BOOL
+]]></Declaration>
+      <Set Name="Set" Id="{0a2e6156-42d7-4492-9b59-182b7f562a71}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[THIS^.positionAfterStopperFree := nextPosFree;]]></ST>
+        </Implementation>
+      </Set>
+    </Property>
+    <Property Name="queueFull" Id="{dda81dae-5758-4a64-aa3b-459e941fc573}">
+      <Declaration><![CDATA[(* 
+
+## Short Summary
+
+This property only has a getter. It is true when conveyor track is full. It reflects the state of the entry sensor.
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2024 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+
+*)
+
+PROPERTY queueFull : BOOL
+]]></Declaration>
+      <Get Name="Get" Id="{c2c39526-fc15-447d-978a-229b18ccb786}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[queueFull := THIS^.entrySensor.occupied; ]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Method Name="runAutomatic" Id="{3fdf1667-8c7a-40cf-8341-6d5a6de30d91}">
+      <Declaration><![CDATA[(* 
+## Short Summary
+
+This method contains instructions and sequences for the automatic mode. It has to be overwritten for every node. 
+If the node should do nothing, return a 'SUCCESS'.
+It should run in an endless loop until the mode is stopped immedtiately or a stop request is raised (THIS^.modeControl.stopRequest). 
+This method is called automatically by the operation mode handler.
+
+.. attention: If this method returns the state 'ERROR', the operation mode handler automatically disables the whole machine! 
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2024 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+
+*)
+METHOD runAutomatic : CNM_ReturnTypes.SingleExecutionState
+VAR_INPUT
+	execute	: BOOL;
+	pause	: BOOL;
+END_VAR
+VAR_INST
+	wait :CNM_CupcakeDevices.WaitCommand;
+END_VAR
+VAR CONSTANT
+	WAIT_FOR_CUPCAKE :DINT := CNM_ReturnTypes.DefaultSteps.STEP.INIT + 1;
+	WAIT_NEXT_POS_FREE :DINT := WAIT_FOR_CUPCAKE + 1;
+	OPEN_STOPPER :DINT := WAIT_NEXT_POS_FREE + 1;
+	CLOSE_STOPPER :DINT := OPEN_STOPPER + 1;
+	
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[THIS^.cycleManager.configuration.sequence.stopRequest.afterSuccessfulStep();
+CASE THIS^.cycleManager.step.current OF
+CNM_ReturnTypes.DefaultSteps.STEP.INIT:
+	THIS^.isInHome := FALSE;
+	THIS^.conveyor.direction := CNM_CupcakeDevices.SimpleMotorDirection.FORWARD;  
+	THIS^.cycleManager.enter(THIS^.conveyor.attempts.start);	
+	THIS^.cycleManager.proceed();
+WAIT_FOR_CUPCAKE:
+	THIS^.cycleManager.configuration.step.stopRequest.immediate();
+	IF THIS^.stopperSensor.occupied THEN
+		cycleManager.proceed();
+	END_IF
+WAIT_NEXT_POS_FREE:
+	THIS^.cycleManager.configuration.step.stopRequest.immediate();
+	IF THIS^.positionAfterStopperFree THEN
+		cycleManager.proceed();
+	END_IF
+OPEN_STOPPER:
+	THIS^.cycleManager.configuration.step.stepping.disable();
+	THIS^.cycleManager.configuration.step.stopRequest.ignore();
+	THIS^.cycleManager.executeCommand(THIS^.stopper.commands.Extend);
+	wait.waitTime := T#1S;
+	THIS^.cycleManager.executeCommand(wait);
+CLOSE_STOPPER:
+	THIS^.cycleManager.step.next := WAIT_FOR_CUPCAKE;
+	THIS^.cycleManager.executeCommand(THIS^.stopper.commands.Retract);
+CNM_ReturnTypes.DefaultSteps.STEP.SUCCESS:
+	THIS^.cycleManager.enter(THIS^.conveyor.attempts.stop);
+END_CASE
+runAutomatic := THIS^.cycleManager.state;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="runHoming" Id="{d1b4345c-6728-4329-bfbe-94d951b60d02}">
+      <Declaration><![CDATA[(* 
+## Short Summary
+
+This method contains instructions and sequences for the homing mode. It has to be overwritten for every node. 
+If the node should do nothing, return a 'SUCCESS'.
+It should stop (return 'SUCCESS') if the node is in home state or a stop request is raised (THIS^.modeControl.stopRequest). 
+This method is called automatically by the operation mode handler.
+
+.. attention: If this method returns the state 'ERROR', the operation mode handler automatically disables the whole machine! 
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2024 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+
+*)
+METHOD runHoming : CNM_ReturnTypes.SingleExecutionState
+VAR_INPUT
+	execute	: BOOL;
+	pause	: BOOL;
+END_VAR
+VAR_INST
+	wait :CNM_CupcakeDevices.WaitCommand;
+END_VAR
+VAR CONSTANT
+	STOPPER_UP :DINT := CNM_ReturnTypes.DefaultSteps.STEP.INIT + 1;
+	CONVEYOR_ON :DINT := STOPPER_UP + 1;
+	CONVEYOR_OFF :DINT := CONVEYOR_ON + 1;
+END_VAR]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[CASE THIS^.cycleManager.step.current OF
+CNM_ReturnTypes.DefaultSteps.STEP.INIT:
+	THIS^.cycleManager.configuration.sequence.requireSuccessStep := TRUE;
+	THIS^.cycleManager.proceed();
+STOPPER_UP:
+	THIS^.cycleManager.executeCommand(THIS^.stopper.commands.Retract);
+CONVEYOR_ON:
+	THIS^.conveyor.direction := CNM_CupcakeDevices.SimpleMotorDirection.BACKWARD;  
+	THIS^.cycleManager.enter(THIS^.conveyor.attempts.start);
+	wait.waitTime := T#2S;
+	THIS^.cycleManager.executeCommand(wait);
+CONVEYOR_OFF:
+	THIS^.cycleManager.enter(THIS^.conveyor.attempts.stop);
+	THIS^.cycleManager.proceedWith(CNM_ReturnTypes.DefaultSteps.STEP.SUCCESS);
+CNM_ReturnTypes.DefaultSteps.STEP.SUCCESS:
+	THIS^.isInHome := TRUE;
+END_CASE
+
+runHoming := THIS^.cycleManager.state;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="runManual" Id="{f780b57f-8574-4a58-97b5-cbd029f1b8cf}">
+      <Declaration><![CDATA[(* 
+## Short Summary
+
+This method executes manual commands. It has to be overwritten for every node. 
+If the node should do nothing, return a 'SUCCESS'.
+It should run endless until the manual mode is stopped via stop request or immediate stop.
+This method is called automatically by the operation mode handler.
+
+.. attention: If this method returns the state 'ERROR', the operation mode handler automatically disables the whole machine! 
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2024 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+
+*)
+METHOD runManual : CNM_ReturnTypes.SingleExecutionState
+VAR_INPUT
+	execute	: BOOL;
+	pause	: BOOL;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="stopImmediate" Id="{1c2de8e3-a3fb-4154-8d97-2e12a6761533}">
+      <Declaration><![CDATA[(* 
+## Short Summary
+
+This method executes stops all movements of a node. It has to be overwritten for every node. 
+E.g. axes should perform a quickstop, cylinders should be turned off, etc.
+If the node should do nothing, return a 'SUCCESS'.
+It should stop axes/cylinders/process (e.g. laser welding, dispensing) endless until the manual mode is stopped via stop request or immediate stop.
+This method is called automatically by the operation mode handler before disabling the machine or if the operator selects an immediate stop.
+
+.. attention: If this method returns the state 'ERROR', the operation mode handler automatically disables the whole machine! 
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2024 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+
+*)
+METHOD stopImmediate : CNM_ReturnTypes.SingleExecutionState
+VAR_INPUT
+	execute	: BOOL;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[stopImmediate := CNM_ReturnTypes.SingleExecutionState.SUCCESS;
+]]></ST>
+      </Implementation>
+    </Method>
+  </POU>
+</TcPlcObject>

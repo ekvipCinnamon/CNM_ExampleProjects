@@ -1,0 +1,96 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1">
+  <POU Name="TurnTableMonitor" Id="{a3f8fd90-1054-436d-b2dd-d66dd7505167}" SpecialFunc="None">
+    <Declaration><![CDATA[(* 
+
+## Short Summary
+
+This FB is a customized monitoring strategy for the turntable drive. 
+It sets the node to home when the drive is one the quarter positions, 0°, 90°, 180° and 270°.
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2024 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+
+*)
+
+FUNCTION_BLOCK TurnTableMonitor EXTENDS CNM_CupcakeDevices.AbstractDriveMonitor
+
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[]]></ST>
+    </Implementation>
+    <Property Name="className" Id="{b58869b6-2aa8-4372-b667-a7876b43d509}">
+      <Declaration><![CDATA[(*
+
+## Short Summary
+
+This abstract property returns the class name of the concrete object, 
+which is useful for logging/debugging purpose.
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2022 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+
+*)
+PROPERTY className : CNM_AbstractObject.ClassName
+]]></Declaration>
+      <Get Name="Get" Id="{c702bf36-6ca0-4892-ad4b-5723cf1c0bfd}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[className := 'TurnTableMonitor';
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Method Name="monitor" Id="{69f65fd8-4df2-4306-8d3b-d5d2da79be9d}">
+      <Declaration><![CDATA[(*
+## Short Summary
+
+This method will be called by the drive to update internal states. The logic can be cutsomized.
+
+.. <legal notes>
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2025 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+.. </legal notes>
+*)
+
+METHOD monitor : CNM_ReturnTypes.SingleExecutionState
+VAR_INPUT
+	drive :CNM_CupcakeDevices.IDrive;
+END_VAR
+VAR_OUTPUT
+	inHomePos	:BOOL;
+	inPermittdRange		:BOOL;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[inHomePos := CNM_CupcakeDevices.IsInPosition(0.0, TO_REAL(Tc2_Math.LMOD(drive.currentPosition, 90.0)), drive.parameters.inPositionWindow);
+inPermittdRange := (drive.currentPosition <= drive.parameters.upperPositioningLimit.value) AND_THEN (drive.currentPosition >= drive.parameters.lowerPositioningLimit.value);
+]]></ST>
+      </Implementation>
+    </Method>
+  </POU>
+</TcPlcObject>

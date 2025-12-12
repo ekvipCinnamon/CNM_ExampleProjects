@@ -1,0 +1,123 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1">
+  <POU Name="LtuAttempts" Id="{add1713f-5938-4d60-8626-74f3de870fe2}" SpecialFunc="None">
+    <Declaration><![CDATA[FUNCTION_BLOCK INTERNAL LtuAttempts EXTENDS CNM_AbstractObject.Object IMPLEMENTS ILiftTransferUnitAttempts
+VAR
+	startConveyorAttempt :LtuStartConveyorAttempt;
+	stopConveyorAttempt :LtuStopConveyorAttempt;
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[]]></ST>
+    </Implementation>
+    <Property Name="className" Id="{375c6dab-fdae-4069-8384-4c453eeae003}">
+      <Declaration><![CDATA[(*
+
+short summary
+=================
+This abstract property returns the class name of the concrete object, 
+which is useful for debugging purpose or to check the class name for 
+``__DELETE`` in factories (sometimes it's necessary to do more 
+than just to free the memory).
+
+.. attention:: 
+	For derivations: **It is necessary that this property is overridden by the concrete class**
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2022 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+
+*)
+PROPERTY className :CNM_AbstractObject.ClassName
+]]></Declaration>
+      <Get Name="Get" Id="{36690772-8e6c-4efb-bf3e-8cde4333c41a}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[className := 'LtuAttempts';]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Method Name="setParentLtu" Id="{e913347b-6b4f-4592-be7b-82900e864b09}">
+      <Declaration><![CDATA[METHOD setParentLtu
+VAR_INPUT
+	parentLtu :ILiftTransferUnit;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[THIS^.startConveyorAttempt.setParentLtu(parentLtu);
+THIS^.stopConveyorAttempt.setParentLtu(parentLtu);
+]]></ST>
+      </Implementation>
+    </Method>
+    <Property Name="startConveyor" Id="{91c945ed-c203-4633-9f37-755c1bae4bf7}">
+      <Declaration><![CDATA[(* 
+short summary
+=================
+This attempt can be used to start the motor of the cross conveyor.
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2025 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+
+*)
+PROPERTY startConveyor : CNM_CommandInterfaces.ISingleAttempt
+]]></Declaration>
+      <Get Name="Get" Id="{1ffe53a3-b50d-4218-a887-681f2e0a1584}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[startConveyor := THIS^.startConveyorAttempt;]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Property Name="stopConveyor" Id="{2f859eda-e3da-4337-80a8-e875b0869477}">
+      <Declaration><![CDATA[(* 
+short summary
+=================
+This attempt can be used to stop the motor of the cross conveyor.
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2025 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+
+*)
+PROPERTY stopConveyor : CNM_CommandInterfaces.ISingleAttempt
+]]></Declaration>
+      <Get Name="Get" Id="{13a21601-c67b-4e27-9dc8-e41d63e94919}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[stopConveyor := THIS^.stopConveyorAttempt;]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+  </POU>
+</TcPlcObject>

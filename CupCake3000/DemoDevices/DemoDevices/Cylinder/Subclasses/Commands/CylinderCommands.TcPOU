@@ -1,0 +1,84 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1">
+  <POU Name="CylinderCommands" Id="{2768fb65-0624-4a77-86da-387d5d6c9585}" SpecialFunc="None">
+    <Declaration><![CDATA[FUNCTION_BLOCK INTERNAL CylinderCommands EXTENDS CNM_AbstractObject.Object IMPLEMENTS ICylinderCommands
+VAR
+	//commands
+	retractCmd :CylinderMoveToHomeCmd;
+	extendCmd :CylinderMoveToWorkCmd;
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[]]></ST>
+    </Implementation>
+    <Property Name="className" Id="{7a59d4c5-8359-4d3c-b423-da2baa6c2c4e}">
+      <Declaration><![CDATA[(*
+
+short summary
+=================
+This abstract property returns the class name of the concrete object, 
+which is useful for logging/debugging purpose or to check the class name
+for ``__DELETE`` in factories (sometimes it's necessary to do more 
+than just to free the memory).
+
+.. <legal notes>
+
+legal notes
+=================
+| SPDX-FileCopyrightText: © 2022 ekvip automation GmbH <info@ekvip.de>
+| SPDX-License-Identifier: Apache-2.0
+| For details check: Apache-2.0_
+
+.. _Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+.. </legal notes>
+
+*)
+PROPERTY className :CNM_AbstractObject.ClassName
+]]></Declaration>
+      <Get Name="Get" Id="{a4083033-bd8a-41d6-a7ea-e25a3e890240}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[className := 'CylinderCommands';]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Property Name="Extend" Id="{003fa9ca-6613-4681-95dd-6a00958225fb}">
+      <Declaration><![CDATA[PROPERTY Extend : CNM_CommandInterfaces.ICommand
+]]></Declaration>
+      <Get Name="Get" Id="{4b3c3884-7488-4aa3-8258-d51da96cbcb6}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[Extend := THIS^.extendCmd;]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Property Name="Retract" Id="{7b040673-4b12-4318-b738-5b2eb3c9d63e}">
+      <Declaration><![CDATA[PROPERTY Retract : CNM_CommandInterfaces.ICommand
+]]></Declaration>
+      <Get Name="Get" Id="{bd1d85e0-688e-4710-90a5-90a166dfe0ba}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[Retract := THIS^.retractCmd;]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Method Name="setCylinder" Id="{4b7004f6-d652-4c46-8bb6-ec57489dc767}">
+      <Declaration><![CDATA[METHOD setCylinder
+VAR_INPUT
+	cylinder :ICylinder;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[THIS^.retractCmd.setCylinder(cylinder);
+THIS^.extendCmd.setCylinder(cylinder);]]></ST>
+      </Implementation>
+    </Method>
+  </POU>
+</TcPlcObject>

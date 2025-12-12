@@ -1,0 +1,66 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1">
+  <POU Name="CylinderEnable" Id="{a0f0ebfe-96e4-49cc-962c-f7e5b727a447}" SpecialFunc="None">
+    <Declaration><![CDATA[FUNCTION_BLOCK INTERNAL CylinderEnable EXTENDS CNM_AbstractObject.Object IMPLEMENTS ICylinderEnable
+VAR
+	retractEnabled, extendEnabled :BOOL;
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[]]></ST>
+    </Implementation>
+    <Property Name="className" Id="{08b22ec0-dd30-4527-9bcd-bc8fefc77fb0}">
+      <Declaration><![CDATA[PROPERTY className :CNM_AbstractObject.ClassName]]></Declaration>
+      <Get Name="Get" Id="{6cae0ca8-e210-4609-a9e8-dd2498c850ae}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[className := 'CylinderEnable';]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Property Name="extend" Id="{d6f758b3-fd73-4521-a82d-23030b830476}">
+      <Declaration><![CDATA[PROPERTY extend : BOOL
+]]></Declaration>
+      <Get Name="Get" Id="{6399de95-3e68-4d7f-bc33-8ece17d58d7b}">
+        <Declaration><![CDATA[
+VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[extend := THIS^.extendEnabled;]]></ST>
+        </Implementation>
+      </Get>
+      <Set Name="Set" Id="{0096375c-1855-4635-8861-265d61316856}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[THIS^.extendEnabled := extend;]]></ST>
+        </Implementation>
+      </Set>
+    </Property>
+    <Property Name="retract" Id="{1b5ee642-26df-4005-843f-675d68be2ff1}">
+      <Declaration><![CDATA[PROPERTY retract : BOOL
+]]></Declaration>
+      <Get Name="Get" Id="{5b99b772-0694-4122-b808-c8ee1ca00e34}">
+        <Declaration><![CDATA[
+VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[retract := THIS^.retractEnabled;]]></ST>
+        </Implementation>
+      </Get>
+      <Set Name="Set" Id="{07192b64-7af7-462b-812d-121803cc60eb}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[THIS^.retractEnabled := retract;]]></ST>
+        </Implementation>
+      </Set>
+    </Property>
+  </POU>
+</TcPlcObject>
